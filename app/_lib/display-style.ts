@@ -167,7 +167,8 @@ export function sanitizeDisplayStyle(value: unknown): DisplayStyle {
     ),
     washOutside: bool(v.washOutside, d.washOutside),
     brightness: clampNumber(v.brightness, LIMITS.brightness, d.brightness),
-    accentColor: v.accentColor === null ? null : color(v.accentColor, "") || null,
+    accentColor:
+      v.accentColor === null ? null : color(v.accentColor, "") || null,
     overlayTextScale: clampNumber(
       v.overlayTextScale,
       LIMITS.overlayTextScale,
@@ -184,9 +185,7 @@ export function washedBackground(style: DisplayStyle): string {
 
 /** Background outside the pattern pages. */
 export function outsideBackground(style: DisplayStyle): string {
-  return style.washOutside
-    ? washedBackground(style)
-    : style.backgroundColor;
+  return style.washOutside ? washedBackground(style) : style.backgroundColor;
 }
 
 export interface StylePreset {

@@ -5,11 +5,7 @@ import Tooltip from "@/_components/tooltip/tooltip";
 import { visible } from "@/_components/theme/css-functions";
 import TuneIcon from "@/_icons/tune-icon";
 import useOnClickOutside from "@/_hooks/use-on-click-outside";
-import {
-  DisplaySettings,
-  Theme,
-  themes,
-} from "@/_lib/display-settings";
+import { DisplaySettings, Theme, themes } from "@/_lib/display-settings";
 import {
   ACCENT_PRESETS,
   applyPreset,
@@ -222,7 +218,8 @@ export function FabricPreview({
   className?: string;
 }) {
   const f = hexToRgb(fabric);
-  const seen = (light: string) => rgbToHex(perceivedOnFabric(f, hexToRgb(light)));
+  const seen = (light: string) =>
+    rgbToHex(perceivedOnFabric(f, hexToRgb(light)));
   const bg = seen(backgroundColor);
   const line = seen(lineColor);
   const halo = seen(style.haloColor);
@@ -330,17 +327,13 @@ export default function DisplayStyleMenu({
     return suggestLineColors(fabric, candidates, vision).slice(0, 4);
   }, [fabric, vision]);
 
-  const colorName = (key: string) => t(`colors.${key}`);
-  const px = (n: number) =>
-    t("pxMm", { px: n, mm: (n * PX_TO_MM).toFixed(1) });
+  const colorName = (key: string) => t(`colors.${key}` as "colors.white");
+  const px = (n: number) => t("pxMm", { px: n, mm: (n * PX_TO_MM).toFixed(1) });
 
   return (
     <div className="relative inline-block" ref={containerRef}>
       <Tooltip description={t("title")} disabled={isOpen}>
-        <IconButton
-          onClick={() => setIsOpen(!isOpen)}
-          active={isOpen}
-        >
+        <IconButton onClick={() => setIsOpen(!isOpen)} active={isOpen}>
           <TuneIcon ariaLabel={t("title")} />
         </IconButton>
       </Tooltip>
@@ -357,7 +350,9 @@ export default function DisplayStyleMenu({
               key={th}
               type="button"
               aria-pressed={theme === th}
-              onClick={() => setDisplaySettings({ ...displaySettings, theme: th })}
+              onClick={() =>
+                setDisplaySettings({ ...displaySettings, theme: th })
+              }
               className={`flex-1 px-2 py-1 rounded border-2 ${theme === th ? "border-purple-600 bg-purple-100 dark:bg-purple-900 font-semibold" : "border-gray-300 dark:border-gray-600"}`}
             >
               {t(`themes.${th}`)}
@@ -380,7 +375,7 @@ export default function DisplayStyleMenu({
                 className="px-2 py-1 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
                 title={p.colorBlindSafe ? t("cvdSafe") : undefined}
               >
-                {t(`presetNames.${p.id}`)}
+                {t(`presetNames.${p.id}` as "presetNames.lowVision")}
                 {p.colorBlindSafe ? " ◐" : ""}
               </button>
             ))}
@@ -403,7 +398,9 @@ export default function DisplayStyleMenu({
                     type="button"
                     aria-label={t("deletePreset", { name: p.id })}
                     title={t("deletePreset", { name: p.id })}
-                    onClick={() => persistPresets(deletePreset(savedPresets, p.id))}
+                    onClick={() =>
+                      persistPresets(deletePreset(savedPresets, p.id))
+                    }
                     className="px-2 py-1 rounded border border-gray-300 dark:border-gray-600"
                   >
                     ✕
@@ -543,7 +540,9 @@ export default function DisplayStyleMenu({
           <button
             type="button"
             onClick={() =>
-              applyStylePreset(BUILT_IN_PRESETS.find((p) => p.id === "highVisibility")!)
+              applyStylePreset(
+                BUILT_IN_PRESETS.find((p) => p.id === "highVisibility")!,
+              )
             }
             className="px-2 py-1 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
           >
@@ -607,7 +606,11 @@ export default function DisplayStyleMenu({
             display={`${style.overlayTextScale}×`}
             onChange={(v) => update({ overlayTextScale: v })}
           />
-          <div role="radiogroup" aria-label={t("uiScale")} className="flex gap-1 items-center">
+          <div
+            role="radiogroup"
+            aria-label={t("uiScale")}
+            className="flex gap-1 items-center"
+          >
             <span className="mr-1">{t("uiScale")}</span>
             {UI_SCALES.map((s) => (
               <button
@@ -625,7 +628,9 @@ export default function DisplayStyleMenu({
           <button
             type="button"
             onClick={() =>
-              applyStylePreset(BUILT_IN_PRESETS.find((p) => p.id === "lowVision")!)
+              applyStylePreset(
+                BUILT_IN_PRESETS.find((p) => p.id === "lowVision")!,
+              )
             }
             className="px-2 py-1 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
           >
@@ -639,7 +644,7 @@ export default function DisplayStyleMenu({
             presets={FABRIC_SWATCHES}
             value={fabric}
             onChange={setFabric}
-            labelFor={(k) => t(`fabrics.${k}`)}
+            labelFor={(k) => t(`fabrics.${k}` as "fabrics.white")}
             customLabel={t("customColor")}
           />
           <label className="flex items-center gap-2">
@@ -675,7 +680,11 @@ export default function DisplayStyleMenu({
               >
                 <FabricPreview
                   fabric={fabric}
-                  style={{ ...style, haloMode: HaloMode.None, showTrueLine: false }}
+                  style={{
+                    ...style,
+                    haloMode: HaloMode.None,
+                    showTrueLine: false,
+                  }}
                   lineColor={s.lineColor}
                   backgroundColor={s.backgroundColor}
                   className="w-24 h-8 rounded border border-gray-300 shrink-0"

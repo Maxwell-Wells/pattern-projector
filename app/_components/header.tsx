@@ -68,6 +68,7 @@ import MailIcon from "@/_icons/mail-icon";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import { acceptedMimeTypes } from "@/_lib/is-valid-file";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import DisplayStyleMenu from "@/_components/display-style-menu";
 
 export default function Header({
   isCalibrating,
@@ -436,6 +437,10 @@ export default function Header({
                 )}
               </IconButton>
             </Tooltip>
+            <DisplayStyleMenu
+              displaySettings={displaySettings}
+              setDisplaySettings={setDisplaySettings}
+            />
             {!isCalibrating && (
               <DropdownCheckboxIconButton
                 description={t("overlayOptions")}

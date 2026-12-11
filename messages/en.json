@@ -425,6 +425,19 @@
     "best": "Best",
     "contrast": "Contrast {ratio}:1",
     "apply": "Apply",
+    "fabrics": {
+      "white": "White",
+      "cream": "Cream",
+      "lightGrey": "Light grey",
+      "black": "Black",
+      "navy": "Navy",
+      "red": "Red",
+      "green": "Green",
+      "mustard": "Mustard",
+      "pink": "Pink",
+      "brown": "Brown",
+      "denim": "Denim"
+    },
     "contrastNote": "Estimates how projected light mixes with the fabric colour. Busy prints: add a halo."
   }
 }

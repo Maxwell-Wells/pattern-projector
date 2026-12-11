@@ -575,9 +575,7 @@ export default function Page() {
       onPointerMove={handlePointerMove}
       ref={noZoomRefCallback}
       className={`${menusHidden && "cursor-none"} ${isDarkTheme(displaySettings) && "dark"} bg-[color:var(--pp-bg)] w-screen h-screen absolute overflow-hidden touch-none`}
-      style={
-        { "--pp-bg": backgroundColor(displaySettings) } as CSSProperties
-      }
+      style={{ "--pp-bg": backgroundColor(displaySettings) } as CSSProperties}
     >
       <div className="bg-[color:var(--pp-bg)] dark:text-white w-screen h-screen ">
         <FullScreen
