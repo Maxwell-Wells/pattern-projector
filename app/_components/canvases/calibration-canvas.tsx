@@ -18,13 +18,11 @@ import useProgArrowKeyHandler from "@/_hooks/use-prog-arrow-key-handler";
 import {
   MeshWarp,
   ResidualReport,
-  controlGridMatPoints,
   formatError,
   isCornerIndex,
   makeProjection,
   screenPointsFromOffsets,
 } from "@/_lib/warp";
-import { inverse } from "ml-matrix";
 import {
   getPerspectiveTransformFromPoints,
   transformPoint,
@@ -53,7 +51,8 @@ export interface RefineProps {
   gridSize: number;
   /** Offsets in mat px, row-major. */
   offsets: Point[];
-  onOffsetsChange: (offsets: Point[]) => void;
+  /** Moves a control point by a screen-space delta. */
+  moveControlPoint: (index: number, delta: Point) => void;
   selected: number;
   setSelected: (index: number) => void;
   /** The warp built from the offsets; null when it can't be built. */
@@ -139,21 +138,7 @@ export default function CalibrationCanvas({
   }
 
   function moveControlPoint(index: number, delta: Point) {
-    const h = homographyPx();
-    if (!h || !refine || isCornerIndex(index, refine.gridSize)) return;
-    const screen = controlScreenPoints()[index];
-    const mat = controlGridMatPoints(
-      refine.gridSize,
-      width * refine.ptDensity,
-      height * refine.ptDensity,
-    )[index];
-    const u = transformPoint(
-      { x: screen.x + delta.x, y: screen.y + delta.y },
-      inverse(h),
-    );
-    const offsets = [...refine.offsets];
-    offsets[index] = { x: u.x - mat.x, y: u.y - mat.y };
-    refine.onOffsetsChange(offsets);
+    refine?.moveControlPoint(index, delta);
   }
 
   function nearestControlPoint(p: Point): number {

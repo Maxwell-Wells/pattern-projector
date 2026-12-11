@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import {
   ChangeEvent,
   Dispatch,
+  ReactNode,
   SetStateAction,
   useEffect,
   useMemo,
@@ -108,6 +109,7 @@ export default function Header({
   setMailOpen,
   invalidCalibration,
   file,
+  calibrationModeControl,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -147,6 +149,8 @@ export default function Header({
   setMailOpen: Dispatch<SetStateAction<boolean>>;
   invalidCalibration: boolean;
   file: File | null;
+  /** Control for choosing 4-corner or refined (multi-point) calibration. */
+  calibrationModeControl?: ReactNode;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -503,6 +507,7 @@ export default function Header({
                   { value: CM, label: "cm" },
                 ]}
               />
+              {calibrationModeControl}
             </div>
             <Tooltip description={t("delete")}>
               <IconButton

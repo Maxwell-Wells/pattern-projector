@@ -315,6 +315,8 @@ export default function MeasureCanvas({
       ctx.fillText(text, location.x, location.y);
       ctx.restore();
     }
+    // matLineToClient only depends on warp and calibrationTransform.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     perspective,
     unitOfMeasure,

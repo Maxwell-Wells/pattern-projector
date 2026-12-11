@@ -277,7 +277,10 @@
     "magnify": "Magnify (M)",
     "zoomOut": "Zoom out (Z)",
     "mail": "Mail from Courtney",
-    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again."
+    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again.",
+    "calibrationMode": "Calibration points",
+    "calibrationModeCorners": "4 corners",
+    "calibrationModeGrid": "{size} grid (refined)"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",
@@ -317,7 +320,8 @@
     "down": "Down",
     "left": "Left",
     "right": "Right",
-    "next": "Next corner"
+    "next": "Next corner",
+    "nextPoint": "Next point"
   },
   "MeasureCanvas": {
     "rotateToHorizontal": "Align to center",
@@ -337,5 +341,27 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "RefineCalibration": {
+    "title": "Multi-point calibration ({size})",
+    "expand": "Show details",
+    "collapse": "Hide details",
+    "instructions": "Drag each projected crosshair onto the matching intersection of the grid on your mat. The squares are the corners from the 4-corner calibration; to move them, switch back to 4 corners.",
+    "keys": "Tab / Shift+Tab: next / previous point. Arrow keys or the move tool: nudge the selected point.",
+    "max": "Max",
+    "rms": "RMS",
+    "fourPoint": "4 corners only",
+    "refined": "Refined (estimated)",
+    "refinedHelp": "The refined calibration passes through every point. Its error is estimated by predicting each point from its neighbours, so it shows the likely error between points.",
+    "fourPointWorst": "Corrected {error} of distortion, largest {where}.",
+    "at": "at row {row}, column {column}",
+    "flagged": "{count, plural, one {# point is} other {# points are}} still worse than {threshold} (shown in red). Check that they're on the right intersection, or use a denser grid.",
+    "allGood": "All points are within {threshold}.",
+    "selected": "Selected: row {row}, column {column}. 4 corners: {fourPoint}, refined: {refined}.",
+    "previous": "Previous point",
+    "next": "Next point",
+    "resetPoints": "Reset points",
+    "invalid": "The points cross over each other, so the refined calibration can't be used. Move the red points back, or reset the points.",
+    "unsupported": "This browser can't draw the refined calibration (WebGL is unavailable), so the 4-corner calibration is used when projecting."
   }
 }

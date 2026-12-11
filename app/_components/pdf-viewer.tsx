@@ -50,6 +50,7 @@ export default function PdfViewer({
   gridCenter,
   patternScale,
   setMenuStates,
+  onPageRendered,
 }: {
   file: any;
   layers: Layers;
@@ -68,6 +69,8 @@ export default function PdfViewer({
   gridCenter: Point;
   patternScale: number;
   setMenuStates: Dispatch<SetStateAction<MenuStates>>;
+  /** Called whenever a page's pixels have been (re)drawn. */
+  onPageRendered?: () => void;
 }) {
   const [pageSizes, setPageSize] = useReducer(
     pageSizeReducer,
@@ -116,6 +119,7 @@ export default function PdfViewer({
   }
 
   function onPageRenderSuccess() {
+    onPageRendered?.();
     setFileLoadStatus(LoadStatusEnum.SUCCESS);
     setLineThicknessStatus(LoadStatusEnum.SUCCESS);
   }

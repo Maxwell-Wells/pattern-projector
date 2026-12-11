@@ -6,6 +6,7 @@ import {
   MeshWarp,
   buildWarpMesh,
   meshIndices,
+  moveControlPointOffsets,
   computeResidualReport,
   controlGridMatPoints,
   cornerIndices,
@@ -468,5 +469,31 @@ describe("render mesh", () => {
   test("indices form two triangles per cell", () => {
     const idx = meshIndices(2, 1);
     expect(Array.from(idx)).toEqual([0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4]);
+  });
+});
+
+describe("moveControlPointOffsets", () => {
+  test("moves the point on screen by the delta", () => {
+    const offsets = emptyOffsets(3);
+    const moved = moveControlPointOffsets(
+      offsets,
+      4,
+      { x: 5, y: -3 },
+      H0,
+      3,
+      W,
+      H,
+    );
+    const before = screenPointsFromOffsets(offsets, H0, 3, W, H)[4];
+    const after = screenPointsFromOffsets(moved, H0, 3, W, H)[4];
+    expect(after.x - before.x).toBeCloseTo(5, 9);
+    expect(after.y - before.y).toBeCloseTo(-3, 9);
+    expect(offsets[4]).toEqual({ x: 0, y: 0 });
+  });
+  test("doesn't move corners", () => {
+    const offsets = emptyOffsets(3);
+    expect(
+      moveControlPointOffsets(offsets, 0, { x: 5, y: 0 }, H0, 3, W, H),
+    ).toBe(offsets);
   });
 });

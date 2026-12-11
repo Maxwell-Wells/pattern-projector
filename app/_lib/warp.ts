@@ -745,3 +745,31 @@ export function meshIndices(cols: number, rows: number): Uint16Array {
   }
   return out;
 }
+
+/**
+ * Moves one control point by a screen-space delta and returns the new
+ * offsets. Corners are fixed by the 4-corner calibration and don't move.
+ */
+export function moveControlPointOffsets(
+  offsets: Point[],
+  index: number,
+  screenDelta: Point,
+  homography: Matrix,
+  gridSize: number,
+  widthPx: number,
+  heightPx: number,
+): Point[] {
+  if (index < 0 || index >= offsets.length || isCornerIndex(index, gridSize)) {
+    return offsets;
+  }
+  const mat = controlGridMatPoints(gridSize, widthPx, heightPx)[index];
+  const o = offsets[index];
+  const s = transformPoint({ x: mat.x + o.x, y: mat.y + o.y }, homography);
+  const u = transformPoint(
+    { x: s.x + screenDelta.x, y: s.y + screenDelta.y },
+    inverse(homography),
+  );
+  const next = [...offsets];
+  next[index] = { x: u.x - mat.x, y: u.y - mat.y };
+  return next;
+}
