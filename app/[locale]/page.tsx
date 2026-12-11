@@ -26,6 +26,10 @@ import RotateToHorizontalIcon from "@/_icons/rotate-to-horizontal";
 import KeyboardArrowLeftIcon from "@/_icons/keyboard-arrow-left";
 import KeyboardArrowRightIcon from "@/_icons/keyboard-arrow-right";
 import ShiftIcon from "@/_icons/shift-icon";
+import StraightenIcon from "@/_icons/straighten-icon";
+import SetSquareIcon from "@/_icons/set-square-icon";
+import RotateToAngleIcon from "@/_icons/rotate-to-angle-icon";
+import BiasIcon from "@/_icons/bias-icon";
 import OverlayBorderIcon from "@/_icons/overlay-border-icon";
 import FlippedPatternIcon from "@/_icons/flipped-pattern-icon";
 import FlipCenterOnIcon from "@/_icons/flip-center-on-icon";
@@ -283,6 +287,22 @@ export default function Home() {
           </Definition>
 
           <Definition
+            icon={<SetSquareIcon ariaLabel="" />}
+            title={t("project.measureTools.title")}
+          >
+            {t.rich("project.measureTools.description", {
+              measureToolsLink: (chunk) => <a href="#measure-tools">{chunk}</a>,
+            })}
+          </Definition>
+
+          <Definition
+            icon={<StraightenIcon ariaLabel="" />}
+            title={t("project.units.title")}
+          >
+            {t("project.units.description")}
+          </Definition>
+
+          <Definition
             icon={<FlexWrapIcon ariaLabel="" />}
             title={t("project.stitch.title")}
           >
@@ -389,7 +409,35 @@ export default function Home() {
             {t("lineTool.move.description")}
             <p>{t("lineTool.move.use")}</p>
           </Definition>
+          <Definition
+            icon={<RotateToAngleIcon ariaLabel="" />}
+            title={t("lineTool.rotateToAngle.title")}
+          >
+            {t("lineTool.rotateToAngle.description")}
+            <p>{t("lineTool.rotateToAngle.use")}</p>
+          </Definition>
+          <Definition
+            icon={<BiasIcon ariaLabel="" />}
+            title={t("lineTool.bias.title")}
+          >
+            {t("lineTool.bias.description")}
+          </Definition>
         </dl>
+
+        <a href="#measure-tools">
+          <h3 id="measure-tools">{t("measureTools.title")} #</h3>
+        </a>
+        <p>{t("measureTools.description")}</p>
+        <ul>
+          <li>{t("measureTools.curve")}</li>
+          <li>{t("measureTools.distance")}</li>
+          <li>{t("measureTools.trace")}</li>
+          <li>{t("measureTools.tally")}</li>
+          <li>{t("measureTools.bias")}</li>
+          <li>{t("measureTools.calculator")}</li>
+          <li>{t("measureTools.keys")}</li>
+          <li>{t("measureTools.units")}</li>
+        </ul>
 
         <a href="#faq">
           <h2 id="faq">{t("faq.title")} #</h2>

@@ -95,7 +95,11 @@ function isPointArray(v: unknown): v is Point[] {
     Array.isArray(v) &&
     v.every(
       (p) =>
-        p && Number.isFinite(p.x) && Number.isFinite(p.y) && "x" in p && "y" in p,
+        p &&
+        Number.isFinite(p.x) &&
+        Number.isFinite(p.y) &&
+        "x" in p &&
+        "y" in p,
     )
   );
 }
@@ -271,7 +275,10 @@ export default function MeasureCanvas({
       newPoints = [...points, mat];
     }
     setToolPointsMat(newPoints);
-    dragVertex.current = { index: newPoints.length - 1, offset: { x: 0, y: 0 } };
+    dragVertex.current = {
+      index: newPoints.length - 1,
+      offset: { x: 0, y: 0 },
+    };
   };
 
   const handleToolPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -655,7 +662,9 @@ export default function MeasureCanvas({
               y: (clientPoints[0].y + clientPoints[1].y) / 2,
             }
           : clientPoints[clientPoints.length - 1];
-      const lines = [formatLength(currentValue, unitOfMeasure, unitPreferences)];
+      const lines = [
+        formatLength(currentValue, unitOfMeasure, unitPreferences),
+      ];
       if (
         mode === "curve" &&
         curveResult &&

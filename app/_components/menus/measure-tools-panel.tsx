@@ -499,7 +499,9 @@ export default function MeasureToolsPanel({
         />
         <div className="text-sm">
           {t("squareNeeded")}{" "}
-          <strong>{squareNeeded === null ? "—" : rounded(squareNeeded, true)}</strong>
+          <strong>
+            {squareNeeded === null ? "—" : rounded(squareNeeded, true)}
+          </strong>
         </div>
         <LengthField
           label={t("squareSize")}
@@ -509,7 +511,9 @@ export default function MeasureToolsPanel({
         />
         <div className="text-sm">
           {t("lengthYield")}{" "}
-          <strong>{lengthYield === null ? "—" : rounded(lengthYield, false)}</strong>
+          <strong>
+            {lengthYield === null ? "—" : rounded(lengthYield, false)}
+          </strong>
         </div>
         <p className="text-xs text-gray-600 dark:text-gray-300">
           {t("continuousBiasNote")}

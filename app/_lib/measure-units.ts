@@ -139,13 +139,9 @@ export function formatInUnit(
     case "in":
       return formatInches(value, prefs.imperialPrecision, withUnit);
     case "cm":
-      return withUnit
-        ? `${trimDecimal(value, 2)} cm`
-        : trimDecimal(value, 2);
+      return withUnit ? `${trimDecimal(value, 2)} cm` : trimDecimal(value, 2);
     case "mm":
-      return withUnit
-        ? `${trimDecimal(value, 1)} mm`
-        : trimDecimal(value, 1);
+      return withUnit ? `${trimDecimal(value, 1)} mm` : trimDecimal(value, 1);
   }
 }
 
@@ -195,7 +191,10 @@ export function parseLength(
   for (const [glyph, fraction] of Object.entries(UNICODE_FRACTIONS)) {
     s = s.split(glyph).join(` ${fraction}`);
   }
-  s = s.replace(/⁄/g, "/").replace(/(\d),(\d)/g, "$1.$2").trim();
+  s = s
+    .replace(/⁄/g, "/")
+    .replace(/(\d),(\d)/g, "$1.$2")
+    .trim();
 
   let unit = defaultUnit;
   const suffix = s.match(UNIT_SUFFIX);

@@ -37,9 +37,7 @@ export function smoothCurve(points: Point[], samplesPerSegment = 16): Point[] {
       continue;
     }
     for (let s = 1; s <= samplesPerSegment; s++) {
-      result.push(
-        centripetalCatmullRom(p0, p1, p2, p3, s / samplesPerSegment),
-      );
+      result.push(centripetalCatmullRom(p0, p1, p2, p3, s / samplesPerSegment));
     }
   }
   return result;

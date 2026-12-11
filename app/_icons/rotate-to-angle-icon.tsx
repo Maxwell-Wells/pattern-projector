@@ -1,4 +1,8 @@
-export default function RotateToAngleIcon({ ariaLabel }: { ariaLabel: string }) {
+export default function RotateToAngleIcon({
+  ariaLabel,
+}: {
+  ariaLabel: string;
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

@@ -92,7 +92,10 @@ export default function LineMenu({
   // horizontal when no reference is set.
   function rotateToAngle(line: Line) {
     const referenceAngle = reference ? lineAngle(reference) : 0;
-    transformer.align(line, lineAtAngle(gridCenter, referenceAngle, angleValue));
+    transformer.align(
+      line,
+      lineAtAngle(gridCenter, referenceAngle, angleValue),
+    );
   }
 
   const grainLine: Line = [

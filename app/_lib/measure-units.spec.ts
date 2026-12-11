@@ -55,9 +55,7 @@ describe("formatLength", () => {
     expect(formatLength(10 / 2.54, CM, prefs)).toBe("10 cm");
   });
   test("metric mm", () => {
-    expect(formatLength(1, CM, { ...prefs, metricUnit: "mm" })).toBe(
-      "25.4 mm",
-    );
+    expect(formatLength(1, CM, { ...prefs, metricUnit: "mm" })).toBe("25.4 mm");
     expect(formatLength(15 / 25.4, CM, { ...prefs, metricUnit: "mm" })).toBe(
       "15 mm",
     );
