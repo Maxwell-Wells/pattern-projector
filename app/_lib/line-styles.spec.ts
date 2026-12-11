@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { describe, expect, it } from "@jest/globals";
 import { cmyk, rgb } from "@cantoo/pdf-lib";
 import {
   dashKind,

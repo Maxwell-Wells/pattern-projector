@@ -62,3 +62,27 @@ export async function detectTestSquareOnPage(
   const r = detectTestSquare(squares, texts, perMm);
   return r ? { ...r, page: page.pageNumber } : null;
 }
+
+/**
+ * Finds which stitched tile a pattern point is on, and the point inside it.
+ * Mirrors the CSS grid in PdfViewer: cells of cellWidth x cellHeight, filled
+ * column by column when `columnFlow` (line direction "row"), else row by row.
+ */
+export function locateTile(
+  p: { x: number; y: number },
+  pages: number[],
+  rows: number,
+  columns: number,
+  columnFlow: boolean,
+  cellWidth: number,
+  cellHeight: number,
+): { page: number; x: number; y: number } | null {
+  if (cellWidth <= 0 || cellHeight <= 0) return null;
+  const col = Math.floor(p.x / cellWidth);
+  const row = Math.floor(p.y / cellHeight);
+  if (col < 0 || row < 0 || col >= columns || row >= rows) return null;
+  const index = columnFlow ? col * rows + row : row * columns + col;
+  const page = pages[index];
+  if (!page) return null;
+  return { page, x: p.x - col * cellWidth, y: p.y - row * cellHeight };
+}

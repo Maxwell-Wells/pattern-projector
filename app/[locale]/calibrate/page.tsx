@@ -76,6 +76,25 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import useSizeIsolation from "@/_hooks/use-size-isolation";
+import SizeMenu, { PickMode } from "@/_components/menus/size-menu";
+import ScaleCheckPanel, {
+  ScaleCheckStatus,
+} from "@/_components/scale-check-panel";
+import PatternPicker from "@/_components/pattern-picker";
+import { PatternAnalysis, PatternAnalyzer } from "@/_lib/pattern-analyzer";
+import { LineStyle } from "@/_lib/line-styles";
+import {
+  isTrueScale,
+  LengthUnit,
+  loadScaleCheck,
+  manualScaleCheck,
+  measurement,
+  saveScaleCheck,
+  ScaleCheckResult,
+} from "@/_lib/scale-check";
+import { Point } from "@/_lib/point";
+import { strokeColor } from "@/_lib/display-settings";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -157,6 +176,21 @@ export default function Page() {
   );
   const patternScaleFactor =
     Number(patternScale) === 0 ? 1 : Number(patternScale);
+
+  // SIZE-01 / IMP-03: line styles and "my size", remembered per file.
+  const fileName = file?.name ?? null;
+  const { sizeIsolation, dispatchSizeIsolation } = useSizeIsolation(fileName);
+  const [lineStyles, setLineStyles] = useState<LineStyle[]>([]);
+  const analyzerRef = useRef<PatternAnalyzer | null>(null);
+  const [pickMode, setPickMode] = useState<PickMode | null>(null);
+  const [pickedStyle, setPickedStyle] = useState<string | null>(null);
+  // IMP-05: scale check on import, remembered per file.
+  const [scaleCheck, setScaleCheck] = useState<ScaleCheckResult | null>(null);
+  const [scaleCheckStatus, setScaleCheckStatus] =
+    useState<ScaleCheckStatus>("idle");
+  const [scaleCorners, setScaleCorners] = useState<Point[]>([]);
+  const [manualValue, setManualValue] = useState("1");
+  const [manualUnit, setManualUnit] = useState<LengthUnit>("in");
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -404,6 +438,82 @@ export default function Page() {
     // Show menus when the user interacts with the app
     resetIdle();
     setMenusHidden(false);
+  }
+
+  // Reset per-file analysis state when a different file is opened.
+  useEffect(() => {
+    setLineStyles([]);
+    setPickMode(null);
+    setPickedStyle(null);
+    setScaleCorners([]);
+    setScaleCheck(fileName ? loadScaleCheck(fileName) : null);
+    setScaleCheckStatus(fileName ? "checking" : "idle");
+  }, [fileName]);
+
+  const handleAnalysis = useCallback(
+    (analysis: PatternAnalysis) => {
+      setLineStyles(analysis.styles);
+      if (!fileName) return;
+      // A manual check is the user's own measurement: keep it.
+      let result = loadScaleCheck(fileName);
+      if (result?.source !== "manual") {
+        result = analysis.testSquare
+          ? {
+              ...analysis.testSquare,
+              source: "auto",
+              date: new Date().toISOString(),
+            }
+          : null;
+        saveScaleCheck(fileName, result);
+      }
+      setScaleCheck(result);
+      setScaleCheckStatus("done");
+      // Warn loudly about a scaled file, without changing anything.
+      if (result && !isTrueScale(result.error)) {
+        setMenuStates({ ...getDefaultMenuStates(), scale: true });
+      }
+    },
+    [fileName],
+  );
+
+  const cancelPick = useCallback(() => setPickMode(null), []);
+
+  function handlePick(p: Point, tolerance: number) {
+    if (pickMode === "corners") {
+      const corners = [...scaleCorners, p];
+      setScaleCorners(corners);
+      if (corners.length < 2) return;
+      setPickMode(null);
+      const value = Number(manualValue.replace(",", "."));
+      if (!(value > 0) || !fileName) return;
+      const result: ScaleCheckResult = {
+        ...manualScaleCheck(
+          corners[0],
+          corners[1],
+          patternScaleFactor,
+          measurement(value, manualUnit),
+        ),
+        date: new Date().toISOString(),
+      };
+      setScaleCheck(result);
+      setScaleCheckStatus("done");
+      saveScaleCheck(fileName, result);
+      return;
+    }
+    const key = analyzerRef.current?.hitTestStyle(p, tolerance) ?? null;
+    setPickedStyle(key);
+    if (!key) return;
+    if (pickMode === "mySize") {
+      dispatchSizeIsolation({
+        type: "set-my-size",
+        mySize: { kind: "style", key },
+        styleKeys: lineStyles.map((s) => s.key),
+        layerKeys: [],
+      });
+      setPickMode(null);
+    } else if (pickMode === "toggle") {
+      dispatchSizeIsolation({ type: "toggle-style", key });
+    }
   }
 
   // EFFECTS
@@ -675,6 +785,10 @@ export default function Page() {
                     )}
                     patternScale={patternScaleFactor}
                     setMenuStates={setMenuStates}
+                    sizeIsolation={sizeIsolation}
+                    invertedTheme={isDarkTheme(displaySettings.theme)}
+                    onAnalysis={handleAnalysis}
+                    analyzerRef={analyzerRef}
                   />
                 ) : (
                   <SvgViewer
@@ -691,6 +805,10 @@ export default function Page() {
                     patternScaleFactor={patternScaleFactor}
                     svgDpi={svgDpi}
                     onSvgDpiDetected={handleSvgDpiDetected}
+                    sizeIsolation={sizeIsolation}
+                    invertedTheme={isDarkTheme(displaySettings.theme)}
+                    onAnalysis={handleAnalysis}
+                    analyzerRef={analyzerRef}
                   />
                 )}
               </Draggable>
@@ -708,6 +826,14 @@ export default function Page() {
                 patternScale={String(patternScaleFactor)}
               />
             </MeasureCanvas>
+            <PatternPicker
+              active={!isCalibrating && pickMode !== null}
+              calibrationTransform={calibrationTransform}
+              markers={!isCalibrating && menuStates.scale ? scaleCorners : []}
+              markerColor={strokeColor(displaySettings.theme)}
+              onPick={handlePick}
+              onCancel={cancelPick}
+            />
 
             <menu
               className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
@@ -802,6 +928,50 @@ export default function Page() {
                   dispatchPatternScaleAction={dispatchPatternScaleAction}
                   svgDpi={svgDpi}
                   setSvgDpi={handleSvgDpiChange}
+                  scaleCheckPanel={
+                    <ScaleCheckPanel
+                      result={scaleCheck}
+                      status={scaleCheckStatus}
+                      patternScale={patternScale}
+                      onApplyCorrection={(factor) =>
+                        dispatchPatternScaleAction({
+                          type: "set",
+                          scale: factor.toFixed(4),
+                        })
+                      }
+                      manualValue={manualValue}
+                      setManualValue={setManualValue}
+                      manualUnit={manualUnit}
+                      setManualUnit={setManualUnit}
+                      manualActive={pickMode === "corners"}
+                      cornersClicked={scaleCorners.length}
+                      onStartManual={() => {
+                        setScaleCorners([]);
+                        setPickMode("corners");
+                      }}
+                      onCancelManual={() => {
+                        setScaleCorners([]);
+                        setPickMode(null);
+                      }}
+                    />
+                  }
+                  sizeMenu={
+                    <SizeMenu
+                      lineStyles={lineStyles}
+                      styleUnit={
+                        file.name.toLocaleUpperCase().endsWith(".SVG")
+                          ? "px"
+                          : "pt"
+                      }
+                      layers={layers}
+                      dispatchLayersAction={dispatchLayersAction}
+                      sizeIsolation={sizeIsolation}
+                      dispatchSizeIsolation={dispatchSizeIsolation}
+                      pickMode={pickMode}
+                      setPickMode={setPickMode}
+                      pickedStyle={pickedStyle}
+                    />
+                  }
                 />
               )}
             </menu>

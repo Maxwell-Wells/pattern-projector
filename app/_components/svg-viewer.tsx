@@ -12,10 +12,21 @@ import {
 import {
   CSSProperties,
   Dispatch,
+  MutableRefObject,
   SetStateAction,
   useEffect,
   useRef,
+  useState,
 } from "react";
+import { SizeIsolation } from "@/_lib/size-isolation";
+import { PatternAnalysis, PatternAnalyzer } from "@/_lib/pattern-analyzer";
+import {
+  applySvgSizeIsolation,
+  detectSvgTestSquare,
+  hitTestSvgStyle,
+  indexSvgStyles,
+  SvgStyleIndex,
+} from "@/_lib/svg-styles";
 
 export default function SvgViewer({
   dataUrl,
@@ -31,6 +42,10 @@ export default function SvgViewer({
   patternScaleFactor,
   svgDpi,
   onSvgDpiDetected,
+  sizeIsolation,
+  invertedTheme,
+  onAnalysis,
+  analyzerRef,
 }: {
   dataUrl: string;
   svgStyle: CSSProperties;
@@ -47,8 +62,40 @@ export default function SvgViewer({
   svgDpi: number | null;
   /** Called on load with a DPI guess, or null when the file doesn't need one. */
   onSvgDpiDetected: (dpi: number | null, confident: boolean) => void;
+  sizeIsolation: SizeIsolation;
+  invertedTheme: boolean;
+  onAnalysis: (analysis: PatternAnalysis) => void;
+  analyzerRef: MutableRefObject<PatternAnalyzer | null>;
 }) {
   const objectRef = useRef<HTMLObjectElement>(null);
+  const styleIndex = useRef<SvgStyleIndex | null>(null);
+  const [loadCount, setLoadCount] = useState(0);
+
+  // Line styles and "my size" (IMP-03 / SIZE-01).
+  useEffect(() => {
+    const svg = objectRef.current?.contentDocument?.querySelector("svg");
+    if (!svg || !styleIndex.current) return;
+    applySvgSizeIsolation(
+      svg,
+      styleIndex.current,
+      layers,
+      sizeIsolation,
+      invertedTheme,
+    );
+  }, [layers, sizeIsolation, invertedTheme, loadCount]);
+
+  useEffect(() => {
+    analyzerRef.current = {
+      hitTestStyle: (p, tolerance) => {
+        const svg = objectRef.current?.contentDocument?.querySelector("svg");
+        if (!svg || !styleIndex.current) return null;
+        return hitTestSvgStyle(svg, styleIndex.current, p, tolerance);
+      },
+    };
+    return () => {
+      analyzerRef.current = null;
+    };
+  }, [analyzerRef]);
 
   const imageStyle = `
     transform: ${transformStyle(patternScaleFactor)};
@@ -134,6 +181,12 @@ export default function SvgViewer({
           setLayers({});
           setMenuStates(getDefaultMenuStates());
         }
+        styleIndex.current = indexSvgStyles(svg);
+        onAnalysis({
+          styles: styleIndex.current.styles,
+          testSquare: detectSvgTestSquare(svg, patternScale),
+        });
+        setLoadCount((n) => n + 1);
       }}
     ></object>
   );

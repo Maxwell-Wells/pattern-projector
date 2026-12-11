@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { describe, expect, it } from "@jest/globals";
 import { rgb } from "@cantoo/pdf-lib";
 import {
   correctionFactor,
@@ -193,5 +194,21 @@ describe("detectTestSquareOnPage with generated PDFs", () => {
       });
     });
     expect(await detectTestSquareOnPage(await openPdfPage(bytes))).toBeNull();
+  });
+});
+
+import { locateTile } from "@/_lib/pdf-analysis";
+
+describe("locateTile", () => {
+  it("maps pattern points to stitched pages", () => {
+    // 2 rows x 3 columns, row by row: pages 1..6, page 5 blank (0).
+    const pages = [1, 2, 3, 4, 0, 6];
+    expect(locateTile({ x: 150, y: 50 }, pages, 2, 3, false, 100, 100)).toEqual(
+      { page: 2, x: 50, y: 50 },
+    );
+    expect(locateTile({ x: 150, y: 150 }, pages, 2, 3, false, 100, 100)).toBeNull();
+    // Column flow: index = col * rows + row.
+    expect(locateTile({ x: 150, y: 150 }, pages, 2, 3, true, 100, 100)!.page).toBe(4);
+    expect(locateTile({ x: 350, y: 50 }, pages, 2, 3, false, 100, 100)).toBeNull();
   });
 });

@@ -3,10 +3,13 @@ import "react-pdf/dist/esm/Page/TextLayer.css";
 
 import {
   Dispatch,
+  MutableRefObject,
   SetStateAction,
   useCallback,
   useEffect,
+  useMemo,
   useReducer,
+  useRef,
 } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 
@@ -26,6 +29,21 @@ import { LoadStatusEnum } from "@/_lib/load-status-enum";
 import { Point } from "@/_lib/point";
 import { useTranslations } from "next-intl";
 import { MenuStates, getDefaultMenuStates } from "@/_lib/menu-states";
+import { SizeIsolation } from "@/_lib/size-isolation";
+import { StyleCanvasFactory } from "@/_lib/style-canvas-factory";
+import {
+  PatternAnalysis,
+  PatternAnalyzer,
+} from "@/_lib/pattern-analyzer";
+import {
+  detectTestSquareOnPage,
+  getPageGeometry,
+  locateTile,
+} from "@/_lib/pdf-analysis";
+import { hitTestStyle, mergeStyles, PageGeometry } from "@/_lib/line-styles";
+
+// Pages analysed for line styles and the test square.
+const MAX_ANALYSED_PAGES = 200;
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.js",
@@ -50,6 +68,10 @@ export default function PdfViewer({
   gridCenter,
   patternScale,
   setMenuStates,
+  sizeIsolation,
+  invertedTheme,
+  onAnalysis,
+  analyzerRef,
 }: {
   file: any;
   layers: Layers;
@@ -68,6 +90,10 @@ export default function PdfViewer({
   gridCenter: Point;
   patternScale: number;
   setMenuStates: Dispatch<SetStateAction<MenuStates>>;
+  sizeIsolation: SizeIsolation;
+  invertedTheme: boolean;
+  onAnalysis: (analysis: PatternAnalysis) => void;
+  analyzerRef: MutableRefObject<PatternAnalyzer | null>;
 }) {
   const [pageSizes, setPageSize] = useReducer(
     pageSizeReducer,
@@ -76,7 +102,49 @@ export default function PdfViewer({
   const transformer = useTransformerContext();
   const t = useTranslations("PdfViewer");
 
+  // pdf.js draws transparency groups on canvases from this factory; it applies
+  // the line-style rules there too. Must be stable: options changes reload.
+  const options = useMemo(
+    () => ({ canvasFactory: new StyleCanvasFactory() }),
+    [],
+  );
+  const pdfRef = useRef<PDFDocumentProxy | null>(null);
+  const geometries = useRef(new Map<number, PageGeometry>());
+  const pageProxies = useRef(new Map<number, PDFPageProxy>());
+  const onAnalysisRef = useRef(onAnalysis);
+  onAnalysisRef.current = onAnalysis;
+
+  async function analyseDocument(docProxy: PDFDocumentProxy) {
+    geometries.current = new Map();
+    pageProxies.current = new Map();
+    let testSquare = null;
+    const n = Math.min(docProxy.numPages, MAX_ANALYSED_PAGES);
+    for (let i = 1; i <= n; i++) {
+      if (pdfRef.current !== docProxy) return;
+      try {
+        const page = await docProxy.getPage(i);
+        const geometry = await getPageGeometry(page);
+        geometries.current.set(i, geometry);
+        pageProxies.current.set(i, page);
+        if (!testSquare) {
+          testSquare = await detectTestSquareOnPage(page, geometry);
+        }
+      } catch (e) {
+        // A page that fails to parse still renders as well as pdf.js can.
+      }
+    }
+    if (pdfRef.current !== docProxy) return;
+    onAnalysisRef.current({
+      styles: mergeStyles(
+        Array.from(geometries.current.values()).map((g) => g.styles),
+      ),
+      testSquare,
+    });
+  }
+
   function onDocumentLoadSuccess(docProxy: PDFDocumentProxy) {
+    pdfRef.current = docProxy;
+    analyseDocument(docProxy);
     const numPages = docProxy.numPages;
     setPageCount(numPages);
     setPageSize({ action: "clear" });
@@ -163,12 +231,49 @@ export default function PdfViewer({
     horizontal:
       stitchSettings.edgeInsets.horizontal * PDF_TO_CSS_UNITS * patternScale,
   };
+  const cellWidth = tileWidth - cssEdgeInsets.horizontal;
+  const cellHeight = tileHeight - cssEdgeInsets.vertical;
+
+  // "Click a line to select its style": pattern point -> page -> PDF space.
+  const layoutRef = useRef({ pages, rows, columns, cellWidth, cellHeight });
+  layoutRef.current = { pages, rows, columns, cellWidth, cellHeight };
+  const columnFlow = stitchSettings.lineDirection == LineDirection.Row;
+  useEffect(() => {
+    analyzerRef.current = {
+      hitTestStyle: (p, tolerance) => {
+        const l = layoutRef.current;
+        const tile = locateTile(
+          p,
+          l.pages,
+          l.rows,
+          l.columns,
+          columnFlow,
+          l.cellWidth,
+          l.cellHeight,
+        );
+        if (!tile) return null;
+        const page = pageProxies.current.get(tile.page);
+        const geometry = geometries.current.get(tile.page);
+        if (!page || !geometry) return null;
+        const k = PDF_TO_CSS_UNITS * (page.userUnit || 1) * patternScale;
+        const [x, y] = page
+          .getViewport({ scale: k })
+          .convertToPdfPoint(tile.x, tile.y);
+        return hitTestStyle(geometry.subpaths, x, y, tolerance / k);
+      },
+    };
+    return () => {
+      analyzerRef.current = null;
+    };
+  }, [analyzerRef, columnFlow, patternScale]);
+
   const insetWidth = `${tileWidth - cssEdgeInsets.horizontal}px`;
   const insetHeight = `${tileHeight - cssEdgeInsets.vertical}px`;
 
   return (
     <Document
       file={file}
+      options={options}
       onLoadSuccess={onDocumentLoadSuccess}
       noData={<p className="text-9xl">{t("noData")}</p>}
       error={<p className="text-9xl">{t("error")}</p>}
@@ -209,6 +314,9 @@ export default function PdfViewer({
                     magnifying,
                     onPageRenderSuccess,
                     patternScale,
+                    sizeIsolation,
+                    invertedTheme,
+                    canvasFactory: options.canvasFactory,
                   }}
                 >
                   <Page

@@ -10,10 +10,30 @@ import { PDFPageProxy } from "pdfjs-dist";
 import { PDF_TO_CSS_UNITS } from "@/_lib/pixels-per-inch";
 import { erodeImageData, erosionFilter } from "@/_lib/erode";
 import useRenderContext from "@/_hooks/use-render-context";
+import {
+  compositeLayerPasses,
+  hasStyleRules,
+  hexToRgb,
+  layerPasses,
+  needsLayerPasses,
+  patchContextForStyles,
+  strokeRule,
+  StyleRenderRules,
+  themedHighlightColor,
+} from "@/_lib/size-isolation";
+import { Layers } from "@/_lib/layers";
 
 export default function CustomRenderer() {
-  const { erosions, layers, magnifying, onPageRenderSuccess, patternScale } =
-    useRenderContext();
+  const {
+    erosions,
+    layers,
+    magnifying,
+    onPageRenderSuccess,
+    patternScale,
+    sizeIsolation,
+    invertedTheme,
+    canvasFactory,
+  } = useRenderContext();
   const pageContext = usePageContext();
 
   invariant(pageContext, "Unable to find Page context.");
@@ -42,6 +62,33 @@ export default function CustomRenderer() {
   invariant(pdf, "Unable to find pdf.");
 
   const viewport = useMemo(() => page.getViewport({ scale: 1 }), [page]);
+
+  // Line-style rules (IMP-03 / SIZE-01): read by patched canvas contexts.
+  const styleRules = useMemo<StyleRenderRules | null>(() => {
+    if (!hasStyleRules(sizeIsolation)) return null;
+    return {
+      rule: (key: string) => strokeRule(sizeIsolation, key),
+      ghostLevel: sizeIsolation.ghostLevel,
+      highlightColor: themedHighlightColor(
+        sizeIsolation.highlightColor,
+        invertedTheme,
+      ),
+      highlightMinPx: Math.max(2, 2.5 * window.devicePixelRatio),
+    };
+  }, [sizeIsolation, invertedTheme]);
+  const styleRulesRef = useRef<StyleRenderRules | null>(styleRules);
+  styleRulesRef.current = styleRules;
+  if (canvasFactory) canvasFactory.rules = styleRules;
+
+  const passes = useMemo(
+    () => layerPasses(layers, sizeIsolation),
+    [layers, sizeIsolation],
+  );
+  const ghostLevel = sizeIsolation.ghostLevel;
+  const highlight = themedHighlightColor(
+    sizeIsolation.highlightColor,
+    invertedTheme,
+  );
 
   const renderViewport = useMemo(
     () =>
@@ -101,11 +148,15 @@ export default function CustomRenderer() {
     if (!canvas) {
       return;
     }
-    async function optionalContentConfigPromise(pdf: PDFDocumentProxy) {
+    async function optionalContentConfigPromise(
+      pdf: PDFDocumentProxy,
+      visibleKeys?: Set<string>,
+    ) {
       const optionalContentConfig = await pdf.getOptionalContentConfig();
-      for (const layer of Object.values(layers)) {
+      for (const [key, layer] of Object.entries(layers as Layers)) {
+        const visible = visibleKeys ? visibleKeys.has(key) : layer.visible;
         for (const id of layer.ids) {
-          optionalContentConfig.setVisibility(id, layer.visible);
+          optionalContentConfig.setVisibility(id, visible);
         }
       }
       return optionalContentConfig;
@@ -118,19 +169,79 @@ export default function CustomRenderer() {
     if (!ctx) {
       return;
     }
-    const renderContext: RenderParameters = {
-      canvasContext: ctx as any,
-      viewport: renderViewport,
-      optionalContentConfigPromise: pdf
-        ? optionalContentConfigPromise(pdf)
-        : undefined,
-    };
+    patchContextForStyles(ctx as any, () => styleRulesRef.current);
 
-    const cancellable = page.render(renderContext);
-    const runningTask = cancellable;
+    let cancelled = false;
+    let runningTask: { cancel: () => void } | null = null;
 
-    cancellable.promise
+    // Single pass unless layers are ghosted or one is "my size"; then the
+    // passes are drawn separately and combined (SIZE-01).
+    const multiPass = needsLayerPasses(passes);
+    const showKeys = new Set(passes.show);
+
+    async function renderPass(
+      context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+      visibleKeys?: Set<string>,
+    ) {
+      const task = (page as PDFPageProxy).render({
+        canvasContext: context as any,
+        viewport: renderViewport,
+        optionalContentConfigPromise: pdf
+          ? optionalContentConfigPromise(pdf, visibleKeys)
+          : undefined,
+      } as RenderParameters);
+      runningTask = task;
+      await task.promise;
+    }
+
+    async function renderExtraPass(keys: string[]) {
+      const scratch = isSafari
+        ? Object.assign(document.createElement("canvas"), {
+            width: renderWidth,
+            height: renderHeight,
+          })
+        : new OffscreenCanvas(renderWidth, renderHeight);
+      const sctx = scratch.getContext("2d", {
+        alpha: false,
+        willReadFrequently: true,
+      }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+      patchContextForStyles(sctx as any, () => styleRulesRef.current);
+      try {
+        await renderPass(sctx, new Set([...passes.show, ...keys]));
+        return sctx.getImageData(0, 0, renderWidth, renderHeight).data;
+      } finally {
+        releaseCanvas(scratch);
+      }
+    }
+
+    async function render() {
+      await renderPass(ctx!, multiPass ? showKeys : undefined);
+      if (multiPass && !cancelled) {
+        const ghost =
+          passes.ghost.length > 0 ? await renderExtraPass(passes.ghost) : null;
+        const mine =
+          passes.mine !== null && !cancelled
+            ? await renderExtraPass([passes.mine])
+            : null;
+        if (cancelled) return;
+        const base = ctx!.getImageData(0, 0, renderWidth, renderHeight);
+        compositeLayerPasses(
+          base.data,
+          renderWidth,
+          renderHeight,
+          ghost,
+          ghostLevel,
+          mine,
+          hexToRgb(highlight),
+          Math.max(1, Math.round(window.devicePixelRatio)),
+        );
+        ctx!.putImageData(base, 0, 0);
+      }
+    }
+
+    render()
       .then(() => {
+        if (cancelled) return;
         if (renderErosions > 0) {
           let result = ctx.getImageData(0, 0, renderWidth, renderHeight);
           let buffer = new ImageData(renderWidth, renderHeight);
@@ -156,7 +267,8 @@ export default function CustomRenderer() {
       });
 
     return () => {
-      runningTask.cancel();
+      cancelled = true;
+      (runningTask as { cancel: () => void } | null)?.cancel();
     };
   }
 
@@ -171,6 +283,11 @@ export default function CustomRenderer() {
     renderErosions,
     renderWidth,
     renderHeight,
+    passes,
+    ghostLevel,
+    highlight,
+    styleRules,
+    isSafari,
   ]);
 
   return (

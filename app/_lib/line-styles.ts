@@ -385,10 +385,8 @@ export function extractPageGeometry(opList: {
               break;
             }
             case PDF_OPS.closePath:
-              if (cur) {
-                cur.closed = true;
-                cur = null;
-              }
+              if (cur) (cur as PendingSubpath).closed = true;
+              cur = null;
               cx = sx;
               cy = sy;
               break;
@@ -397,7 +395,7 @@ export function extractPageGeometry(opList: {
         break;
       }
       case PDF_OPS.closePath:
-        if (cur) cur.closed = true;
+        if (cur) (cur as PendingSubpath).closed = true;
         break;
       case PDF_OPS.stroke:
         paint(true, false, false);
@@ -495,7 +493,9 @@ export function hitTestStyle(
 }
 
 /** Human readable dash description, e.g. "dashed", "dotted", "dash-dot". */
-export function dashKind(dash: number[], width: number) {
+export type DashKind = "solid" | "dotted" | "dashDot" | "dashed";
+
+export function dashKind(dash: number[], width: number): DashKind {
   if (dash.length === 0) return "solid";
   const w = width || 1;
   const short = (n: number) => n <= Math.max(w * 1.5, 1.5);
