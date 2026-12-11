@@ -1,3 +1,4 @@
+import { describe, expect, it } from "@jest/globals";
 import { area, areaWithHoles, bounds } from "./geometry";
 import {
   createRasterPiece,
@@ -39,6 +40,7 @@ import {
 } from "./cutting";
 import {
   PIECES_STORAGE_VERSION,
+  PiecesDoc,
   defaultPieceDisplaySettings,
   parseDoc,
   parseSettings,
@@ -289,7 +291,7 @@ describe("storage", () => {
       at: { x: 5, y: 6 },
       pieces: [],
     });
-    const doc = {
+    const doc: PiecesDoc = {
       version: PIECES_STORAGE_VERSION,
       fileName: "x.pdf",
       pieces: [p, piece()],
