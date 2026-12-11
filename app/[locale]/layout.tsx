@@ -3,8 +3,6 @@ import "./globals.css";
 import { NextIntlClientProvider, useMessages } from "next-intl";
 import { Inter } from "next/font/google";
 
-import { GoogleAnalytics } from "@next/third-parties/google";
-
 import type { Metadata } from "next";
 const inter = Inter({ subsets: ["latin"] });
 
@@ -69,7 +67,6 @@ export default function LocaleLayout({
           {children}
         </NextIntlClientProvider>
       </body>
-      <GoogleAnalytics gaId="G-JP1MLBQSKC" />
     </html>
   );
 }
