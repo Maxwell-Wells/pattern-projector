@@ -10,6 +10,8 @@ import {
 import { useTransformContext } from "@/_hooks/use-transform-context";
 import Matrix from "ml-matrix";
 import { useTranslations } from "next-intl";
+import { Projection } from "@/_lib/warp";
+import { getPtDensity } from "@/_lib/unit";
 
 export default function OverlayCanvas({
   className,
@@ -23,6 +25,7 @@ export default function OverlayCanvas({
   magnifying,
   restoreTransforms,
   patternScale,
+  projection = null,
 }: {
   className: string | undefined;
   points: Point[];
@@ -35,6 +38,8 @@ export default function OverlayCanvas({
   magnifying: boolean;
   restoreTransforms: RestoreTransforms | null;
   patternScale: string;
+  /** Refined (multi-point) projection, when it applies. */
+  projection?: Projection | null;
 }) {
   const flipped = isFlipped(useTransformContext());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -76,6 +81,11 @@ export default function OverlayCanvas({
           t,
           patternScale,
         );
+        if (projection?.warp) {
+          const ptDensity = getPtDensity(unitOfMeasure);
+          cs.warpToScreen = (p) =>
+            projection.toScreen({ x: p.x * ptDensity, y: p.y * ptDensity });
+        }
         drawOverlays(cs);
       }
     }
@@ -92,6 +102,7 @@ export default function OverlayCanvas({
     restoreTransforms,
     t,
     patternScale,
+    projection,
   ]);
   return (
     <canvas

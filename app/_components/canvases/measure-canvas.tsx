@@ -16,7 +16,13 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { drawLine, drawArrow } from "@/_lib/drawing";
+import {
+  drawLine,
+  drawArrow,
+  drawPolyline,
+  drawPolylineArrow,
+} from "@/_lib/drawing";
+import { MeshWarp, projectSegment } from "@/_lib/warp";
 import { useTransformContext } from "@/_hooks/use-transform-context";
 import { Line } from "@/_lib/interfaces/line";
 
@@ -41,6 +47,7 @@ export default function MeasureCanvas({
   menusHidden,
   menuStates,
   children,
+  warp = null,
 }: {
   perspective: Matrix;
   calibrationTransform: Matrix;
@@ -55,6 +62,11 @@ export default function MeasureCanvas({
   menusHidden: boolean;
   menuStates: MenuStates;
   children: React.ReactNode;
+  /**
+   * The refined (multi-point) warp, when it applies. Lines are drawn through
+   * it and pointer positions are mapped back through its inverse.
+   */
+  warp?: MeshWarp | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragOffset = useRef<Point | null>(null);
@@ -67,6 +79,19 @@ export default function MeasureCanvas({
 
   const disablePointer = measuring || dragOffset.current;
 
+  // Mat ↔ client, through the warp when it is on.
+  const matToClient = (m: Point) =>
+    transformPoint(warp ? warp.forward(m) : m, calibrationTransform);
+  const clientToMat = (c: Point) => {
+    const m = transformPoint(c, perspective);
+    return warp ? warp.inverse(m) : m;
+  };
+  /** Screen polyline for a mat-space line. */
+  const matLineToClient = (line: Line): Point[] =>
+    warp
+      ? projectSegment(line[0], line[1], matToClient, true)
+      : transformLine(line, calibrationTransform);
+
   const endCircleRadius = 24;
   const lineTouchRadius = 48;
 
@@ -78,7 +103,12 @@ export default function MeasureCanvas({
     // Possibly select a line.
     for (let i = 0; i < lines.length; i++) {
       const patternLine = lines[i];
-      const clientLine = transformLine(patternLine, patternToClient);
+      const clientLine: Line = warp
+        ? [
+            matToClient(transformPoint(patternLine[0], transform)),
+            matToClient(transformPoint(patternLine[1], transform)),
+          ]
+        : transformLine(patternLine, patternToClient);
       // Start dragging one end of the selected line?
       if (selectedLine == i) {
         let minDist = lineTouchRadius;
@@ -122,7 +152,9 @@ export default function MeasureCanvas({
     }
 
     // Create a new line and start dragging its end.
-    const pattern = transformPoint(client, inverse(patternToClient));
+    const pattern = warp
+      ? transformPoint(clientToMat(client), inverse(transform))
+      : transformPoint(client, inverse(patternToClient));
     setLines([...lines, [pattern, pattern]]);
     setSelectedLine(lines.length);
     dragOffset.current = {
@@ -150,10 +182,9 @@ export default function MeasureCanvas({
         y: client.y + dragOffset.current.y,
       };
       const clientToPattern = inverse(transform).mmul(perspective);
-      const patternDestination = transformPoint(
-        clientDestination,
-        clientToPattern,
-      );
+      const patternDestination = warp
+        ? transformPoint(clientToMat(clientDestination), inverse(transform))
+        : transformPoint(clientDestination, clientToPattern);
       const patternLine = lines[selectedLine];
       patternLine[1] = patternDestination;
       setLines(lines.toSpliced(selectedLine, 1, patternLine));
@@ -178,7 +209,7 @@ export default function MeasureCanvas({
     const patternLine = lines[selectedLine];
     const patternAnchor = patternLine[0];
     const matAnchor = transformPoint(patternAnchor, transform);
-    const destMat = transformPoint(client, perspective);
+    const destMat = clientToMat(client);
     let matFinal = destMat;
     if (axisConstrained) {
       matFinal = constrained(destMat, matAnchor);
@@ -235,7 +266,14 @@ export default function MeasureCanvas({
         const patternToClient = calibrationTransform.mmul(transform);
         for (let i = 0; i < lines.length; i++) {
           if (i !== selectedLine) {
-            drawLine(ctx, transformLine(lines[i], patternToClient));
+            if (warp) {
+              drawPolyline(
+                ctx,
+                matLineToClient(transformLine(lines[i], transform)),
+              );
+            } else {
+              drawLine(ctx, transformLine(lines[i], patternToClient));
+            }
           }
         }
         if (lines.length > 0 && selectedLine >= 0) {
@@ -244,9 +282,19 @@ export default function MeasureCanvas({
           if (axisConstrained && dragOffset.current) {
             matLine[1] = constrained(matLine[1], matLine[0]);
           }
-          const clientLine = transformLine(matLine, calibrationTransform);
-          drawArrow(ctx, clientLine);
-          drawMeasurementsAt(ctx, matLine, clientLine[1]);
+          if (warp) {
+            const clientPolyline = matLineToClient(matLine);
+            drawPolylineArrow(ctx, clientPolyline);
+            drawMeasurementsAt(
+              ctx,
+              matLine,
+              clientPolyline[clientPolyline.length - 1],
+            );
+          } else {
+            const clientLine = transformLine(matLine, calibrationTransform);
+            drawArrow(ctx, clientLine);
+            drawMeasurementsAt(ctx, matLine, clientLine[1]);
+          }
         }
       }
     }
@@ -276,6 +324,7 @@ export default function MeasureCanvas({
     transform,
     selectedLine,
     measuring,
+    warp,
   ]);
 
   useEffect(() => {

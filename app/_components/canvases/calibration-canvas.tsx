@@ -6,14 +6,36 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { CanvasState, drawPolygon, drawGrid } from "@/_lib/drawing";
+import {
+  CanvasState,
+  drawPolygon,
+  drawGrid,
+  drawPolyline,
+  projectPolygon,
+} from "@/_lib/drawing";
+import { rectCorners } from "@/_lib/geometry";
+import useProgArrowKeyHandler from "@/_hooks/use-prog-arrow-key-handler";
+import {
+  MeshWarp,
+  ResidualReport,
+  controlGridMatPoints,
+  formatError,
+  isCornerIndex,
+  makeProjection,
+  screenPointsFromOffsets,
+} from "@/_lib/warp";
+import { inverse } from "ml-matrix";
 import {
   getPerspectiveTransformFromPoints,
   transformPoint,
 } from "@/_lib/geometry";
 import { minIndex, sqrDist, sqrDistToLine } from "@/_lib/geometry";
 import { Point } from "@/_lib/point";
-import { DisplaySettings, strokeColor } from "@/_lib/display-settings";
+import {
+  DisplaySettings,
+  fillColor,
+  strokeColor,
+} from "@/_lib/display-settings";
 import useProgArrowKeyPoints from "@/_hooks/use-prog-arrow-key-points";
 import { useKeyDown } from "@/_hooks/use-key-down";
 import { KeyCode } from "@/_lib/key-code";
@@ -24,6 +46,38 @@ import { getCalibrationContextUpdatedWithEvent } from "@/_lib/calibration-contex
 
 const maxPoints = 4; // One point per vertex in rectangle
 const cornerMargin = 96;
+const controlPointMargin = 48;
+
+/** Editing state for the refined (multi-point) calibration. */
+export interface RefineProps {
+  gridSize: number;
+  /** Offsets in mat px, row-major. */
+  offsets: Point[];
+  onOffsetsChange: (offsets: Point[]) => void;
+  selected: number;
+  setSelected: (index: number) => void;
+  /** The warp built from the offsets; null when it can't be built. */
+  warp: MeshWarp | null;
+  /** False when the control points fold the warp over itself. */
+  valid: boolean;
+  report: ResidualReport | null;
+  ptDensity: number;
+}
+
+/** Next (or previous) non-corner control point. */
+export function nextControlPoint(
+  index: number,
+  gridSize: number,
+  step: 1 | -1,
+): number {
+  const count = gridSize * gridSize;
+  let i = index;
+  for (let n = 0; n < count; n++) {
+    i = (i + step + count) % count;
+    if (!isCornerIndex(i, gridSize)) return i;
+  }
+  return index;
+}
 
 export default function CalibrationCanvas({
   className,
@@ -37,6 +91,7 @@ export default function CalibrationCanvas({
   corners,
   setCorners,
   fullScreenHandle,
+  refine = null,
 }: {
   className: string | undefined;
   points: Point[];
@@ -49,8 +104,73 @@ export default function CalibrationCanvas({
   corners: Set<number>;
   setCorners: Dispatch<SetStateAction<Set<number>>>;
   fullScreenHandle: FullScreenHandle;
+  /** When set, the user is placing refined (multi-point) control points. */
+  refine?: RefineProps | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [hoverControl, setHoverControl] = useState<number>(-1);
+
+  /** Mat px → screen homography of the 4-corner calibration. */
+  function homographyPx(): Matrix | null {
+    if (points.length !== maxPoints || !refine) return null;
+    try {
+      return getPerspectiveTransformFromPoints(
+        points,
+        width,
+        height,
+        refine.ptDensity,
+        false,
+      );
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function controlScreenPoints(): Point[] {
+    const h = homographyPx();
+    if (!h || !refine) return [];
+    return screenPointsFromOffsets(
+      refine.offsets,
+      h,
+      refine.gridSize,
+      width * refine.ptDensity,
+      height * refine.ptDensity,
+    );
+  }
+
+  function moveControlPoint(index: number, delta: Point) {
+    const h = homographyPx();
+    if (!h || !refine || isCornerIndex(index, refine.gridSize)) return;
+    const screen = controlScreenPoints()[index];
+    const mat = controlGridMatPoints(
+      refine.gridSize,
+      width * refine.ptDensity,
+      height * refine.ptDensity,
+    )[index];
+    const u = transformPoint(
+      { x: screen.x + delta.x, y: screen.y + delta.y },
+      inverse(h),
+    );
+    const offsets = [...refine.offsets];
+    offsets[index] = { x: u.x - mat.x, y: u.y - mat.y };
+    refine.onOffsetsChange(offsets);
+  }
+
+  function nearestControlPoint(p: Point): number {
+    if (!refine) return -1;
+    const screen = controlScreenPoints();
+    let best = -1;
+    let bestDist = controlPointMargin ** 2;
+    screen.forEach((s, i) => {
+      if (isCornerIndex(i, refine.gridSize)) return;
+      const d = sqrDist(s, p);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    });
+    return best;
+  }
   const [hoverCorners, setHoverCorners] = useState<Set<number>>(new Set());
   const [dragPoint, setDragPoint] = useState<Point | null>(null);
 
@@ -97,10 +217,17 @@ export default function CalibrationCanvas({
           null,
           null,
         );
-        draw(cs);
+        if (refine) {
+          drawRefine(cs, refine, controlScreenPoints(), hoverControl);
+        } else {
+          draw(cs);
+        }
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    refine,
+    hoverControl,
     points,
     width,
     height,
@@ -174,6 +301,16 @@ export default function CalibrationCanvas({
 
   useKeyDown(
     (e: KeyboardEvent) => {
+      if (refine) {
+        refine.setSelected(
+          nextControlPoint(
+            refine.selected,
+            refine.gridSize,
+            e.shiftKey ? -1 : 1,
+          ),
+        );
+        return;
+      }
       if (corners.size === 4 || corners.size === 0) {
         setCorners(new Set([0]));
       } else {
@@ -187,12 +324,39 @@ export default function CalibrationCanvas({
   useProgArrowKeyPoints(
     dispatch,
     corners,
-    isCalibrating,
+    isCalibrating && !refine,
+    fullScreenHandle.active,
+  );
+
+  useProgArrowKeyHandler(
+    (key, px) => {
+      if (!refine) return;
+      const offset =
+        key === KeyCode.ArrowUp
+          ? { x: 0, y: -px }
+          : key === KeyCode.ArrowDown
+            ? { x: 0, y: px }
+            : key === KeyCode.ArrowLeft
+              ? { x: -px, y: 0 }
+              : { x: px, y: 0 };
+      moveControlPoint(refine.selected, offset);
+    },
+    isCalibrating && refine !== null && refine.selected >= 0,
+    [1, 3, 5, 10],
     fullScreenHandle.active,
   );
 
   function handlePointerDown(e: React.PointerEvent) {
     const p = { x: e.clientX, y: e.clientY };
+    if (refine) {
+      const index = nearestControlPoint(p);
+      if (index >= 0) {
+        refine.setSelected(index);
+        setDragPoint(p);
+        setHoverControl(-1);
+      }
+      return;
+    }
     const selectedCorners = selectCorners(p);
     if (selectedCorners.size) {
       setDragPoint(p);
@@ -203,6 +367,18 @@ export default function CalibrationCanvas({
 
   function handlePointerMove(e: React.PointerEvent) {
     const p = { x: e.clientX, y: e.clientY };
+    if (refine) {
+      if (dragPoint === null) {
+        setHoverControl(nearestControlPoint(p));
+      } else if (refine.selected >= 0) {
+        moveControlPoint(refine.selected, {
+          x: p.x - dragPoint.x,
+          y: p.y - dragPoint.y,
+        });
+        setDragPoint(p);
+      }
+      return;
+    }
     if (dragPoint === null) {
       setHoverCorners(selectCorners(p));
     } else if (corners.size) {
@@ -240,7 +416,9 @@ export default function CalibrationCanvas({
         getCalibrationContextUpdatedWithEvent(e, fullScreenHandle.active),
       ),
     );
-    dispatch({ type: "set", points });
+    if (!refine) {
+      dispatch({ type: "set", points });
+    }
     setDragPoint(null);
   }
 
@@ -378,4 +556,82 @@ function drawCalibration(cs: CanvasState): void {
   }
 
   drawCalibrationPoints(cs);
+}
+
+/** Draws the warped calibration grid and the refined control points. */
+function drawRefine(
+  cs: CanvasState,
+  refine: RefineProps,
+  screen: Point[],
+  hover: number,
+): void {
+  const { ctx, displaySettings, width, height } = cs;
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  const stroke = strokeColor(displaySettings.theme);
+  if (cs.isConcave) {
+    ctx.fillStyle = cs.errorFillPattern;
+    drawPolygon(ctx, cs.points);
+    ctx.fill();
+    return;
+  }
+  if (refine.warp && refine.valid) {
+    const pd = refine.ptDensity;
+    const projection = makeProjection(
+      getPerspectiveTransformFromPoints(cs.points, width, height, pd, false),
+      refine.warp,
+    );
+    cs.warpToScreen = (p) => projection.toScreen({ x: p.x * pd, y: p.y * pd });
+  }
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = stroke;
+  const outline = projectPolygon(cs, rectCorners(width, height));
+  drawPolyline(ctx, [...outline, outline[0]]);
+  ctx.restore();
+  drawGrid(cs, 0);
+
+  const purple = "rgb(147, 51, 234)";
+  const red = "rgb(220, 38, 38)";
+  ctx.save();
+  ctx.font = "14px sans-serif";
+  ctx.textBaseline = "bottom";
+  screen.forEach((p, i) => {
+    const corner = isCornerIndex(i, refine.gridSize);
+    const selected = i === refine.selected;
+    const residual = refine.report?.points[i];
+    const flagged = Boolean(residual?.flagged);
+    ctx.beginPath();
+    ctx.setLineDash(i === hover ? [4, 4] : []);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle =
+      !refine.valid || flagged ? red : selected ? purple : stroke;
+    if (corner) {
+      // Corners come from the 4-corner calibration and are fixed here.
+      ctx.rect(p.x - 6, p.y - 6, 12, 12);
+    } else {
+      ctx.arc(p.x, p.y, selected ? 20 : 10, 0, 2 * Math.PI);
+      // Crosshair to place precisely on the mat intersection.
+      ctx.moveTo(p.x - 4, p.y);
+      ctx.lineTo(p.x + 4, p.y);
+      ctx.moveTo(p.x, p.y - 4);
+      ctx.lineTo(p.x, p.y + 4);
+    }
+    ctx.stroke();
+    if (!corner && residual) {
+      const unit = cs.unitOfMeasure;
+      const label =
+        residual.refinedMm === null
+          ? formatError(residual.fourPointMm, unit)
+          : `${formatError(residual.fourPointMm, unit)} → ${formatError(residual.refinedMm, unit)}${flagged ? " !" : ""}`;
+      const x = p.x + (selected ? 22 : 12);
+      const y = p.y - (selected ? 14 : 8);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = fillColor(displaySettings.theme);
+      ctx.setLineDash([]);
+      ctx.strokeText(label, x, y);
+      ctx.fillStyle = flagged ? red : stroke;
+      ctx.fillText(label, x, y);
+    }
+  });
+  ctx.restore();
 }
