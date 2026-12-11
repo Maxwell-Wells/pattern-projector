@@ -16,37 +16,23 @@ import {
   PDFRawStream,
   decodePDFRawStream,
   UnrecognizedStreamTypeError,
+  PDFPage,
+  rectangle,
+  clip as clipOp,
+  endPath,
 } from "@cantoo/pdf-lib";
+import { StitchSettings } from "@/_lib/interfaces/stitch-settings";
+import { getPageNumbers } from "./get-page-numbers";
 import {
-  LineDirection,
-  StitchSettings,
-} from "@/_lib/interfaces/stitch-settings";
-import { getPageNumbers, getRowsColumns } from "./get-page-numbers";
+  computeTileLayout,
+  layoutToPdfMatrix,
+  multiply,
+  PageSize,
+  pageToDisplayMatrix,
+  TilePlacement,
+  tileMatrix,
+} from "./tile-layout";
 import { Layers } from "./layers";
-
-function trimmedPageSize(
-  inDoc: PDFDocument,
-  pages: number[],
-  settings: StitchSettings,
-) {
-  /**
-   * Computes the size for each trimmed page.
-   * Chooses the largest page width and height from the user specified page range to match how the pdf viewer works.
-   */
-  let width = 0;
-  let height = 0;
-  for (const page of pages) {
-    // Filter out blank pages specified by a 0
-    if (page > 0) {
-      const p = inDoc.getPage(page - 1);
-      const pageSize = p.getMediaBox();
-      width = Math.max(width, pageSize.width - settings.edgeInsets.horizontal);
-      height = Math.max(height, pageSize.height - settings.edgeInsets.vertical);
-    }
-  }
-
-  return { width, height };
-}
 
 function initDoc(doc: PDFDocument, pages: number[]): Map<number, PDFRef> {
   /**
@@ -186,84 +172,121 @@ function toggleLayers(doc: PDFDocument, layers: Layers) {
   D.set(PDFName.of("OFF"), hidden);
 }
 
+/**
+ * Visible box of a page, as pdf.js shows it: the CropBox (or MediaBox)
+ * as [x0, y0, x1, y1].
+ */
+function pageBox(page: PDFPage): [number, number, number, number] {
+  const b = page.getCropBox();
+  return [b.x, b.y, b.x + b.width, b.y + b.height];
+}
+
+function displaySize(page: PDFPage): PageSize {
+  const [x0, y0, x1, y1] = pageBox(page);
+  const quarterTurn = Math.abs(page.getRotation().angle / 90) % 2 === 1;
+  return quarterTurn
+    ? { width: y1 - y0, height: x1 - x0 }
+    : { width: x1 - x0, height: y1 - y0 };
+}
+
+export function tileOperators(
+  tile: TilePlacement,
+  box: [number, number, number, number],
+  rotate: number,
+  layoutHeight: number,
+  name: string,
+  clip: boolean,
+): PDFOperator[] {
+  /**
+   * Operators that draw one page (as a form XObject called name) at its place
+   * in the layout, using the same geometry as the viewer.
+   */
+  const ops: PDFOperator[] = [pushGraphicsState()];
+  const toLayout = multiply(layoutToPdfMatrix(layoutHeight), tileMatrix(tile));
+  ops.push(concatTransformationMatrix(...toLayout));
+  if (clip) {
+    const v = tile.visible;
+    ops.push(rectangle(v.x, v.y, v.width, v.height), clipOp(), endPath());
+  }
+  ops.push(concatTransformationMatrix(...pageToDisplayMatrix(box, rotate)));
+  ops.push(drawObject(name));
+  ops.push(popGraphicsState());
+  return ops;
+}
+
 async function tilePages(doc: PDFDocument, settings: StitchSettings) {
   /**
    * Do the stitching stuff and update the document. Converts a multi-page document
    * into a single large page.
    */
   const pages = getPageNumbers(settings.pageRange, doc.getPageCount());
-  const [rows, cols] = getRowsColumns(
-    pages,
-    settings.lineCount,
-    settings.lineDirection,
-  );
-  const trim = settings.edgeInsets;
-
-  // Compute the size of the output document
-  const pageSize = trimmedPageSize(doc, pages, settings);
-  const outWidth = pageSize.width * cols;
-  const outHeight = pageSize.height * rows;
+  const sizes = new Map<number, PageSize>();
+  const boxes = new Map<number, [number, number, number, number]>();
+  const rotations = new Map<number, number>();
+  for (const p of pages) {
+    if (p > 0 && !sizes.has(p)) {
+      const page = doc.getPage(p - 1);
+      sizes.set(p, displaySize(page));
+      boxes.set(p, pageBox(page));
+      rotations.set(p, page.getRotation().angle);
+    }
+  }
+  const layout = computeTileLayout(pages, (p) => sizes.get(p), settings);
 
   // Modify the document to remove the pages but keep the objects
   const pageMap = initDoc(doc, pages);
 
   // Create a new page to hold the stitched pages
-  // Add at least a 1" margin because of weirdness.
-  const margin = Math.max(trim.horizontal, trim.vertical, 72);
+  // Add at least a 1" margin because of weirdness, plus room for adjusted pages.
+  let maxOffset = 0;
+  for (const t of layout.tiles) {
+    maxOffset = Math.max(maxOffset, Math.abs(t.offset.x), Math.abs(t.offset.y));
+    if (t.offset.rotation !== 0) {
+      maxOffset = Math.max(maxOffset, Math.max(t.width, t.height) / 2);
+    }
+  }
+  const margin =
+    Math.max(settings.edgeInsets.horizontal, settings.edgeInsets.vertical, 72) +
+    maxOffset;
   const outPage = doc.addPage();
   outPage.setMediaBox(
     -margin,
     -margin,
-    outWidth + margin * 2,
-    outHeight + margin * 2,
+    layout.width + margin * 2,
+    layout.height + margin * 2,
   );
-
-  // Loop through the pages and copy them to the output document
-  let x = 0;
-  let y = outHeight - pageSize.height;
 
   // define the commands to draw the page and the resources dictionary
   const commands: PDFOperator[] = [];
   const XObjectDict = doc.context.obj({});
+  const xObjects = new Map<number, string>();
+  const clip = Boolean(settings.trim);
 
-  for (const p of pages) {
+  for (const tile of layout.tiles) {
+    const p = tile.page;
     const ref = pageMap.get(p);
-    if (ref) {
+    if (!ref) continue;
+    let pageName = xObjects.get(p);
+    if (!pageName) {
       // create a new form XObject for the page
       const xRef = await getFormXObjectForPage(doc.context, ref);
       if (!xRef) {
         throw new Error(`Failed to create form XObject for page ${p}`);
       }
-
-      const pageName = `Page${p}`;
-
-      // Add commands to the content stream to draw the form
-      commands.push(pushGraphicsState());
-      commands.push(concatTransformationMatrix(1, 0, 0, 1, x, y));
-      commands.push(drawObject(pageName));
-      commands.push(popGraphicsState());
-
-      // Update the resources dictionary
+      pageName = `Page${p}`;
+      xObjects.set(p, pageName);
       XObjectDict.set(PDFName.of(pageName), xRef);
     }
-
-    // Adjust the position for the next page
-    switch (settings.lineDirection) {
-      case LineDirection.Column:
-        x += pageSize.width;
-        if (x > outWidth - margin) {
-          x = 0;
-          y -= pageSize.height;
-        }
-        break;
-      case LineDirection.Row:
-        y -= pageSize.height;
-        if (y < -margin) {
-          y = outHeight - pageSize.height;
-          x += pageSize.width;
-        }
-        break;
-    }
+    commands.push(
+      ...tileOperators(
+        tile,
+        boxes.get(p) ?? [0, 0, tile.width, tile.height],
+        rotations.get(p) ?? 0,
+        layout.height,
+        pageName,
+        clip,
+      ),
+    );
   }
 
   // Write the commands to the content stream
