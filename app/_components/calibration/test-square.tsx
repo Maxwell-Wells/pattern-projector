@@ -15,12 +15,15 @@ export default function TestSquare({
   height,
   unitOfMeasure,
   color,
+  background,
 }: {
   points: Point[];
   width: number;
   height: number;
   unitOfMeasure: string;
   color: string;
+  /** Fill to hide the calibration grid so the square is easy to measure. */
+  background?: string;
 }) {
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D) => {
@@ -36,5 +39,7 @@ export default function TestSquare({
     },
     [points, width, height, unitOfMeasure, color],
   );
-  return <ProjectionCanvas draw={draw} className="z-[155]" />;
+  return (
+    <ProjectionCanvas draw={draw} className="z-[155]" background={background} />
+  );
 }

@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 /**
  * A non-modal card docked to the bottom of the window, so a projected pattern
@@ -47,6 +47,11 @@ export function NumberField({
   id: string;
   className?: string;
 }) {
+  // Keep what the user typed (e.g. "1.") until the numeric value differs.
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => {
+    setDraft((d) => (Number(d) === Number(value) ? d : String(value)));
+  }, [value]);
   return (
     <label
       htmlFor={id}
@@ -58,8 +63,11 @@ export function NumberField({
         type="number"
         step={step}
         min="0"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={draft}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          onChange(e.target.value);
+        }}
         className="w-24 p-1.5 bg-gray-50 border border-gray-300 text-gray-900 rounded-lg text-right dark:bg-black dark:border-gray-600 dark:text-white"
       />
       {suffix && <span>{suffix}</span>}

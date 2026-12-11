@@ -36,6 +36,7 @@ import { Button } from "@/_components/buttons/button";
 import { ButtonStyle } from "@/_components/theme/styles";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import TuneIcon from "@/_icons/tune-icon";
+import StraightenIcon from "@/_icons/straighten-icon";
 
 const DynamicInstallButton = dynamic(
   () => import("@/_components/buttons/install-button"),
@@ -280,6 +281,20 @@ export default function Home() {
             {t.rich("project.measure.description", {
               lineToolLink: (chunk) => <a href="#line-tool">{chunk}</a>,
             })}
+          </Definition>
+
+          <Definition
+            icon={<StraightenIcon ariaLabel="" />}
+            title={t("project.calibrationTools.title")}
+          >
+            {t("project.calibrationTools.description")}
+          </Definition>
+
+          <Definition
+            icon={<StraightenIcon ariaLabel="" />}
+            title={t("project.driftCheck.title")}
+          >
+            {t("project.driftCheck.description")}
           </Definition>
 
           <Definition

@@ -253,6 +253,7 @@ export default function CalibrationWizard({
             height={height}
             unitOfMeasure={unitOfMeasure}
             color={strokeColor}
+            background={fillColor}
           />
         );
         body = (

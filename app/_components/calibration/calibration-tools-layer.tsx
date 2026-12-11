@@ -64,14 +64,21 @@ export default function CalibrationToolsLayer({
   const { panel, active } = tools;
 
   // D: one-key drift check (toggle).
-  useKeyDown(() => {
-    if (panel === "drift") {
-      tools.close();
-    } else if (panel === null) {
-      setDriftMode("check");
-      tools.open("drift");
-    }
-  }, [KeyCode.KeyD]);
+  useKeyDown(
+    (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) {
+        return;
+      }
+      if (panel === "drift") {
+        tools.close();
+      } else if (panel === null) {
+        setDriftMode("check");
+        tools.open("drift");
+      }
+    },
+    [KeyCode.KeyD],
+  );
 
   const th = tools.thickness;
   const badge = thicknessCorrection.active && !isCalibrating && (
@@ -138,6 +145,7 @@ export default function CalibrationToolsLayer({
             height={height}
             unitOfMeasure={unitOfMeasure}
             color={stroke}
+            background={fill}
           />
           <VerifyPanel
             profileName={active.name}
