@@ -437,8 +437,15 @@ export default function Page() {
   // Allow the user to open the file from their file browser, e.g., "Open With"
   useEffect(() => {
     requestWakeLock();
-    if ("launchQueue" in window) {
-      window.launchQueue.setConsumer(
+    const { launchQueue } = window as unknown as {
+      launchQueue?: {
+        setConsumer: (
+          consumer: (launchParams: { files: [FileSystemHandle] }) => void,
+        ) => void;
+      };
+    };
+    if (launchQueue) {
+      launchQueue.setConsumer(
         async (launchParams: { files: [FileSystemHandle] }) => {
           for (const handle of launchParams.files) {
             if (handle.kind == "file") {
