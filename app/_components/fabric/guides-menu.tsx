@@ -63,7 +63,7 @@ export default function GuidesMenu() {
 
   return (
     <menu
-      className={`${sideMenuStyles} w-80 max-h-[calc(100vh-4rem)] overflow-y-auto scrollbar text-sm`}
+      className={`${sideMenuStyles} !w-80 max-h-[calc(100vh-4rem)] overflow-y-auto scrollbar text-sm`}
     >
       <h1 className="font-semibold">{t("title")}</h1>
       <p>{t("overlayHint")}</p>

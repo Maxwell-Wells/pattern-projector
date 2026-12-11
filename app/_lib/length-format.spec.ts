@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import {
   LengthFormat,
+  formatFineLength,
   formatInchFraction,
   formatLength,
   mmToPx,
@@ -49,5 +50,15 @@ describe("parseLength", () => {
   it("round trips through pxToUnitString", () => {
     expect(pxToUnitString(mmToPx(500), CM)).toBe("50");
     expect(pxToUnitString(156, IN)).toBe("1.625");
+  });
+});
+
+describe("formatFineLength", () => {
+  it("doesn't round small residuals to zero", () => {
+    expect(formatFineLength(mmToPx(0.04), LengthFormat.InchFraction)).toBe(
+      "< 1/64″",
+    );
+    expect(formatFineLength(96 / 32, LengthFormat.InchFraction)).toBe("1/32″");
+    expect(formatFineLength(mmToPx(0.34), LengthFormat.CM)).toBe("0.3 mm");
   });
 });

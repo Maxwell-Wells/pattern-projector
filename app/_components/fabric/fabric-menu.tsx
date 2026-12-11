@@ -21,7 +21,12 @@ import {
   isParallelWithin,
 } from "@/_lib/fabric-edge";
 import { FabricDirection } from "@/_lib/fabric-advance";
-import { LengthFormat, PX_PER_MM, formatLength } from "@/_lib/length-format";
+import {
+  LengthFormat,
+  PX_PER_MM,
+  formatFineLength,
+  formatLength,
+} from "@/_lib/length-format";
 import { dist, transformLine, transformPoints } from "@/_lib/geometry";
 
 /** Residuals above this are flagged after re-registration. */
@@ -87,7 +92,7 @@ export default function FabricMenu() {
 
   return (
     <menu
-      className={`${sideMenuStyles} w-80 max-h-[calc(100vh-4rem)] overflow-y-auto scrollbar text-sm`}
+      className={`${sideMenuStyles} !w-80 max-h-[calc(100vh-4rem)] overflow-y-auto scrollbar text-sm`}
     >
       <h1 className="font-semibold">{t("title")}</h1>
       {paused && <p className="text-sm italic">{t("paused")}</p>}
@@ -300,8 +305,8 @@ export default function FabricMenu() {
               {t("registrationResult", {
                 distance: fmt(lastRegistration.distance),
                 angle: lastRegistration.angleDeg.toFixed(2),
-                rms: fmt(lastRegistration.rms),
-                max: fmt(lastRegistration.max),
+                rms: formatFineLength(lastRegistration.rms, lengthFormat),
+                max: formatFineLength(lastRegistration.max, lengthFormat),
                 points: lastRegistration.points,
               })}
             </p>

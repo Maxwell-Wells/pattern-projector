@@ -26,7 +26,11 @@ import {
   transformPoints,
 } from "@/_lib/geometry";
 import { Line } from "@/_lib/interfaces/line";
-import { PX_PER_MM, formatLength } from "@/_lib/length-format";
+import {
+  PX_PER_MM,
+  formatFineLength,
+  formatLength,
+} from "@/_lib/length-format";
 import { Point } from "@/_lib/point";
 import { GuideLine, computeGuideLines } from "@/_lib/reference-guides";
 
@@ -267,7 +271,7 @@ export default function FabricCanvas({
         const p = toClient(expected[0]);
         label(
           t("residualShort", {
-            rms: formatLength(fabric.lastRegistration.rms, lengthFormat),
+            rms: formatFineLength(fabric.lastRegistration.rms, lengthFormat),
           }),
           { x: p.x + 36, y: p.y + 30 },
           18,

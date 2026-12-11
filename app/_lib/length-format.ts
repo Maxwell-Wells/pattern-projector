@@ -100,3 +100,22 @@ export function parseLength(
     ? mmToPx(value * 10)
     : value * CSS_PIXELS_PER_INCH;
 }
+
+/**
+ * Formats a small error (e.g. a registration residual) without rounding it
+ * away: 0.1 mm precision, or 1/64″ with "< 1/64″" below that.
+ */
+export function formatFineLength(px: number, format: LengthFormat): string {
+  const inches = px / CSS_PIXELS_PER_INCH;
+  switch (format) {
+    case LengthFormat.MM:
+    case LengthFormat.CM:
+      return `${pxToMm(px).toFixed(1)} mm`;
+    case LengthFormat.InchDecimal:
+      return `${inches.toFixed(3)}″`;
+    case LengthFormat.InchFraction:
+      return Math.round(inches * 64) === 0
+        ? "< 1/64″"
+        : formatInchFraction(inches, 64);
+  }
+}
