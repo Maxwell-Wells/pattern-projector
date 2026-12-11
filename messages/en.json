@@ -96,6 +96,14 @@
       "measure": {
         "title": "Line tool (L)",
         "description": "Mark lines on the PDF for rotating, flipping, moving, measuring, or marking. For a detailed description of the line tool, see the <lineToolLink>line tool section</lineToolLink>."
+      },
+      "driftCheck": {
+        "title": "Drift check (D)",
+        "description": "Projects crosshairs on your reference marks so you can see at a glance whether the projector or table moved. If they did, drag the crosshairs back onto the marks to re-register without a full recalibration."
+      },
+      "calibrationTools": {
+        "title": "Calibration tools",
+        "description": "Calibration profiles (save, switch, export/import setups), the guided calibration, test square verification, material thickness compensation and reference marks."
       }
     },
     "tools": "Tools",
@@ -195,9 +203,9 @@
     "ok": "OK"
   },
   "Mail": {
-      "title": "You've got mail",
-      "donate": "Donate"
-    },
+    "title": "You've got mail",
+    "donate": "Donate"
+  },
   "Troubleshooting": {
     "notMatching": "Lines not matching your mat?",
     "title": "Calibration Troubleshooting",
@@ -337,5 +345,179 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "CalibrationTools": {
+    "menu": "Calibration tools",
+    "profileLabel": "Profile: {name}",
+    "profiles": "Calibration profiles…",
+    "wizard": "Guided calibration…",
+    "verify": "Verify with test square…",
+    "thickness": "Material thickness…",
+    "thicknessOn": "Thickness compensation ×{factor}",
+    "thicknessTurnOff": "Turn thickness compensation off",
+    "referenceMarks": "Reference marks…",
+    "driftCheck": "Drift check (D)",
+    "driftCheckNoMarks": "Drift check (add reference marks first)",
+    "verified": "Verified {date}",
+    "notVerified": "Not verified",
+    "staleVerified": "Calibration changed since last verified ({date})",
+    "close": "Close",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "save": "Save",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip guide",
+    "done": "Done"
+  },
+  "Profiles": {
+    "title": "Calibration profiles",
+    "description": "Save a calibration for each place you cut, for example “Dining table – mat”, “Floor” or “Studio 2 m”. Each profile keeps its corners, W × H, units, window/display settings, theme, material thickness and reference marks.",
+    "active": "Active",
+    "switch": "Switch",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "deleteConfirm": "Delete profile “{name}”? This cannot be undone.",
+    "copySuffix": "(copy)",
+    "newProfile": "New profile from current calibration",
+    "newProfileName": "New profile",
+    "export": "Export all (JSON)",
+    "import": "Import (JSON)",
+    "imported": "Imported {count} profile(s). Imported profiles must be verified before use.",
+    "importSkipped": "{count} entries were not valid and were skipped.",
+    "importInvalid": "That file is not a calibration profile export.",
+    "importNone": "No valid profiles were found in that file.",
+    "lastVerified": "Last verified: {date}",
+    "neverVerified": "Never verified",
+    "changedSinceVerified": "changed since",
+    "size": "{width} × {height} {unit}",
+    "thicknessOn": "thickness ×{factor}",
+    "marks": "{count} reference marks"
+  },
+  "VerifyPrompt": {
+    "title": "Quick check: is “{name}” still accurate?",
+    "titleGeneric": "Verify the calibration",
+    "description": "A {size} square is projected in the middle of your calibration area. Measure each side with a ruler.",
+    "question": "Is it exactly {size} on every side, with square corners?",
+    "yes": "Yes, it measures correctly",
+    "no": "No, it's off",
+    "later": "Not now",
+    "notVerifiedNote": "Until you check, this calibration is shown as not verified.",
+    "matLevel": "Drawn on the calibration surface (thickness compensation not applied)."
+  },
+  "Wizard": {
+    "title": "Guided calibration",
+    "stepOf": "Step {step} of {count}",
+    "mount": {
+      "title": "Mount the projector",
+      "text": "Mount the projector directly above the cutting area, pointing straight down (a mirror is fine). The closer to straight overhead, the sharper and more even the projection.",
+      "tip1": "Use a sturdy mount: a ceiling mount, boom arm or shelf bracket. Wobbly tripods drift.",
+      "tip2": "Turn off auto-keystone, digital zoom, eco/auto-brightness and any “smart” picture modes on the projector. They can change the image after you calibrate.",
+      "tip3": "Use the projector's native resolution if you can."
+    },
+    "connect": {
+      "title": "Connect the display",
+      "text": "Connect your computer and choose how the projector is used:",
+      "extend": "Extend (recommended): drag this window onto the projector's screen. Your laptop screen stays free.",
+      "mirror": "Mirror: works, but both screens must use the same resolution, which may not be the projector's native one.",
+      "scaling": "Set the projector's display scaling to 100% in your operating system if possible.",
+      "fullscreen": "Go full screen on the projector before calibrating. If the window changes size later, the calibration will no longer match.",
+      "fullscreenButton": "Enter full screen",
+      "isFullscreen": "Full screen is on."
+    },
+    "focus": {
+      "title": "Focus",
+      "text": "A focus target is projected. Turn the focus ring until the fine lines in the centre are crisp, then check the corners. If the corners stay blurry, the projector is probably tilted: aim it more directly down."
+    },
+    "keystone": {
+      "title": "Is it rectangular?",
+      "text": "A rectangle with diagonals is projected. On the table, is it a rectangle (opposite sides equal, diagonals equal)?",
+      "yes": "Yes, close to rectangular",
+      "no": "No, it's a trapezoid",
+      "noHelp": "Tilt or move the projector so it points more directly down. Optical lens shift is fine. Avoid digital keystone if you can: it lowers sharpness. Small remaining distortion is corrected by dragging the corners in a later step."
+    },
+    "size": {
+      "title": "Enter the size of your calibration rectangle",
+      "text": "Choose the largest rectangle on your mat the projection covers (at least 24 × 16 in or 60 × 40 cm if you can). Enter its width and height.",
+      "width": "Width",
+      "height": "Height",
+      "unit": "Unit"
+    },
+    "drag": {
+      "title": "Drag the corners",
+      "text": "Drag each corner of the projected grid onto the corners of your rectangle on the mat. Watch the table, not the screen. Use the arrow keys (or the move tool) for the final pixel. Tab selects the next corner.",
+      "invalid": "The grid shape is not valid. Reset the calibration or drag the corners into a rectangle."
+    },
+    "verify": {
+      "title": "Verify with a ruler",
+      "fixTitle": "Let's find the problem",
+      "fixText": "Look at the projected grid on your mat and pick the description that fits:",
+      "backToDrag": "Back to dragging corners",
+      "backToSize": "Back to the size step"
+    },
+    "finished": "Calibration verified. You can re-run this guide from the calibration tools menu."
+  },
+  "Thickness": {
+    "title": "Material thickness compensation",
+    "description": "Thick material (a quilt sandwich, faux fur, a stack of plies, EVA foam) sits closer to the projector than the mat you calibrated on, so the pattern lands slightly too small on top of it. This enlarges the projection about the point under the lens to correct that.",
+    "enabled": "Apply compensation",
+    "lensHeight": "Lens height above the mat",
+    "lensHeightHelp": "Measure straight up from the mat surface to the centre of the projector lens. With a mirror, measure the whole light path: mat to mirror plus mirror to lens.",
+    "materialThickness": "Material thickness",
+    "materialThicknessHelp": "Measure the material as it lies when you cut (lightly compressed for fur or batting).",
+    "presets": "Typical values (measure yours):",
+    "presetQuilt": "Quilt sandwich ~5 mm",
+    "presetFur": "Faux fur ~20 mm",
+    "presetPlies": "20 plies of cotton ~6 mm",
+    "presetFoam5": "EVA foam 5 mm",
+    "presetFoam10": "EVA foam 10 mm",
+    "unit": "Unit",
+    "factor": "Projection scaled ×{factor} about the point under the lens ({percent}%).",
+    "factorNone": "No correction is applied.",
+    "errorlensHeightMissing": "Enter the lens height to use compensation.",
+    "errorthicknessNegative": "Thickness can't be negative.",
+    "errorthicknessTooLarge": "The thickness looks too large compared with the lens height. Check both values.",
+    "center": "Point under the lens",
+    "centerHelp": "Hang a plumb line (a string with a weight) from the centre of the lens; where it touches the mat is this point. Enter it in the calibration grid's coordinates (from the top-left corner of the grid).",
+    "centerDefault": "Use the centre of the calibration grid",
+    "centerX": "X",
+    "centerY": "Y",
+    "measureTitle": "Can't measure the lens height?",
+    "measureText": "Project the test square on the bare mat and measure one side (L). Put a flat object of known thickness (d), e.g. a book, under part of it and measure the same side on top of the object (l). The lens height is d × L ÷ (L − l).",
+    "measureD": "d",
+    "measureL": "L",
+    "measureLOnObject": "l",
+    "measureResult": "Lens height ≈ {height}",
+    "measureUse": "Use this value",
+    "measureInvalid": "l must be shorter than L.",
+    "perProfile": "Saved in profile “{name}”.",
+    "badge": "Thickness compensation ×{factor} ({thickness} material)"
+  },
+  "ReferenceMarks": {
+    "title": "Reference marks",
+    "description": "Stick 2–4 small dots on the table edge or the mat where fabric won't cover them, as far apart as possible. Drag each crosshair until its centre sits exactly on its dot (or stick the dot under the crosshair). Later, press D to project the crosshairs again and see at a glance whether anything moved.",
+    "add": "Add mark",
+    "remove": "Remove",
+    "max": "Up to 4 marks.",
+    "x": "X",
+    "y": "Y",
+    "none": "No marks yet."
+  },
+  "DriftCheck": {
+    "title": "Drift check",
+    "question": "Is each crosshair centred on its dot?",
+    "aligned": "Yes, all aligned",
+    "moved": "No, something moved",
+    "recalibrate": "Full recalibration",
+    "reregisterTitle": "Quick re-register",
+    "reregisterText": "Drag each crosshair onto its physical dot (at least 2 for rotation). Arrow keys nudge the selected crosshair by 1 px (Shift: 10 px).",
+    "allowScale": "Also correct uniform scale (projector height changed)",
+    "result": "Shift {dx}, {dy} {unit} · rotation {rotation}° · scale ×{scale}",
+    "residual": "Fit error: max {max} {unit}",
+    "residualHigh": "The marks don't fit a simple shift and rotation. The projector may have tilted: do a full recalibration.",
+    "applied": "Calibration re-registered. Verify with the test square before cutting.",
+    "noMarks": "No reference marks in this profile yet. Add them from the calibration tools menu while calibrating.",
+    "onlyOne": "Only one mark: translation only."
   }
 }

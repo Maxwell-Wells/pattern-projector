@@ -23,6 +23,7 @@ export default function OverlayCanvas({
   magnifying,
   restoreTransforms,
   patternScale,
+  correction,
 }: {
   className: string | undefined;
   points: Point[];
@@ -35,6 +36,8 @@ export default function OverlayCanvas({
   magnifying: boolean;
   restoreTransforms: RestoreTransforms | null;
   patternScale: string;
+  /** Optional correction in calibration units (e.g. material thickness). */
+  correction?: Matrix;
 }) {
   const flipped = isFlipped(useTransformContext());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -46,13 +49,16 @@ export default function OverlayCanvas({
       const canvas = canvasRef.current;
       const ctx = canvas.getContext("2d");
       if (ctx !== null && points.length == 4) {
-        const perspectiveMatrix = getPerspectiveTransformFromPoints(
+        let perspectiveMatrix = getPerspectiveTransformFromPoints(
           points,
           width,
           height,
           1.0,
           false,
         );
+        if (correction) {
+          perspectiveMatrix = perspectiveMatrix.mmul(correction);
+        }
         ctx.canvas.width = window.innerWidth;
         ctx.canvas.height = window.innerHeight;
         const cs = new CanvasState(
@@ -92,6 +98,7 @@ export default function OverlayCanvas({
     restoreTransforms,
     t,
     patternScale,
+    correction,
   ]);
   return (
     <canvas

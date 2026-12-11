@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import {
   ChangeEvent,
   Dispatch,
+  ReactNode,
   SetStateAction,
   useEffect,
   useMemo,
@@ -108,6 +109,7 @@ export default function Header({
   setMailOpen,
   invalidCalibration,
   file,
+  calibrationTools,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -147,6 +149,7 @@ export default function Header({
   setMailOpen: Dispatch<SetStateAction<boolean>>;
   invalidCalibration: boolean;
   file: File | null;
+  calibrationTools?: ReactNode;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -466,6 +469,7 @@ export default function Header({
                 selection={lineThickness}
               />
             )}
+            {calibrationTools}
           </div>
           <div className={`flex items-center gap-1 ${visible(isCalibrating)}`}>
             <div className="flex gap-1">
