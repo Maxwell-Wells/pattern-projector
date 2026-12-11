@@ -76,6 +76,12 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import { PiecesProvider } from "@/_hooks/use-pieces";
+import PieceSource from "@/_components/pieces/piece-source";
+import PiecesLayer from "@/_components/pieces/pieces-layer";
+import PiecesInteraction from "@/_components/pieces/pieces-interaction";
+import PieceMenu from "@/_components/pieces/piece-menu";
+import { layoutSignature } from "@/_lib/pieces";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -140,6 +146,8 @@ export default function Page() {
   );
   const [mailOpen, setMailOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<null | string>(null);
+  // Bumped when the source pages finish rendering, so pieces re-clip them.
+  const [renderVersion, setRenderVersion] = useState(0);
 
   const [points, dispatch] = useReducer(pointsReducer, []);
   const [stitchSettings, dispatchStitchSettings] = useReducer(
@@ -536,6 +544,27 @@ export default function Page() {
       clearInterval(interval);
     };
   }, [calibrationValidated, setCalibrationValidated, fullScreenHandle.active]);
+  const gridCenter = useMemo(
+    () => getCalibrationCenterPoint(width, height, unitOfMeasure),
+    [width, height, unitOfMeasure],
+  );
+  const pieceLayoutSignature = useMemo(
+    () => layoutSignature({ pageCount, ...stitchSettings }),
+    [pageCount, stitchSettings],
+  );
+  const handleLineThicknessStatus = useCallback(
+    (s: React.SetStateAction<LoadStatusEnum>) => {
+      setLineThicknessStatus(s);
+      setRenderVersion((v) => v + 1);
+    },
+    [],
+  );
+  // SVGs have no per-page render callback: re-clip after load and changes.
+  useEffect(() => {
+    if (fileLoadStatus !== LoadStatusEnum.SUCCESS) return;
+    const id = setTimeout(() => setRenderVersion((v) => v + 1), 300);
+    return () => clearTimeout(id);
+  }, [fileLoadStatus, layers, svgDpi, patternScaleFactor, lineThickness]);
   const dataUrl = useMemo(
     () => (file ? URL.createObjectURL(file) : null),
     [file],
@@ -610,214 +639,237 @@ export default function Page() {
           )}
 
           <Transformable fileName={file?.name ?? "default"}>
-            <MeasureCanvas
-              className={visible(!isCalibrating)}
-              perspective={perspective}
-              calibrationTransform={calibrationTransform}
+            <PiecesProvider
+              fileName={file?.name ?? "default"}
+              patternScale={patternScaleFactor}
+              layoutSignature={pieceLayoutSignature}
+              gridCenter={gridCenter}
               unitOfMeasure={unitOfMeasure}
-              measuring={measuring}
-              setMeasuring={setMeasuring}
-              file={file}
-              gridCenter={getCalibrationCenterPoint(
-                width,
-                height,
-                unitOfMeasure,
-              )}
-              zoomedOut={zoomedOut}
-              magnifying={magnifying}
-              menusHidden={menusHidden}
-              menuStates={menuStates}
+              renderVersion={renderVersion}
+              interactionDisabled={
+                isCalibrating || zoomedOut || magnifying || measuring
+              }
             >
-              <Draggable
-                className={`absolute ${menusHidden && "!cursor-none"} `}
+              <MeasureCanvas
+                className={visible(!isCalibrating)}
                 perspective={perspective}
-                isCalibrating={isCalibrating}
-                unitOfMeasure={unitOfMeasure}
                 calibrationTransform={calibrationTransform}
-                setCalibrationTransform={setCalibrationTransform}
-                setPerspective={setPerspective}
-                magnifying={magnifying}
-                setMagnifying={setMagnifying}
-                setRestoreTransforms={setRestoreTransforms}
-                restoreTransforms={restoreTransforms}
-                zoomedOut={zoomedOut}
-                setZoomedOut={setZoomedOut}
-                layoutWidth={layoutWidth}
-                layoutHeight={layoutHeight}
-                calibrationCenter={getCalibrationCenterPoint(
+                unitOfMeasure={unitOfMeasure}
+                measuring={measuring}
+                setMeasuring={setMeasuring}
+                file={file}
+                gridCenter={getCalibrationCenterPoint(
                   width,
                   height,
                   unitOfMeasure,
                 )}
+                zoomedOut={zoomedOut}
+                magnifying={magnifying}
+                menusHidden={menusHidden}
                 menuStates={menuStates}
-                file={file}
               >
-                {file === null || file.type === "application/pdf" ? (
-                  <PdfViewer
-                    file={file}
-                    setPageCount={setPageCount}
-                    pageCount={pageCount}
-                    setLayers={setLayers}
-                    layers={layers}
-                    setLayoutWidth={setLayoutWidth}
-                    setLayoutHeight={setLayoutHeight}
-                    lineThickness={lineThickness}
-                    stitchSettings={stitchSettings}
-                    filter={themeFilter(displaySettings.theme)}
-                    dispatchStitchSettings={dispatchStitchSettings}
-                    setLineThicknessStatus={setLineThicknessStatus}
-                    setFileLoadStatus={setFileLoadStatus}
+                <PiecesInteraction calibrationTransform={calibrationTransform}>
+                  <Draggable
+                    className={`absolute ${menusHidden && "!cursor-none"} `}
+                    perspective={perspective}
+                    isCalibrating={isCalibrating}
+                    unitOfMeasure={unitOfMeasure}
+                    calibrationTransform={calibrationTransform}
+                    setCalibrationTransform={setCalibrationTransform}
+                    setPerspective={setPerspective}
                     magnifying={magnifying}
-                    gridCenter={getCalibrationCenterPoint(
+                    setMagnifying={setMagnifying}
+                    setRestoreTransforms={setRestoreTransforms}
+                    restoreTransforms={restoreTransforms}
+                    zoomedOut={zoomedOut}
+                    setZoomedOut={setZoomedOut}
+                    layoutWidth={layoutWidth}
+                    layoutHeight={layoutHeight}
+                    calibrationCenter={getCalibrationCenterPoint(
                       width,
                       height,
                       unitOfMeasure,
                     )}
-                    patternScale={patternScaleFactor}
-                    setMenuStates={setMenuStates}
-                  />
-                ) : (
-                  <SvgViewer
-                    dataUrl={dataUrl ?? ""}
-                    setFileLoadStatus={setFileLoadStatus}
-                    setLayoutWidth={setLayoutWidth}
-                    setLayoutHeight={setLayoutHeight}
-                    setPageCount={setPageCount}
-                    layers={layers}
-                    setLayers={setLayers}
-                    svgStyle={svgStyle}
-                    patternScale={patternScaleFactor}
-                    setMenuStates={setMenuStates}
-                    patternScaleFactor={patternScaleFactor}
-                    svgDpi={svgDpi}
-                    onSvgDpiDetected={handleSvgDpiDetected}
-                  />
-                )}
-              </Draggable>
-              <OverlayCanvas
-                className={`absolute top-0 pointer-events-none`}
-                points={points}
-                width={width}
-                height={height}
-                unitOfMeasure={unitOfMeasure}
-                displaySettings={displaySettings}
-                calibrationTransform={calibrationTransform}
-                zoomedOut={zoomedOut}
-                magnifying={magnifying}
-                restoreTransforms={restoreTransforms}
-                patternScale={String(patternScaleFactor)}
-              />
-            </MeasureCanvas>
-
-            <menu
-              className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
-            >
-              <menu className="pointer-events-auto">
-                <Header
-                  isCalibrating={isCalibrating}
-                  setIsCalibrating={setIsCalibrating}
-                  widthInput={widthInput}
-                  heightInput={heightInput}
+                    menuStates={menuStates}
+                    file={file}
+                  >
+                    <PieceSource>
+                      {file === null || file.type === "application/pdf" ? (
+                        <PdfViewer
+                          file={file}
+                          setPageCount={setPageCount}
+                          pageCount={pageCount}
+                          setLayers={setLayers}
+                          layers={layers}
+                          setLayoutWidth={setLayoutWidth}
+                          setLayoutHeight={setLayoutHeight}
+                          lineThickness={lineThickness}
+                          stitchSettings={stitchSettings}
+                          filter={themeFilter(displaySettings.theme)}
+                          dispatchStitchSettings={dispatchStitchSettings}
+                          setLineThicknessStatus={handleLineThicknessStatus}
+                          setFileLoadStatus={setFileLoadStatus}
+                          magnifying={magnifying}
+                          gridCenter={getCalibrationCenterPoint(
+                            width,
+                            height,
+                            unitOfMeasure,
+                          )}
+                          patternScale={patternScaleFactor}
+                          setMenuStates={setMenuStates}
+                        />
+                      ) : (
+                        <SvgViewer
+                          dataUrl={dataUrl ?? ""}
+                          setFileLoadStatus={setFileLoadStatus}
+                          setLayoutWidth={setLayoutWidth}
+                          setLayoutHeight={setLayoutHeight}
+                          setPageCount={setPageCount}
+                          layers={layers}
+                          setLayers={setLayers}
+                          svgStyle={svgStyle}
+                          patternScale={patternScaleFactor}
+                          setMenuStates={setMenuStates}
+                          patternScaleFactor={patternScaleFactor}
+                          svgDpi={svgDpi}
+                          onSvgDpiDetected={handleSvgDpiDetected}
+                        />
+                      )}
+                    </PieceSource>
+                    <PiecesLayer theme={displaySettings.theme} />
+                  </Draggable>
+                </PiecesInteraction>
+                <OverlayCanvas
+                  className={`absolute top-0 pointer-events-none`}
+                  points={points}
                   width={width}
                   height={height}
-                  handleHeightChange={handleHeightChange}
-                  handleWidthChange={handleWidthChange}
-                  handleResetCalibration={() => {
-                    localStorage.setItem(
-                      "calibrationContext",
-                      JSON.stringify(
-                        getCalibrationContext(fullScreenHandle.active),
-                      ),
-                    );
-                    dispatch({ type: "set", points: getDefaultPoints() });
-                  }}
-                  handleFileChange={handleFileChange}
-                  fullScreenHandle={fullScreenHandle}
                   unitOfMeasure={unitOfMeasure}
-                  setUnitOfMeasure={(newUnit) => {
-                    setUnitOfMeasure(newUnit);
-                    updateLocalSettings({ unitOfMeasure: newUnit });
-                  }}
                   displaySettings={displaySettings}
-                  setDisplaySettings={(newSettings) => {
-                    setDisplaySettings(newSettings);
-                    if (newSettings) {
-                      updateLocalSettings(newSettings);
-                    }
-                  }}
-                  layoutWidth={layoutWidth}
-                  layoutHeight={layoutHeight}
-                  lineThickness={lineThickness}
-                  setLineThickness={(newLineThickness) => {
-                    setLineThickness(newLineThickness);
-                    if (file) {
-                      localStorage.setItem(
-                        `lineThickness:${file.name}`,
-                        String(newLineThickness),
-                      );
-                    }
-                  }}
-                  setMenuStates={setMenuStates}
-                  menuStates={menuStates}
-                  measuring={measuring}
-                  setMeasuring={setMeasuring}
-                  showingMovePad={showingMovePad}
-                  setShowingMovePad={(show) => {
-                    setShowingMovePad(show);
-                    updateLocalSettings({ showingMovePad: show });
-                  }}
-                  setCalibrationValidated={setCalibrationValidated}
-                  fullScreenTooltipVisible={fullScreenTooltipVisible}
-                  magnifying={magnifying}
-                  setMagnifying={setMagnifying}
+                  calibrationTransform={calibrationTransform}
                   zoomedOut={zoomedOut}
-                  setZoomedOut={setZoomedOut}
-                  fileLoadStatus={fileLoadStatus}
-                  lineThicknessStatus={lineThicknessStatus}
-                  buttonColor={buttonColor}
-                  mailOpen={mailOpen}
-                  setMailOpen={setMailOpen}
-                  invalidCalibration={checkIsConcave(points)}
-                  file={file}
+                  magnifying={magnifying}
+                  restoreTransforms={restoreTransforms}
+                  patternScale={String(patternScaleFactor)}
                 />
-                {isCalibrating && menuStates.nav && (
-                  <TroubleshootingButton
-                    isDarkTheme={isDarkTheme(displaySettings.theme)}
+              </MeasureCanvas>
+
+              <menu
+                className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
+              >
+                <menu className="pointer-events-auto">
+                  <Header
+                    isCalibrating={isCalibrating}
+                    setIsCalibrating={setIsCalibrating}
+                    widthInput={widthInput}
+                    heightInput={heightInput}
+                    width={width}
+                    height={height}
+                    handleHeightChange={handleHeightChange}
+                    handleWidthChange={handleWidthChange}
+                    handleResetCalibration={() => {
+                      localStorage.setItem(
+                        "calibrationContext",
+                        JSON.stringify(
+                          getCalibrationContext(fullScreenHandle.active),
+                        ),
+                      );
+                      dispatch({ type: "set", points: getDefaultPoints() });
+                    }}
+                    handleFileChange={handleFileChange}
+                    fullScreenHandle={fullScreenHandle}
+                    unitOfMeasure={unitOfMeasure}
+                    setUnitOfMeasure={(newUnit) => {
+                      setUnitOfMeasure(newUnit);
+                      updateLocalSettings({ unitOfMeasure: newUnit });
+                    }}
+                    displaySettings={displaySettings}
+                    setDisplaySettings={(newSettings) => {
+                      setDisplaySettings(newSettings);
+                      if (newSettings) {
+                        updateLocalSettings(newSettings);
+                      }
+                    }}
+                    layoutWidth={layoutWidth}
+                    layoutHeight={layoutHeight}
+                    lineThickness={lineThickness}
+                    setLineThickness={(newLineThickness) => {
+                      setLineThickness(newLineThickness);
+                      if (file) {
+                        localStorage.setItem(
+                          `lineThickness:${file.name}`,
+                          String(newLineThickness),
+                        );
+                      }
+                    }}
+                    setMenuStates={setMenuStates}
+                    menuStates={menuStates}
+                    measuring={measuring}
+                    setMeasuring={setMeasuring}
+                    showingMovePad={showingMovePad}
+                    setShowingMovePad={(show) => {
+                      setShowingMovePad(show);
+                      updateLocalSettings({ showingMovePad: show });
+                    }}
+                    setCalibrationValidated={setCalibrationValidated}
+                    fullScreenTooltipVisible={fullScreenTooltipVisible}
+                    magnifying={magnifying}
+                    setMagnifying={setMagnifying}
+                    zoomedOut={zoomedOut}
+                    setZoomedOut={setZoomedOut}
+                    fileLoadStatus={fileLoadStatus}
+                    lineThicknessStatus={lineThicknessStatus}
+                    buttonColor={buttonColor}
+                    mailOpen={mailOpen}
+                    setMailOpen={setMailOpen}
+                    invalidCalibration={checkIsConcave(points)}
+                    file={file}
+                  />
+                  {isCalibrating && menuStates.nav && (
+                    <TroubleshootingButton
+                      isDarkTheme={isDarkTheme(displaySettings.theme)}
+                    />
+                  )}
+                  <MailModal open={mailOpen} setOpen={setMailOpen} />
+                </menu>
+
+                {!isCalibrating && file !== null && (
+                  <PieceMenu
+                    menusHidden={menusHidden}
+                    isCalibrating={isCalibrating}
                   />
                 )}
-                <MailModal open={mailOpen} setOpen={setMailOpen} />
+                {!isCalibrating && file !== null && (
+                  <SideMenu
+                    menuStates={menuStates}
+                    setMenuStates={setMenuStates}
+                    pageCount={pageCount}
+                    layers={layers}
+                    dispatchLayersAction={dispatchLayersAction}
+                    file={file}
+                    stitchSettings={stitchSettings}
+                    dispatchStitchSettings={dispatchStitchSettings}
+                    patternScale={patternScale}
+                    dispatchPatternScaleAction={dispatchPatternScaleAction}
+                    svgDpi={svgDpi}
+                    setSvgDpi={handleSvgDpiChange}
+                  />
+                )}
               </menu>
-
-              {!isCalibrating && file !== null && (
-                <SideMenu
-                  menuStates={menuStates}
-                  setMenuStates={setMenuStates}
-                  pageCount={pageCount}
-                  layers={layers}
-                  dispatchLayersAction={dispatchLayersAction}
-                  file={file}
-                  stitchSettings={stitchSettings}
-                  dispatchStitchSettings={dispatchStitchSettings}
-                  patternScale={patternScale}
-                  dispatchPatternScaleAction={dispatchPatternScaleAction}
-                  svgDpi={svgDpi}
-                  setSvgDpi={handleSvgDpiChange}
+              <IconButton
+                className={`${visible(!menusHidden)} !p-1 m-0 border-2 border-black dark:border-white absolute ${menuStates.nav ? "-top-16" : "top-2"} left-1/4 focus:ring-0`}
+                onClick={() => setMenuStates({ ...menuStates, nav: true })}
+              >
+                <ExpandMoreIcon ariaLabel={t("menuShow")} />
+              </IconButton>
+              {!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING ? (
+                <LoadingSpinner
+                  height={100}
+                  width={100}
+                  className="absolute left-1/2 top-1/2"
                 />
-              )}
-            </menu>
-            <IconButton
-              className={`${visible(!menusHidden)} !p-1 m-0 border-2 border-black dark:border-white absolute ${menuStates.nav ? "-top-16" : "top-2"} left-1/4 focus:ring-0`}
-              onClick={() => setMenuStates({ ...menuStates, nav: true })}
-            >
-              <ExpandMoreIcon ariaLabel={t("menuShow")} />
-            </IconButton>
-            {!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING ? (
-              <LoadingSpinner
-                height={100}
-                width={100}
-                className="absolute left-1/2 top-1/2"
-              />
-            ) : null}
+              ) : null}
+            </PiecesProvider>
           </Transformable>
           <SvgDpiModal
             open={svgDpiPromptOpen && svgDpi !== null}

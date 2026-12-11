@@ -18,6 +18,8 @@ import { StitchSettings } from "@/_lib/interfaces/stitch-settings";
 import { LayerAction } from "@/_reducers/layersReducer";
 import { PatternScaleAction } from "@/_reducers/patternScaleReducer";
 import TuneIcon from "@/_icons/tune-icon";
+import PiecesIcon from "@/_icons/pieces-icon";
+import PiecesPanel from "@/_components/pieces/pieces-panel";
 
 export default function SideMenu({
   menuStates,
@@ -49,6 +51,7 @@ export default function SideMenu({
   const sc = useTranslations("ScaleMenu");
   const h = useTranslations("Header");
   const l = useTranslations("LayerMenu");
+  const pc = useTranslations("Pieces");
 
   const numberOfLayers = Object.entries(layers).length;
   const disableStitchMenu =
@@ -58,6 +61,21 @@ export default function SideMenu({
     <menu className="pointer-events-auto flex w-fit">
       {/* reverse so the tooltips show on top */}
       <menu className="w-16 flex flex-col-reverse justify-end gap-2 p-2 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 border-b border-r dark:border-gray-700 transition-all duration-500">
+        <Tooltip description={menuStates.pieces ? pc("hide") : pc("show")}>
+          <IconButton
+            active={menuStates.pieces}
+            onClick={() =>
+              setMenuStates(
+                toggleSideMenuStates(menuStates, SideMenuType.pieces),
+              )
+            }
+          >
+            <PiecesIcon
+              ariaLabel={menuStates.pieces ? pc("hide") : pc("show")}
+            />
+          </IconButton>
+        </Tooltip>
+
         <Tooltip description={menuStates.scale ? sc("hide") : sc("show")}>
           <IconButton
             active={menuStates.scale}
@@ -142,6 +160,7 @@ export default function SideMenu({
           setSvgDpi={setSvgDpi}
         />
       )}
+      {menuStates.pieces && <PiecesPanel />}
       {menuStates.layers && (
         <LayerMenu dispatchLayerAction={dispatchLayersAction} layers={layers} />
       )}

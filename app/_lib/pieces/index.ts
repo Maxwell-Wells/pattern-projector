@@ -11,3 +11,4 @@ export * from "./cutting";
 export * from "./create";
 export * from "./storage";
 export * from "./reducer";
+export * from "./decorations";

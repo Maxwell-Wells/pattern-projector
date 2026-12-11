@@ -26,6 +26,7 @@ import { useKeyDown } from "@/_hooks/use-key-down";
 import { useKeyUp } from "@/_hooks/use-key-up";
 import { CM } from "@/_lib/unit";
 import { MenuStates } from "@/_lib/menu-states";
+import { useOptionalPieces } from "@/_hooks/use-pieces";
 
 export default function MeasureCanvas({
   perspective,
@@ -64,6 +65,12 @@ export default function MeasureCanvas({
   const [axisConstrained, setAxisConstrained] = useState<boolean>(false);
 
   const transform = useTransformContext();
+
+  // Share the lines with the piece layer (e.g. "use line as grainline").
+  const setPieceLineTool = useOptionalPieces()?.setLineTool;
+  useEffect(() => {
+    setPieceLineTool?.(lines, selectedLine);
+  }, [setPieceLineTool, lines, selectedLine]);
 
   const disablePointer = measuring || dragOffset.current;
 

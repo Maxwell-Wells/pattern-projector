@@ -1,0 +1,421 @@
+"use client";
+
+/**
+ * Renders the pieces inside the whole-page transform (layout px):
+ * raster pieces as the source page clipped to their outline, dimension-only
+ * pieces as vector outlines, plus grainlines, fold lines, labels, cut
+ * hatching and the drafts of the creation tools.
+ */
+import { CSSProperties, ReactNode, useEffect, useMemo, useRef } from "react";
+import { usePieces } from "@/_hooks/use-pieces";
+import {
+  Affine,
+  applyAll,
+  bounds,
+  compose,
+  invert,
+  isMirrored,
+  scaleOf,
+  toCssMatrix,
+  toPathData,
+  translation,
+} from "@/_lib/pieces/geometry";
+import {
+  Arrow,
+  Piece,
+  fitFontSize,
+  foldDecoration,
+  grainDecoration,
+  isPieceFullyCut,
+  labelPlacement,
+  pieceMatrix,
+} from "@/_lib/pieces";
+import { captureLayout, captureResolution } from "@/_lib/pieces/dom-capture";
+import {
+  Theme,
+  fillColor,
+  strokeColor,
+  themeFilter,
+} from "@/_lib/display-settings";
+import { CSS_PIXELS_PER_INCH, PDF_TO_CSS_UNITS } from "@/_lib/pixels-per-inch";
+import { labelLines, usePiecesT } from "./piece-text";
+
+const SELECT_COLOR = "#9333ea";
+const MAX_PIECE_CANVAS_AREA = 4_000_000;
+
+function arrowPath(a: Arrow): string {
+  return `M${a.tip.x} ${a.tip.y}L${a.left.x} ${a.left.y}L${a.right.x} ${a.right.y}Z`;
+}
+
+/** Linear part of `m` with its scale removed. */
+function unitLinear(m: Affine): Affine {
+  const s = scaleOf(m) || 1;
+  return [m[0] / s, m[1] / s, m[2] / s, m[3] / s, 0, 0];
+}
+
+function RasterPiece({
+  piece,
+  matrix,
+  style,
+}: {
+  piece: Piece;
+  matrix: Affine;
+  style: CSSProperties;
+}) {
+  const { sourceRef, renderVersion, patternScale } = usePieces();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const clip =
+    (piece.source.kind === "raster" && piece.source.clip) || piece.outline;
+  const box = useMemo(() => {
+    const b = bounds(clip);
+    return { x: b.x - 1, y: b.y - 1, width: b.width + 2, height: b.height + 2 };
+  }, [clip]);
+  const clipPath = useMemo(
+    () =>
+      toPathData(
+        applyAll(translation(-box.x, -box.y), clip),
+        (piece.holes ?? []).map((h) =>
+          applyAll(translation(-box.x, -box.y), h),
+        ),
+      ),
+    [clip, piece.holes, box],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const container = sourceRef.current;
+      const canvas = canvasRef.current;
+      if (!container || !canvas) return;
+      // Source position of the piece (identity placement) in layout px.
+      const f = PDF_TO_CSS_UNITS * patternScale;
+      const region = {
+        x: box.x * f,
+        y: box.y * f,
+        width: box.width * f,
+        height: box.height * f,
+      };
+      const res = captureResolution(
+        region.width,
+        region.height,
+        Math.max(1, window.devicePixelRatio),
+        MAX_PIECE_CANVAS_AREA,
+      );
+      const captured = await captureLayout(
+        container,
+        region,
+        res,
+        patternScale,
+      );
+      if (cancelled || !captured) return;
+      canvas.width = captured.width;
+      canvas.height = captured.height;
+      canvas.getContext("2d")?.drawImage(captured, 0, 0);
+      captured.width = 0;
+      captured.height = 0;
+    }, 150);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [sourceRef, renderVersion, patternScale, box]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: `${box.width}px`,
+        height: `${box.height}px`,
+        transformOrigin: "0 0",
+        transform: toCssMatrix(compose(matrix, translation(box.x, box.y))),
+        clipPath: `path(evenodd, "${clipPath}")`,
+        background: "#fff",
+        ...style,
+      }}
+    />
+  );
+}
+
+export default function PiecesLayer({ theme }: { theme: Theme }) {
+  const {
+    pieces,
+    state,
+    settings,
+    patternScale,
+    global,
+    draft,
+    tool,
+    layoutSignature,
+  } = usePieces();
+  const t = usePiecesT();
+  const stroke = strokeColor(theme);
+  const fill = fillColor(theme);
+  const ppi = CSS_PIXELS_PER_INCH;
+
+  const globalMirrored = isMirrored(global);
+  let uprightLinear: Affine = [1, 0, 0, 1, 0, 0];
+  try {
+    uprightLinear = unitLinear(invert(global));
+  } catch {}
+
+  const items = pieces
+    .map((piece) => {
+      const isCurrent = piece.id === state.selectedId;
+      if (state.focus && !isCurrent && settings.focusOthers === "hide")
+        return null;
+      return { piece, matrix: pieceMatrix(piece, patternScale), isCurrent };
+    })
+    .filter(
+      (x): x is { piece: Piece; matrix: Affine; isCurrent: boolean } =>
+        x !== null,
+    );
+
+  const opacityOf = (piece: Piece, isCurrent: boolean) => {
+    let o = 1;
+    if (state.focus && !isCurrent) o *= 0.15;
+    if (isPieceFullyCut(piece)) o *= settings.cutStyle === "ghost" ? 0.3 : 0.6;
+    return o;
+  };
+
+  const svgParts: ReactNode[] = [];
+  for (const { piece, matrix, isCurrent } of items) {
+    const outline = applyAll(matrix, piece.outline);
+    const holes = (piece.holes ?? []).map((h) => applyAll(matrix, h));
+    const d = toPathData(outline, holes);
+    const opacity = opacityOf(piece, isCurrent);
+    const cut = isPieceFullyCut(piece);
+    const grain = grainDecoration(
+      piece,
+      matrix,
+      settings.grainExtension * ppi,
+      0.35 * ppi,
+    );
+    const fold = foldDecoration(piece, matrix, 0.9 * ppi);
+    const label = labelPlacement(piece, matrix);
+    const pieceMirrored = isMirrored(compose(global, matrix));
+    const warnings: string[] = [];
+    if (!piece.grainline) warnings.push(t("noGrainline"));
+    if (
+      piece.source.kind === "raster" &&
+      piece.source.layoutSignature !== layoutSignature
+    ) {
+      warnings.push(t("layoutChanged"));
+    }
+    const lines = settings.showLabels
+      ? [...labelLines(t, piece, pieceMirrored)]
+      : [];
+    const allLines = [...lines, ...warnings.map((w) => `⚠ ${w}`)];
+    const fontSize = fitFontSize(
+      allLines,
+      (settings.labelSize * ppi) / 0.72,
+      label.radius,
+    );
+    const textLinear =
+      settings.labelOrientation === "piece"
+        ? unitLinear(matrix)
+        : uprightLinear;
+    const lt: Affine = [
+      ...textLinear.slice(0, 4),
+      label.point.x,
+      label.point.y,
+    ] as Affine;
+
+    svgParts.push(
+      <g key={piece.id} opacity={opacity}>
+        {cut && settings.cutStyle === "hatch" && (
+          <path d={d} fill="url(#pieces-hatch)" fillRule="evenodd" />
+        )}
+        {piece.source.kind === "shape" && (
+          <path
+            d={d}
+            fill="none"
+            fillRule="evenodd"
+            stroke={stroke}
+            strokeWidth={2}
+          />
+        )}
+        {isCurrent && (
+          <path
+            d={d}
+            fill="none"
+            stroke={SELECT_COLOR}
+            strokeWidth={3}
+            strokeDasharray="10 6"
+          />
+        )}
+        {fold && (
+          <g>
+            <line
+              x1={fold.line[0].x}
+              y1={fold.line[0].y}
+              x2={fold.line[1].x}
+              y2={fold.line[1].y}
+              stroke={fill}
+              strokeWidth={8}
+            />
+            <line
+              x1={fold.line[0].x}
+              y1={fold.line[0].y}
+              x2={fold.line[1].x}
+              y2={fold.line[1].y}
+              stroke={stroke}
+              strokeWidth={4}
+              strokeDasharray="24 6 4 6"
+            />
+            {fold.brackets.map((b, i) => (
+              <g key={i}>
+                <line
+                  x1={b.from.x}
+                  y1={b.from.y}
+                  x2={b.to.x}
+                  y2={b.to.y}
+                  stroke={stroke}
+                  strokeWidth={3}
+                />
+                <path d={arrowPath(b.arrow)} fill={stroke} />
+              </g>
+            ))}
+          </g>
+        )}
+        {grain && (
+          // DISP-06 / D#7: the grainline is always drawn; it is never toggleable.
+          <g>
+            <line
+              x1={grain.line[0].x}
+              y1={grain.line[0].y}
+              x2={grain.line[1].x}
+              y2={grain.line[1].y}
+              stroke={fill}
+              strokeWidth={9}
+              strokeLinecap="round"
+            />
+            <line
+              x1={grain.line[0].x}
+              y1={grain.line[0].y}
+              x2={grain.line[1].x}
+              y2={grain.line[1].y}
+              stroke={stroke}
+              strokeWidth={4}
+            />
+            <line
+              x1={grain.original[0].x}
+              y1={grain.original[0].y}
+              x2={grain.original[1].x}
+              y2={grain.original[1].y}
+              stroke={stroke}
+              strokeWidth={8}
+            />
+            {grain.arrows.map((a, i) => (
+              <path
+                key={i}
+                d={arrowPath(a)}
+                fill={stroke}
+                stroke={fill}
+                strokeWidth={2}
+              />
+            ))}
+          </g>
+        )}
+        {allLines.length > 0 && (
+          <g transform={`matrix(${lt.join(",")})`}>
+            <text
+              textAnchor="middle"
+              fontFamily="sans-serif"
+              fontWeight="bold"
+              fontSize={fontSize}
+              fill={stroke}
+              stroke={fill}
+              strokeWidth={fontSize * 0.12}
+              paintOrder="stroke"
+              y={
+                (-(allLines.length - 1) * 1.2 * fontSize) / 2 + fontSize * 0.35
+              }
+            >
+              {allLines.map((l, i) => (
+                <tspan key={i} x={0} dy={i === 0 ? 0 : 1.2 * fontSize}>
+                  {l}
+                </tspan>
+              ))}
+            </text>
+          </g>
+        )}
+      </g>,
+    );
+  }
+
+  // Drafts of the creation tools (layout px).
+  if (draft.length > 0) {
+    const pts = draft.map((p) => `${p.x},${p.y}`).join(" ");
+    svgParts.push(
+      <g key="draft">
+        <polyline
+          points={pts}
+          fill={tool === "polygon" ? "rgba(147,51,234,0.15)" : "none"}
+          stroke={SELECT_COLOR}
+          strokeWidth={3}
+          strokeDasharray={tool === "polygon" ? "8 4" : undefined}
+        />
+        {draft.map((p, i) => (
+          <circle
+            key={i}
+            cx={p.x}
+            cy={p.y}
+            r={i === 0 ? 8 : 5}
+            fill={SELECT_COLOR}
+          />
+        ))}
+      </g>,
+    );
+  }
+
+  return (
+    <div
+      className="absolute left-0 top-0 pointer-events-none"
+      style={{ width: 0, height: 0 }}
+    >
+      {items
+        .filter(({ piece }) => piece.source.kind === "raster")
+        .map(({ piece, matrix, isCurrent }) => (
+          <RasterPiece
+            key={piece.id}
+            piece={piece}
+            matrix={matrix}
+            style={{
+              filter: themeFilter(theme),
+              opacity: opacityOf(piece, isCurrent),
+            }}
+          />
+        ))}
+      <svg
+        className="absolute left-0 top-0"
+        width={1}
+        height={1}
+        style={{ overflow: "visible" }}
+        data-mirrored={globalMirrored}
+      >
+        <defs>
+          <pattern
+            id="pieces-hatch"
+            patternUnits="userSpaceOnUse"
+            width={16}
+            height={16}
+            patternTransform="rotate(45)"
+          >
+            <line
+              x1={0}
+              y1={0}
+              x2={0}
+              y2={16}
+              stroke={stroke}
+              strokeWidth={3}
+            />
+          </pattern>
+        </defs>
+        {svgParts}
+      </svg>
+    </div>
+  );
+}

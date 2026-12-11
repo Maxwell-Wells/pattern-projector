@@ -29,6 +29,7 @@ import {
 } from "@/_hooks/use-transform-context";
 import { MenuStates } from "@/_lib/menu-states";
 import { inverse } from "ml-matrix";
+import { useOptionalPieces } from "@/_hooks/use-pieces";
 
 export default function Draggable({
   children,
@@ -76,12 +77,14 @@ export default function Draggable({
 
   const transform = useTransformContext();
   const transformer = useTransformerContext();
+  // When a pattern piece is selected, arrow keys nudge the piece instead.
+  const pieceSelected = useOptionalPieces()?.selected != null;
 
   const quarterInchPx = CSS_PIXELS_PER_INCH / 4;
   const halfCmPx = CSS_PIXELS_PER_INCH / 2.54 / 2;
 
   useProgArrowKeyToMatrix(
-    !isCalibrating,
+    !isCalibrating && !pieceSelected,
     unitOfMeasure === IN ? quarterInchPx : halfCmPx,
     (matrix) => {
       transformer.setLocalTransform(matrix.mmul(transform));
