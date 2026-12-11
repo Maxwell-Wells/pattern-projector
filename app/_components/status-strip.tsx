@@ -90,7 +90,12 @@ export default function StatusStrip({
       <span className="flex items-center" style={{ gap: `${fontPx * 0.2}px` }}>
         <span
           className="inline-flex [&>svg]:w-full [&>svg]:h-full"
-          style={{ width: iconSize, height: iconSize }}
+          style={{
+            width: iconSize,
+            height: iconSize,
+            // Vertical writing rotates glyphs but not inline SVGs.
+            transform: vertical ? "rotate(90deg)" : undefined,
+          }}
         >
           {locked ? <LockIcon ariaLabel="" /> : <LockOpenIcon ariaLabel="" />}
         </span>

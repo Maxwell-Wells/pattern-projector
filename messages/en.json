@@ -452,8 +452,9 @@
       "pressAgainToUnlock": "Press again to unlock",
       "blockedLocked": "Locked: {action} ignored",
       "blockedView": "Not available while zoomed out or magnifying",
-      "lockedHint": "Locked: press {key} twice to unlock",
-      "lockedHintNoKey": "Locked: use the lock button to unlock"
+      "lockedHint": "Locked: press {key} to unlock",
+      "lockedHintNoKey": "Locked: use the lock button to unlock",
+      "lockedHintTwice": "Locked: press {key} twice to unlock"
     },
     "status": {
       "locked": "LOCKED",

@@ -362,7 +362,12 @@ export default function TableControls({
             e.preventDefault();
             say(
               lockKey
-                ? t("feedback.lockedHint", { key: formatToken(lockKey) })
+                ? t(
+                    settings.requireDoublePressToUnlock
+                      ? "feedback.lockedHintTwice"
+                      : "feedback.lockedHint",
+                    { key: formatToken(lockKey) },
+                  )
                 : t("feedback.lockedHintNoKey"),
               false,
             );

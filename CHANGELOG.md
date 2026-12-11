@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Table controls: every at-the-table action (previous/next line, mark cut and restore, nudge, rotate, flip, flip along line, recentre, magnify, zoom out, invert colours, overlays, lock, status strip) has a stable id and works from presenter clickers (Page Up/Down, B/., F5/Esc), foot pedals, the numeric keypad and game controllers (Gamepad API)
+- Controls panel to remap any action by pressing a key or gamepad button, with presets for presenter clicker, 2 and 3 button foot pedals, numpad and gamepad; saved in localStorage
+- Lock mode (K or the padlock button): ignores drag, touch and scroll on the pattern, disables moving buttons, shows a padlock on the projection, and only lets allowed actions through; unlocking by key takes two presses
+- Optional status strip on any projection edge, sized in mm on the table, showing lock state, line number, non-1 scale, calibration size and the last action
+- Nudge by a configurable step (1 mm or 1/16" by default; Shift for a larger step)
+
+### Changed
+
+- Arrow keys now nudge by the configured step instead of an accelerating quarter inch/half cm
+
 ## [1.3.0] - 2025-06-25
 
 ### Added
