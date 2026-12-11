@@ -349,9 +349,10 @@ function drawStatus(
   ctx.fillStyle = color;
   ctx.textAlign = "left";
   ctx.textBaseline = "bottom";
-  // Keep the text on screen even if the calibration corner is off screen.
-  const x = Math.min(Math.max(p.x + 8, 4), ctx.canvas.width - 4);
-  const y = Math.min(Math.max(p.y - 8, 20), ctx.canvas.height - 4);
+  // Just below the calibrated area (outside the test kit's reach), kept on
+  // screen even if the calibration corner is near or off the screen edge.
+  const x = Math.min(Math.max(p.x, 4), ctx.canvas.width - 4);
+  const y = Math.min(Math.max(p.y + 22, 20), ctx.canvas.height - 4);
   ctx.fillText(text, x, y);
   ctx.restore();
 }

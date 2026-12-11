@@ -149,6 +149,14 @@
       "flippedPattern": {
         "title": "Wrong side",
         "description": "Shows dots when the wrong side of the pattern is projected."
+      },
+      "testKit": {
+        "title": "Test kit (T)",
+        "description": "Projects a test square (10 cm or 4 in, or a custom size) with crosshairs and diagonals, long rulers with mm or 1/8 in ticks across the full calibration width and height, and an optional check grid. Lay a ruler on them to verify the calibration, especially in the corners of the table. Drag the squares and rulers to move them, or use the calibration status panel to place squares in the corners or to run an edge check (all four corners and the centre)."
+      },
+      "calibrationStatus": {
+        "title": "Calibration status",
+        "description": "Shows the calibration size, whether it was verified this session, and any pattern scale on the projection. The calibration status badge in the menu shows the same information, explains display changes (browser zoom, display scaling, resolution, full screen, moving to another screen, mirrored displays) and has the \u201cMark as verified\u201d button. Verification resets when the calibration or the display changes."
       }
     },
     "faq": {

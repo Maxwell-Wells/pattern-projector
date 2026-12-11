@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Calibration test kit overlay (T): draggable true-scale test squares (10 cm or 4 in, or a custom size) with crosshairs and diagonals, long rulers with mm or 1/8 in ticks across the full calibration width and height, an optional check grid, and an edge check preset with squares in all four corners and the centre
+- Calibration status badge in the menu and on the projection: calibration size, "Verified at hh:mm" or "Not verified this session", and any pattern scale, with a "Mark as verified" action
+- Display checks explain browser zoom, OS display scaling, resolution changes, leaving full screen, moving the window to another screen (using the Window Management API where available) and single or mirrored displays
+
+### Changed
+
+- "Save window size and continue" now marks the calibration as unverified (shown prominently in the badge and on the projection) and logs the override
+- Verification resets when the calibration points or the display context change
+- Errors no longer open a modal over the projection while projecting
+
 ## [1.3.0] - 2025-06-25
 
 ### Added
