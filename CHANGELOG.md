@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Pattern pieces: separate a page into pieces with a lasso/outline tool or by clicking inside a piece (auto-detect of the closed outline); pieces show the page's true lines and can be moved, rotated (with grain lock) and flipped on their own at true scale
+- Piece details: name, number, size, materials with cut quantity and pair/identical copies, cut on fold with fold line, grainline (2-point tool or a line-tool line), nap and notes, saved per file
+- Pieces given only by measurements: rectangles, strips (incl. bias), circles and full/half/quarter circle skirts (waist radius from the waist measurement)
+- Cutting list per material, with quantities, pairs and fold, and cut tracking per copy (hatched or ghosted when cut, progress such as 7/12, saved immediately)
+- Large on-fabric labels, emphasised full-length grainline with nap arrows and a distinct fold-line pattern; the grainline can't be hidden
+- Focus mode (F) with next/previous piece in cutting order (PageDown/N, PageUp/B) that brings the piece to the centre with its grain aligned
+- Shortcuts for the selected piece: X mark cut, U undo cut, [ ] rotate, Shift+H/Shift+V flip, G align grain, arrow keys nudge, Escape deselect
+
+### Fixed
+
+- Keyboard shortcuts no longer fire while typing in a text field
+
 ## [1.3.0] - 2025-06-25
 
 ### Added
