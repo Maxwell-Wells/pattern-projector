@@ -159,6 +159,36 @@ export function perceivedOnFabric(fabric: RGB, light: RGB): RGB {
   ) as RGB;
 }
 
+/**
+ * Contrast for projection: like WCAG's ratio, but with a smaller flare term.
+ * In a darkened room the eye adapts to the projected scene, so dim fabrics
+ * still show useful differences that WCAG's 0.05 flare would hide.
+ */
+export const PROJECTION_FLARE = 0.01;
+export function projectedContrast(a: RGB, b: RGB): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  return (
+    (Math.max(la, lb) + PROJECTION_FLARE) /
+    (Math.min(la, lb) + PROJECTION_FLARE)
+  );
+}
+
+/**
+ * Brighten colours together (in linear light) so the brightest channel is
+ * at full intensity, as the eye adapts in a dark room. For previews only.
+ */
+export function adaptForPreview(colors: RGB[], maxGain = 12): RGB[] {
+  const peak = Math.max(
+    ...colors.flatMap((c) => c.map(srgbToLinear)),
+    1 / maxGain,
+  );
+  const gain = Math.min(maxGain, 1 / peak);
+  return colors.map(
+    (c) => c.map((v) => linearToSrgb(srgbToLinear(v) * gain)) as RGB,
+  );
+}
+
 export interface ContrastSuggestion {
   lineColor: string;
   backgroundColor: string;
@@ -184,7 +214,7 @@ export function suggestLineColors(
     .map(({ lineColor, backgroundColor }) => {
       const line = perceivedOnFabric(fabric, hexToRgb(lineColor));
       const bg = perceivedOnFabric(fabric, hexToRgb(backgroundColor));
-      const contrast = contrastRatio(
+      const contrast = projectedContrast(
         simulateVision(line, vision),
         simulateVision(bg, vision),
       );

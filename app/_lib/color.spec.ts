@@ -4,7 +4,9 @@ import {
   deltaE,
   hexToRgb,
   mixHex,
+  adaptForPreview,
   perceivedOnFabric,
+  projectedContrast,
   rgbToHex,
   simulateVision,
   suggestLineColors,
@@ -83,5 +85,24 @@ describe("projected light on fabric", () => {
       { lineColor: "#ff0000", backgroundColor: "#000000" },
     ]);
     expect(s[0].lineColor).toBe("#ff0000");
+  });
+});
+
+describe("projection contrast and previews", () => {
+  test("white light on navy gives usable contrast against black", () => {
+    const navy = hexToRgb("#1f2a4d");
+    const c = projectedContrast(
+      perceivedOnFabric(navy, [1, 1, 1]),
+      perceivedOnFabric(navy, [0, 0, 0]),
+    );
+    expect(c).toBeGreaterThan(2.5);
+  });
+  test("preview brightens dim scenes, keeping order", () => {
+    const [a, b] = adaptForPreview([
+      [0.3, 0.3, 0.5],
+      [0.02, 0.02, 0.02],
+    ]);
+    expect(Math.max(...a)).toBeCloseTo(1, 5);
+    expect(b[0]).toBeLessThan(a[0]);
   });
 });

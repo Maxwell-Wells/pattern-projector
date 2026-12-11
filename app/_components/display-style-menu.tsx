@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { IconButton } from "@/_components/buttons/icon-button";
 import Tooltip from "@/_components/tooltip/tooltip";
 import { visible } from "@/_components/theme/css-functions";
-import TuneIcon from "@/_icons/tune-icon";
+import PaletteIcon from "@/_icons/palette-icon";
 import useOnClickOutside from "@/_hooks/use-on-click-outside";
 import { DisplaySettings, Theme, themes } from "@/_lib/display-settings";
 import {
@@ -25,6 +25,7 @@ import {
   washedBackground,
 } from "@/_lib/display-style";
 import {
+  adaptForPreview,
   ContrastSuggestion,
   hexToRgb,
   perceivedOnFabric,
@@ -35,6 +36,12 @@ import {
 } from "@/_lib/color";
 
 const PX_TO_MM = 25.4 / 96;
+
+function colorKeyFor(color: string): string | undefined {
+  return [...LINE_COLOR_PRESETS, ...ACCENT_PRESETS].find(
+    (p) => p.color === color,
+  )?.key;
+}
 const FABRIC_KEY = "displayStyleFabric";
 
 // Fields that only apply to the Custom theme: changing them switches to it.
@@ -218,12 +225,13 @@ export function FabricPreview({
   className?: string;
 }) {
   const f = hexToRgb(fabric);
-  const seen = (light: string) =>
-    rgbToHex(perceivedOnFabric(f, hexToRgb(light)));
-  const bg = seen(backgroundColor);
-  const line = seen(lineColor);
-  const halo = seen(style.haloColor);
-  const core = seen(style.coreColor);
+  const lights = [
+    backgroundColor,
+    lineColor,
+    style.haloColor,
+    style.coreColor,
+  ].map((c) => perceivedOnFabric(f, hexToRgb(c)));
+  const [bg, line, halo, core] = adaptForPreview(lights).map(rgbToHex);
   const w = 2 + style.lineWidth * 0.75;
   const path = "M6 34 L40 34 L40 8 M48 30 Q70 2 92 30";
   return (
@@ -334,7 +342,7 @@ export default function DisplayStyleMenu({
     <div className="relative inline-block" ref={containerRef}>
       <Tooltip description={t("title")} disabled={isOpen}>
         <IconButton onClick={() => setIsOpen(!isOpen)} active={isOpen}>
-          <TuneIcon ariaLabel={t("title")} />
+          <PaletteIcon ariaLabel={t("title")} />
         </IconButton>
       </Tooltip>
       <div
@@ -689,8 +697,16 @@ export default function DisplayStyleMenu({
                   backgroundColor={s.backgroundColor}
                   className="w-24 h-8 rounded border border-gray-300 shrink-0"
                 />
+                <span
+                  className="w-4 h-4 rounded-full border border-gray-400 shrink-0"
+                  style={{ backgroundColor: s.lineColor }}
+                  aria-hidden="true"
+                />
                 <span className="flex-1">
-                  {i === 0 ? `★ ${t("best")} ` : ""}
+                  {i === 0 ? `★ ${t("best")}: ` : ""}
+                  {colorKeyFor(s.lineColor)
+                    ? `${colorName(colorKeyFor(s.lineColor)!)}${s.backgroundColor === "#ffffff" ? ` / ${colorName("white")}` : ""} · `
+                    : ""}
                   {t("contrast", { ratio: s.contrast.toFixed(1) })}
                 </span>
                 <button
