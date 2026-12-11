@@ -692,7 +692,13 @@ export default function Page() {
                     layers={layers}
                     setLayoutWidth={setLayoutWidth}
                     setLayoutHeight={setLayoutHeight}
-                    lineThickness={lineThickness}
+                    lineThickness={
+                      // Safari can't thicken in the style filter, so the
+                      // renderer's own thickening adds the style's width.
+                      isSafari && displaySettings.theme === Theme.Custom
+                        ? lineThickness + displaySettings.style.lineWidth
+                        : lineThickness
+                    }
                     stitchSettings={stitchSettings}
                     filter={themeFilter(displaySettings, magnifying)}
                     dispatchStitchSettings={dispatchStitchSettings}
