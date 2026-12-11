@@ -486,7 +486,7 @@ export default function Header({
             <div className="flex gap-1">
               <InlineInput
                 className="relative flex flex-col"
-                inputClassName="pl-6 pr-7 w-24"
+                inputClassName="pl-6 pr-7 w-28"
                 handleChange={handleWidthChange}
                 id="width"
                 label={t("width")}
@@ -497,7 +497,7 @@ export default function Header({
               />
               <InlineInput
                 className="relative flex flex-col"
-                inputClassName="pl-6 pr-7 w-24"
+                inputClassName="pl-6 pr-7 w-28"
                 handleChange={handleHeightChange}
                 id="height"
                 label={t("height")}

@@ -706,10 +706,10 @@ export default function MeasureCanvas({
         Math.max(at.x, w / 2 + 8),
         ctx.canvas.width - w / 2 - 8,
       );
-      let y = at.y - 24;
+      let y = at.y - 36;
       const totalHeight = big + (text.length > 1 ? small + 8 : 0);
       if (y - totalHeight < 8) {
-        y = at.y + 24 + totalHeight;
+        y = at.y + 36 + totalHeight;
       }
       if (text.length > 1) {
         ctx.font = `${small}px sans-serif`;
