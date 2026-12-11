@@ -39,11 +39,39 @@ import MovementPad from "@/_components/movement-pad";
 import pointsReducer from "@/_reducers/pointsReducer";
 import Filters from "@/_components/filters";
 import CalibrationContext, {
+  ContextIssue,
+  diagnoseCalibrationContext,
+  enableScreenDetails,
   getCalibrationContext,
+  getContextSignature,
   getIsInvalidatedCalibrationContext,
   getIsInvalidatedCalibrationContextWithPointerEvent,
+  getSavedCalibrationContext,
   logCalibrationContextDifferences,
+  ScreenDetailsStatus,
 } from "@/_lib/calibration-context";
+import {
+  appendOverrideLog,
+  canMarkVerified,
+  getCalibrationSignature,
+  getEmptyVerificationRecord,
+  getVerificationStatus,
+  markOverridden,
+  markVerified,
+  OverrideLogEntry,
+  parseVerificationRecord,
+  reconcileVerification,
+  VerificationRecord,
+  VerificationState,
+} from "@/_lib/calibration-verification";
+import { normalizeTestKitSettings, TestKitSettings } from "@/_lib/test-kit";
+import VerificationCanvas from "@/_components/canvases/verification-canvas";
+import CalibrationStatusBadge, {
+  useIssueText,
+  useStatusText,
+} from "@/_components/calibration-status-badge";
+import { useKeyDown } from "@/_hooks/use-key-down";
+import { KeyCode } from "@/_lib/key-code";
 import WarningIcon from "@/_icons/warning-icon";
 import PdfViewer from "@/_components/pdf-viewer";
 import { Transformable } from "@/_hooks/use-transform-context";
@@ -140,6 +168,19 @@ export default function Page() {
   );
   const [mailOpen, setMailOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<null | string>(null);
+  // Calibration verification (TRUST-01, CAL-04, CAL-10)
+  const [verification, setVerificationState] = useState<VerificationRecord>(
+    getEmptyVerificationRecord(),
+  );
+  const [lastVerified, setLastVerified] = useState<number | null>(null);
+  const [contextIssues, setContextIssues] = useState<ContextIssue[]>([]);
+  // null until the saved context has been read
+  const [savedContextSignature, setSavedContextSignature] = useState<
+    string | null
+  >(null);
+  const [testKitRaw, setTestKitRaw] = useState<unknown>(null);
+  const [screenDetailsStatus, setScreenDetailsStatus] =
+    useState<ScreenDetailsStatus>(ScreenDetailsStatus.Unsupported);
 
   const [points, dispatch] = useReducer(pointsReducer, []);
   const [stitchSettings, dispatchStitchSettings] = useReducer(
@@ -162,6 +203,94 @@ export default function Page() {
 
   const t = useTranslations("Header");
   const g = useTranslations("General");
+  const cs = useTranslations("CalibrationStatus");
+  const issueText = useIssueText();
+  const statusTextOf = useStatusText();
+
+  const testKit = useMemo(
+    () => normalizeTestKitSettings(testKitRaw, unitOfMeasure, width, height),
+    [testKitRaw, unitOfMeasure, width, height],
+  );
+  const setTestKit = useCallback((settings: TestKitSettings) => {
+    setTestKitRaw(settings);
+    localStorage.setItem("testKit", JSON.stringify(settings));
+  }, []);
+
+  const pointsSignature = useMemo(
+    () => getCalibrationSignature(points, width, height, unitOfMeasure),
+    [points, width, height, unitOfMeasure],
+  );
+  const verificationStatus = getVerificationStatus(
+    verification,
+    pointsSignature,
+    savedContextSignature ?? "none",
+    contextIssues,
+  );
+  const trueScale = !zoomedOut && !magnifying;
+
+  // Verification is stored in localStorage (so an override stays visible),
+  // but a verification only counts in the browser session it was made in.
+  function setVerification(record: VerificationRecord) {
+    setVerificationState(record);
+    localStorage.setItem("calibrationVerification", JSON.stringify(record));
+    if (record.verifiedAt !== null) {
+      sessionStorage.setItem(
+        "calibrationVerifiedSession",
+        String(record.verifiedAt),
+      );
+    }
+  }
+
+  function handleMarkVerified() {
+    const now = Date.now();
+    setVerification(
+      markVerified(
+        verification,
+        pointsSignature,
+        savedContextSignature ?? "none",
+        now,
+      ),
+    );
+    setLastVerified(now);
+    localStorage.setItem("calibrationLastVerified", String(now));
+  }
+
+  // "Save window size and continue": the changed context is saved without
+  // recalibrating, so the calibration is marked as unverified (and the
+  // override is logged) until the user checks it with the test kit.
+  function handleContextOverride(issues: ContextIssue[]) {
+    const signature = getContextSignature(getSavedCalibrationContext());
+    setSavedContextSignature(signature);
+    setVerification(markOverridden(verification, signature));
+    let log: OverrideLogEntry[] = [];
+    try {
+      log = JSON.parse(localStorage.getItem("calibrationOverrideLog") ?? "[]");
+    } catch (e) {}
+    localStorage.setItem(
+      "calibrationOverrideLog",
+      JSON.stringify(
+        appendOverrideLog(Array.isArray(log) ? log : [], {
+          at: Date.now(),
+          issues: issues.map((i) => i.code),
+        }),
+      ),
+    );
+  }
+
+  function setTestKitVisible(visible: boolean) {
+    const newSettings = {
+      ...displaySettings,
+      overlay: { ...displaySettings.overlay, testKit: visible },
+    };
+    setDisplaySettings(newSettings);
+    updateLocalSettings(newSettings);
+  }
+
+  useKeyDown(() => {
+    if (!isCalibrating) {
+      setTestKitVisible(!displaySettings.overlay.testKit);
+    }
+  }, [KeyCode.KeyT]);
 
   const IDLE_TIMEOUT = 8000;
 
@@ -468,10 +597,35 @@ export default function Page() {
 
       const defaults = getDefaultDisplaySettings();
       setDisplaySettings({
-        overlay: localSettings.overlay ?? defaults.overlay,
+        // Merge so options added later get their defaults.
+        overlay: { ...defaults.overlay, ...localSettings.overlay },
         theme: localSettings.theme ?? defaults.theme,
       });
     }
+  }, []);
+
+  // Load verification state and test kit settings
+  useEffect(() => {
+    let record = parseVerificationRecord(
+      localStorage.getItem("calibrationVerification"),
+    );
+    if (
+      record.verifiedAt !== null &&
+      sessionStorage.getItem("calibrationVerifiedSession") !==
+        String(record.verifiedAt)
+    ) {
+      // Verified in an earlier session: not verified this session.
+      record = { ...record, verifiedAt: null, resetReason: null };
+    }
+    setVerificationState(record);
+    const last = Number(localStorage.getItem("calibrationLastVerified"));
+    setLastVerified(last > 0 ? last : null);
+    try {
+      setTestKitRaw(JSON.parse(localStorage.getItem("testKit") ?? "null"));
+    } catch (e) {}
+    // Only enables the Window Management API if permission was granted
+    // before: it never prompts without a user action.
+    enableScreenDetails(false).then(setScreenDetailsStatus);
   }, []);
 
   // Set button color style based on URL: blue for the beta site and gray for old site
@@ -501,6 +655,45 @@ export default function Page() {
       !isCalibrating && !calibrationValidated;
     setShowCalibrationAlert(projectingWithInvalidContext);
   }, [isCalibrating, calibrationValidated]);
+
+  // Watch the display context: explain what changed since calibrating (CAL-10)
+  useEffect(() => {
+    function check() {
+      const saved = getSavedCalibrationContext();
+      const issues = diagnoseCalibrationContext(
+        saved,
+        getCalibrationContext(fullScreenHandle.active),
+      );
+      setContextIssues((prev) =>
+        JSON.stringify(prev) === JSON.stringify(issues) ? prev : issues,
+      );
+      setSavedContextSignature(getContextSignature(saved));
+    }
+    check();
+    const interval = setInterval(check, 500);
+    return () => clearInterval(interval);
+  }, [fullScreenHandle.active]);
+
+  // Reset verification when the calibration or the display context changes
+  useEffect(() => {
+    if (points.length !== 4 || savedContextSignature === null) return;
+    const next = reconcileVerification(
+      verification,
+      pointsSignature,
+      savedContextSignature,
+      contextIssues,
+    );
+    if (next !== verification) {
+      setVerificationState(next);
+      localStorage.setItem("calibrationVerification", JSON.stringify(next));
+    }
+  }, [
+    points.length,
+    pointsSignature,
+    savedContextSignature,
+    contextIssues,
+    verification,
+  ]);
 
   // Hide menus after a timeout as long ad they aren't calibrating, zoomed out, haven't loaded a file yet or are in the process of loading a file
   useEffect(() => {
@@ -556,6 +749,13 @@ export default function Page() {
             <div className="flex flex-col items-center gap-4 absolute left-1/4 top-1/2 -translate-y-1/2 w-1/2 bg-white dark:bg-black dark:text-white z-[150] p-4 rounded border-2 border-black dark:border-white">
               <WarningIcon ariaLabel="warning" />
               <p>{t("calibrationAlert")}</p>
+              {verificationStatus.invalidIssues.length > 0 && (
+                <ul className="list-disc pl-5 text-sm">
+                  {verificationStatus.invalidIssues.map((issue) => (
+                    <li key={issue.code}>{issueText(issue)}</li>
+                  ))}
+                </ul>
+              )}
               <Button
                 className="flex items-center justify-center"
                 onClick={() => toggleFullScreen(fullScreenHandle)}
@@ -574,7 +774,8 @@ export default function Page() {
               <p>{t("calibrationAlertContinue")}</p>
             </div>
           ) : null}
-          <Modal open={errorMessage !== null}>
+          {/* Never pop up a modal on the projection while projecting */}
+          <Modal open={errorMessage !== null && isCalibrating}>
             <ModalTitle>{g("error")}</ModalTitle>
             <ModalContent>
               <ModalText>{errorMessage}</ModalText>
@@ -707,6 +908,46 @@ export default function Page() {
                 restoreTransforms={restoreTransforms}
                 patternScale={String(patternScaleFactor)}
               />
+              {!isCalibrating && (
+                <VerificationCanvas
+                  points={points}
+                  width={width}
+                  height={height}
+                  displaySettings={displaySettings}
+                  showKit={
+                    displaySettings.overlay.testKit &&
+                    !displaySettings.overlay.disabled &&
+                    trueScale
+                  }
+                  testKit={testKit}
+                  setTestKit={setTestKit}
+                  dragEnabled={!measuring}
+                  statusText={[
+                    cs("size", {
+                      width,
+                      height,
+                      unit: unitOfMeasure.toLocaleLowerCase(),
+                    }),
+                    statusTextOf(verificationStatus),
+                    patternScaleFactor !== 1
+                      ? cs("projectionScale", {
+                          scale: patternScaleFactor.toFixed(2),
+                        })
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  showStatus={
+                    trueScale &&
+                    ((displaySettings.overlay.calibrationStatus &&
+                      !displaySettings.overlay.disabled) ||
+                      verificationStatus.state === VerificationState.Overridden)
+                  }
+                  statusAlert={
+                    verificationStatus.state === VerificationState.Overridden
+                  }
+                />
+              )}
             </MeasureCanvas>
 
             <menu
@@ -779,6 +1020,34 @@ export default function Page() {
                   setMailOpen={setMailOpen}
                   invalidCalibration={checkIsConcave(points)}
                   file={file}
+                  onContextOverride={handleContextOverride}
+                  statusBadge={
+                    <CalibrationStatusBadge
+                      width={width}
+                      height={height}
+                      unitOfMeasure={unitOfMeasure}
+                      status={verificationStatus}
+                      issues={contextIssues}
+                      patternScale={patternScaleFactor}
+                      trueScale={trueScale}
+                      isCalibrating={isCalibrating}
+                      canMarkVerified={canMarkVerified(
+                        contextIssues,
+                        isCalibrating,
+                        trueScale,
+                      )}
+                      onMarkVerified={handleMarkVerified}
+                      lastVerified={lastVerified}
+                      testKitVisible={displaySettings.overlay.testKit}
+                      setTestKitVisible={setTestKitVisible}
+                      testKit={testKit}
+                      setTestKit={setTestKit}
+                      screenDetailsStatus={screenDetailsStatus}
+                      onEnableScreenDetails={() =>
+                        enableScreenDetails(true).then(setScreenDetailsStatus)
+                      }
+                    />
+                  }
                 />
                 {isCalibrating && menuStates.nav && (
                   <TroubleshootingButton
@@ -786,6 +1055,22 @@ export default function Page() {
                   />
                 )}
                 <MailModal open={mailOpen} setOpen={setMailOpen} />
+                {errorMessage !== null && !isCalibrating && (
+                  <div
+                    role="status"
+                    className="absolute left-2 top-20 max-w-md flex items-start gap-2 bg-white dark:bg-black dark:text-white border border-red-600 rounded p-2 text-xs"
+                  >
+                    <span className="break-all">
+                      {g("error")}: {errorMessage}
+                    </span>
+                    <Button
+                      className="!px-2 !py-0.5"
+                      onClick={() => setErrorMessage(null)}
+                    >
+                      {g("close")}
+                    </Button>
+                  </div>
+                )}
               </menu>
 
               {!isCalibrating && file !== null && (

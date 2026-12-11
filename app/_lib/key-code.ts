@@ -8,6 +8,7 @@ export enum KeyCode {
   KeyL = "l",
   KeyM = "m",
   KeyR = "r",
+  KeyT = "t",
   KeyV = "v",
   KeyZ = "z",
   Escape = "Escape",

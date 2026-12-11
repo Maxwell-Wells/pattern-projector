@@ -300,6 +300,8 @@ export function getContextSignature(ctx: CalibrationContext | null): string {
 
 interface ScreenDetailedLike {
   label?: string;
+  availLeft?: number;
+  availTop?: number;
   left?: number;
   top?: number;
 }
@@ -386,8 +388,10 @@ export function getCalibrationContext(fullScreen: boolean): CalibrationContext {
     fullScreen,
     screenWidth: numberOrNull(scr?.width),
     screenHeight: numberOrNull(scr?.height),
-    screenOriginLeft: numberOrNull(current ? current.left : scr?.availLeft),
-    screenOriginTop: numberOrNull(current ? current.top : scr?.availTop),
+    // Prefer window.screen's position so the value doesn't change when the
+    // Window Management API is enabled mid-session.
+    screenOriginLeft: numberOrNull(scr?.availLeft ?? current?.availLeft),
+    screenOriginTop: numberOrNull(scr?.availTop ?? current?.availTop),
     screenLabel: current?.label || null,
     screenCount: screenDetails ? screenDetails.screens.length : null,
     isExtended: typeof scr?.isExtended === "boolean" ? scr.isExtended : null,

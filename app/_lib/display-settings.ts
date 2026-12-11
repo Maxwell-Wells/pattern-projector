@@ -5,6 +5,10 @@ export interface OverlaySettings {
   paper: boolean;
   flipLines: boolean;
   flippedPattern: boolean;
+  /** Calibration verification test kit (test squares, rulers, check grid). */
+  testKit: boolean;
+  /** Small calibration status line on the projection. */
+  calibrationStatus: boolean;
 }
 
 export function getDefaultOverlaySettings() {
@@ -15,6 +19,8 @@ export function getDefaultOverlaySettings() {
     paper: false,
     flipLines: false,
     flippedPattern: true,
+    testKit: false,
+    calibrationStatus: true,
   };
 }
 

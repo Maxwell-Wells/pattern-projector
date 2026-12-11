@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import {
   ChangeEvent,
   Dispatch,
+  ReactNode,
   SetStateAction,
   useEffect,
   useMemo,
@@ -45,9 +46,17 @@ import { KeyCode } from "@/_lib/key-code";
 import { MenuStates } from "@/_lib/menu-states";
 import MoveIcon from "@/_icons/move-icon";
 import {
+  ContextIssue,
+  ContextIssueCode,
+  ContextIssueSeverity,
+  diagnoseCalibrationContext,
   getCalibrationContextUpdatedWithEvent,
+  getInvalidatingIssues,
   getIsInvalidatedCalibrationContextWithPointerEvent,
 } from "@/_lib/calibration-context";
+import { useIssueText } from "./calibration-status-badge";
+import TestKitIcon from "@/_icons/test-kit-icon";
+import CheckIcon from "@/_icons/check-icon";
 import Modal from "./modal/modal";
 import { ModalTitle } from "./modal/modal-title";
 import { ModalText } from "./modal/modal-text";
@@ -108,6 +117,8 @@ export default function Header({
   setMailOpen,
   invalidCalibration,
   file,
+  statusBadge,
+  onContextOverride,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -147,8 +158,12 @@ export default function Header({
   setMailOpen: Dispatch<SetStateAction<boolean>>;
   invalidCalibration: boolean;
   file: File | null;
+  statusBadge?: ReactNode;
+  onContextOverride?: (issues: ContextIssue[]) => void;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
+  const [alertIssues, setAlertIssues] = useState<ContextIssue[]>([]);
+  const issueText = useIssueText();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
   const transformer = useTransformerContext();
@@ -191,7 +206,24 @@ export default function Header({
             true,
           )
         ) {
-          // Give user a chance to recalibrate or continue.
+          // Explain what changed, and give the user a chance to recalibrate
+          // or continue (which marks the calibration as unverified).
+          const issues = getInvalidatingIssues(
+            diagnoseCalibrationContext(
+              expected,
+              getCalibrationContextUpdatedWithEvent(e, fullScreenHandle.active),
+            ),
+          );
+          setAlertIssues(
+            issues.length > 0
+              ? issues
+              : [
+                  {
+                    code: ContextIssueCode.WindowMoved,
+                    severity: ContextIssueSeverity.Invalid,
+                  },
+                ],
+          );
           setCalibrationAlert(t("calibrationAlertContinue"));
         } else {
           saveContextAndProject(e);
@@ -261,6 +293,14 @@ export default function Header({
     flippedPattern: {
       icon: <FlippedPatternIcon ariaLabel={t("overlayOptionFlippedPattern")} />,
       text: t("overlayOptionFlippedPattern"),
+    },
+    testKit: {
+      icon: <TestKitIcon ariaLabel={t("overlayOptionTestKit")} />,
+      text: t("overlayOptionTestKit"),
+    },
+    calibrationStatus: {
+      icon: <CheckIcon ariaLabel={t("overlayOptionCalibrationStatus")} />,
+      text: t("overlayOptionCalibrationStatus"),
     },
   };
 
@@ -348,6 +388,13 @@ export default function Header({
       <Modal open={calibrationAlert.length > 0}>
         <ModalTitle>{t("calibrationAlertTitle")}</ModalTitle>
         <ModalText>{calibrationAlert}</ModalText>
+        {!invalidCalibration && alertIssues.length > 0 && (
+          <ul className="list-disc pl-5 text-sm">
+            {alertIssues.map((issue) => (
+              <li key={issue.code}>{issueText(issue)}</li>
+            ))}
+          </ul>
+        )}
         <ModalActions>
           {invalidCalibration ? (
             <Button
@@ -364,6 +411,7 @@ export default function Header({
               <Button
                 onClick={(e) => {
                   saveContextAndProject(e);
+                  onContextOverride?.(alertIssues);
                   setCalibrationAlert("");
                 }}
               >
@@ -598,6 +646,7 @@ export default function Header({
             </Tooltip>
           </div>
           <div className="flex items-center gap-2">
+            {statusBadge}
             <label
               className={`${visible(
                 !isCalibrating,
