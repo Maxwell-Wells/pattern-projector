@@ -22,7 +22,14 @@ import {
   getPerspectiveTransformFromPoints,
 } from "@/_lib/geometry";
 import isValidFile from "@/_lib/is-valid-file";
-import removeNonDigits from "@/_lib/remove-non-digits";
+import {
+  getDefaultUnitPreferences,
+  parseLengthAs,
+  sanitizeLengthInput,
+  sanitizeUnitPreferences,
+  UNIT_PREFERENCES_KEY,
+  UnitPreferences,
+} from "@/_lib/measure-units";
 import {
   DisplaySettings,
   getDefaultDisplaySettings,
@@ -100,8 +107,13 @@ export default function Page() {
     useState<boolean>(false);
   const [widthInput, setWidthInput] = useState(defaultWidthDimensionValue);
   const [heightInput, setHeightInput] = useState(defaultHeightDimensionValue);
-  const width = Number(widthInput) > 0 ? Number(widthInput) : 1;
-  const height = Number(heightInput) > 0 ? Number(heightInput) : 1;
+  const [unitOfMeasure, setUnitOfMeasure] = useState(IN);
+  const width = calibrationDimension(widthInput, unitOfMeasure);
+  const height = calibrationDimension(heightInput, unitOfMeasure);
+  const [unitPreferences, setUnitPreferences] = useState<UnitPreferences>(
+    getDefaultUnitPreferences(),
+  );
+  const [measureToolsOpen, setMeasureToolsOpen] = useState(false);
   const [isCalibrating, setIsCalibrating] = useState(true);
   const [fileLoadStatus, setFileLoadStatus] = useState<LoadStatusEnum>(
     LoadStatusEnum.DEFAULT,
@@ -116,7 +128,6 @@ export default function Page() {
   const [restoreTransforms, setRestoreTransforms] =
     useState<RestoreTransforms | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
-  const [unitOfMeasure, setUnitOfMeasure] = useState(IN);
   const [layoutWidth, setLayoutWidth] = useState<number>(0);
   const [layoutHeight, setLayoutHeight] = useState<number>(0);
   const [lineThickness, setLineThickness] = useState<number>(0);
@@ -270,14 +281,14 @@ export default function Page() {
 
   // Save valid calibration grid height in localStorage
   function handleHeightChange(e: ChangeEvent<HTMLInputElement>) {
-    const h = removeNonDigits(e.target.value, heightInput);
+    const h = sanitizeLengthInput(e.target.value);
     setHeightInput(h);
     updateLocalSettings({ height: h });
   }
 
   // Save valid calibration grid width in localStorage
   function handleWidthChange(e: ChangeEvent<HTMLInputElement>) {
-    const w = removeNonDigits(e.target.value, widthInput);
+    const w = sanitizeLengthInput(e.target.value);
     setWidthInput(w);
     updateLocalSettings({ width: w });
   }
@@ -447,13 +458,21 @@ export default function Page() {
     } else {
       dispatch({ type: "set", points: getDefaultPoints() });
     }
+    const unitPreferencesString = localStorage.getItem(UNIT_PREFERENCES_KEY);
+    if (unitPreferencesString !== null) {
+      try {
+        setUnitPreferences(
+          sanitizeUnitPreferences(JSON.parse(unitPreferencesString)),
+        );
+      } catch (e) {}
+    }
     const localSettingString = localStorage.getItem("canvasSettings");
     if (localSettingString !== null) {
       const localSettings = JSON.parse(localSettingString);
-      if (localSettings.height && Number(localSettings.height) > 0) {
+      if (isValidDimension(localSettings.height)) {
         setHeightInput(localSettings.height);
       }
-      if (localSettings.width && Number(localSettings.width) > 0) {
+      if (isValidDimension(localSettings.width)) {
         setWidthInput(localSettings.width);
       }
       if (localSettings.unitOfMeasure) {
@@ -594,6 +613,7 @@ export default function Page() {
               height={height}
               isCalibrating={isCalibrating}
               unitOfMeasure={unitOfMeasure}
+              unitPreferences={unitPreferences}
               displaySettings={displaySettings}
               corners={corners}
               setCorners={setCorners}
@@ -615,6 +635,10 @@ export default function Page() {
               perspective={perspective}
               calibrationTransform={calibrationTransform}
               unitOfMeasure={unitOfMeasure}
+              unitPreferences={unitPreferences}
+              displaySettings={displaySettings}
+              measureToolsOpen={measureToolsOpen && !isCalibrating}
+              setMeasureToolsOpen={setMeasureToolsOpen}
               measuring={measuring}
               setMeasuring={setMeasuring}
               file={file}
@@ -738,6 +762,16 @@ export default function Page() {
                     setUnitOfMeasure(newUnit);
                     updateLocalSettings({ unitOfMeasure: newUnit });
                   }}
+                  unitPreferences={unitPreferences}
+                  setUnitPreferences={(newPreferences) => {
+                    setUnitPreferences(newPreferences);
+                    localStorage.setItem(
+                      UNIT_PREFERENCES_KEY,
+                      JSON.stringify(newPreferences),
+                    );
+                  }}
+                  measureToolsOpen={measureToolsOpen}
+                  setMeasureToolsOpen={setMeasureToolsOpen}
                   displaySettings={displaySettings}
                   setDisplaySettings={(newSettings) => {
                     setDisplaySettings(newSettings);
@@ -829,4 +863,20 @@ export default function Page() {
       <Filters />
     </main>
   );
+}
+
+/** Calibration grid dimension (in the calibration unit) from typed text,
+ * which may be a fraction such as "24 1/2". Falls back to 1 when invalid. */
+function calibrationDimension(input: string, unitOfMeasure: string): number {
+  const unit = unitOfMeasure === IN ? "in" : "cm";
+  const value = parseLengthAs(input, unit, unit);
+  return value !== null && value > 0 ? value : 1;
+}
+
+function isValidDimension(input: unknown): input is string {
+  if (typeof input !== "string") {
+    return false;
+  }
+  const value = parseLengthAs(input, "in", "in");
+  return value !== null && value > 0;
 }

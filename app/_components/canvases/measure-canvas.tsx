@@ -5,6 +5,7 @@ import {
   distToLine,
   transformLine,
   transformPoint,
+  transformPoints,
 } from "@/_lib/geometry";
 import { CSS_PIXELS_PER_INCH } from "@/_lib/pixels-per-inch";
 import { Point } from "@/_lib/point";
@@ -12,11 +13,13 @@ import Matrix, { inverse } from "ml-matrix";
 import React, {
   Dispatch,
   SetStateAction,
+  useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
-import { drawLine, drawArrow } from "@/_lib/drawing";
+import { drawLine, drawArrow, drawCircle } from "@/_lib/drawing";
 import { useTransformContext } from "@/_hooks/use-transform-context";
 import { Line } from "@/_lib/interfaces/line";
 
@@ -24,13 +27,87 @@ import { KeyCode } from "@/_lib/key-code";
 import LineMenu from "@/_components/menus/line-menu";
 import { useKeyDown } from "@/_hooks/use-key-down";
 import { useKeyUp } from "@/_hooks/use-key-up";
-import { CM } from "@/_lib/unit";
 import { MenuStates } from "@/_lib/menu-states";
+import {
+  displayUnit,
+  formatLength,
+  getDefaultUnitPreferences,
+  parseInches,
+  parseLengthList,
+  UnitPreferences,
+} from "@/_lib/measure-units";
+import {
+  biasGuideLines,
+  boundsOf,
+  extendLine,
+  netLength,
+  NetLength,
+  pathLength,
+  polylineLength,
+  smoothCurve,
+  TallyItem,
+} from "@/_lib/measure-geometry";
+import {
+  DisplaySettings,
+  fillColor,
+  getDefaultDisplaySettings,
+  strokeColor,
+} from "@/_lib/display-settings";
+import MeasureToolsPanel, {
+  BiasSettings,
+  CurveOptions,
+  defaultBiasSpacing,
+  getDefaultBiasSettings,
+  getDefaultCurveOptions,
+  MeasureMode,
+  MEASURE_MODES,
+} from "@/_components/menus/measure-tools-panel";
+
+/** Per-file pattern measurements, saved as `measureTools:${fileName}`. */
+interface SavedPatternMeasurements {
+  curve: Point[];
+  curveOptions: CurveOptions;
+  tally: TallyItem[];
+}
+
+/** Table (mat space) measurements and helpers, independent of the file. */
+interface SavedTableMeasurements {
+  mode: MeasureMode;
+  trace: Point[];
+  distance: Point[];
+  reference: Line | null;
+  bias: BiasSettings;
+}
+
+const TABLE_MEASUREMENTS_KEY = "tableMeasurements";
+
+function readJSON<T>(key: string): Partial<T> | null {
+  try {
+    const s = localStorage.getItem(key);
+    return s ? (JSON.parse(s) as Partial<T>) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function isPointArray(v: unknown): v is Point[] {
+  return (
+    Array.isArray(v) &&
+    v.every(
+      (p) =>
+        p && Number.isFinite(p.x) && Number.isFinite(p.y) && "x" in p && "y" in p,
+    )
+  );
+}
 
 export default function MeasureCanvas({
   perspective,
   calibrationTransform,
   unitOfMeasure,
+  unitPreferences = getDefaultUnitPreferences(),
+  displaySettings = getDefaultDisplaySettings(),
+  measureToolsOpen = false,
+  setMeasureToolsOpen = () => {},
   className,
   measuring,
   setMeasuring,
@@ -45,6 +122,10 @@ export default function MeasureCanvas({
   perspective: Matrix;
   calibrationTransform: Matrix;
   unitOfMeasure: string;
+  unitPreferences?: UnitPreferences;
+  displaySettings?: DisplaySettings;
+  measureToolsOpen?: boolean;
+  setMeasureToolsOpen?: Dispatch<SetStateAction<boolean>>;
   className?: string;
   measuring: boolean;
   setMeasuring: Dispatch<SetStateAction<boolean>>;
@@ -63,14 +144,163 @@ export default function MeasureCanvas({
   const [lines, setLines] = useState<Line[]>([]); // pattern space coordinates.
   const [axisConstrained, setAxisConstrained] = useState<boolean>(false);
 
+  // Measuring tools (SIZE-05, POS-04) and bias helpers (LAY-12).
+  const [mode, setMode] = useState<MeasureMode>("line");
+  const [curve, setCurve] = useState<Point[]>([]); // pattern space
+  const [curveOptions, setCurveOptions] = useState<CurveOptions>(
+    getDefaultCurveOptions(),
+  );
+  const [tally, setTally] = useState<TallyItem[]>([]);
+  const [trace, setTrace] = useState<Point[]>([]); // mat (table) space
+  const [distance, setDistance] = useState<Point[]>([]); // mat (table) space
+  const [reference, setReference] = useState<Line | null>(null); // mat space
+  const [bias, setBias] = useState<BiasSettings>(getDefaultBiasSettings());
+  const dragVertex = useRef<{ index: number; offset: Point } | null>(null);
+  const patternLoadedFor = useRef<string | null>(null);
+  const tableLoaded = useRef(false);
+
   const transform = useTransformContext();
 
+  const toolMode = mode !== "line";
+  const toolActive = measuring && toolMode;
   const disablePointer = measuring || dragOffset.current;
 
   const endCircleRadius = 24;
   const lineTouchRadius = 48;
+  const vertexRadius = 7;
+
+  const unit = displayUnit(unitOfMeasure, unitPreferences);
+  const stroke = strokeColor(displaySettings.theme);
+  const fill = fillColor(displaySettings.theme);
+
+  // Points of the active tool, in mat space.
+  const toolPointsMat = useCallback((): Point[] => {
+    switch (mode) {
+      case "curve":
+        return transformPoints(curve, transform);
+      case "trace":
+        return trace;
+      case "distance":
+        return distance;
+      default:
+        return [];
+    }
+  }, [mode, curve, trace, distance, transform]);
+
+  const setToolPointsMat = (points: Point[]) => {
+    switch (mode) {
+      case "curve":
+        setCurve(transformPoints(points, inverse(transform)));
+        break;
+      case "trace":
+        setTrace(points);
+        break;
+      case "distance":
+        setDistance(points);
+        break;
+    }
+  };
+
+  const curveResult: NetLength | null = useMemo(() => {
+    if (curve.length < 2) {
+      return null;
+    }
+    const raw =
+      pathLength(transformPoints(curve, transform), curveOptions.smooth) /
+      CSS_PIXELS_PER_INCH;
+    return netLength(raw, {
+      seamAllowance: parseInches(curveOptions.seamAllowance, unit) ?? 0,
+      seamAllowanceEnds: curveOptions.seamAllowanceEnds,
+      dartIntakes: parseLengthList(curveOptions.darts, unit) ?? [],
+      onFold: curveOptions.onFold,
+    });
+  }, [curve, transform, curveOptions, unit]);
+
+  // Current measurement of the active mode, in inches.
+  const currentValue: number | null = useMemo(() => {
+    switch (mode) {
+      case "curve":
+        return curveResult?.net ?? null;
+      case "trace":
+        return trace.length >= 2
+          ? polylineLength(trace) / CSS_PIXELS_PER_INCH
+          : null;
+      case "distance":
+        return distance.length === 2
+          ? dist(distance[0], distance[1]) / CSS_PIXELS_PER_INCH
+          : null;
+      case "line":
+        return selectedLine >= 0 && lines[selectedLine]
+          ? dist(...transformLine(lines[selectedLine], transform)) /
+              CSS_PIXELS_PER_INCH
+          : null;
+    }
+  }, [mode, curveResult, trace, distance, selectedLine, lines, transform]);
+
+  const handleToolPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const client = { x: e.clientX, y: e.clientY };
+    const points = toolPointsMat();
+    const clientPoints = transformPoints(points, calibrationTransform);
+
+    // Grab an existing point to adjust it.
+    let nearest = -1;
+    let nearestDist = lineTouchRadius / 2;
+    clientPoints.forEach((p, i) => {
+      const d = dist(p, client);
+      if (d < nearestDist) {
+        nearest = i;
+        nearestDist = d;
+      }
+    });
+    if (nearest >= 0) {
+      const p = clientPoints[nearest];
+      dragVertex.current = {
+        index: nearest,
+        offset: { x: p.x - client.x, y: p.y - client.y },
+      };
+      return;
+    }
+
+    const mat = transformPoint(client, perspective);
+    let newPoints: Point[];
+    if (mode === "distance") {
+      newPoints = points.length === 1 ? [points[0], mat] : [mat];
+    } else {
+      newPoints = [...points, mat];
+    }
+    setToolPointsMat(newPoints);
+    dragVertex.current = { index: newPoints.length - 1, offset: { x: 0, y: 0 } };
+  };
+
+  const handleToolPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const drag = dragVertex.current;
+    if (!drag) {
+      return;
+    }
+    if (e.buttons === 0) {
+      dragVertex.current = null;
+      return;
+    }
+    const mat = transformPoint(
+      { x: e.clientX + drag.offset.x, y: e.clientY + drag.offset.y },
+      perspective,
+    );
+    const points = toolPointsMat().slice();
+    if (drag.index < points.length) {
+      points[drag.index] = mat;
+      setToolPointsMat(points);
+    }
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (toolActive) {
+      handleToolPointerDown(e);
+      return;
+    }
     e.preventDefault();
     const client = { x: e.clientX, y: e.clientY };
     const patternToClient = calibrationTransform.mmul(transform);
@@ -133,6 +363,10 @@ export default function MeasureCanvas({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragVertex.current) {
+      handleToolPointerMove(e);
+      return;
+    }
     e.preventDefault();
     if (e.buttons === 0 && dragOffset.current) {
       e.stopPropagation();
@@ -161,6 +395,12 @@ export default function MeasureCanvas({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragVertex.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragVertex.current = null;
+      return;
+    }
     e.preventDefault();
     if (!dragOffset.current) {
       return;
@@ -206,11 +446,35 @@ export default function MeasureCanvas({
     }
   }
 
+  function handleUndoPoint() {
+    const points = toolPointsMat();
+    if (points.length > 0) {
+      setToolPointsMat(points.slice(0, -1));
+    }
+  }
+
+  function handleClearPoints() {
+    setToolPointsMat([]);
+  }
+
+  function handleSetReference(matLine?: Line) {
+    const line =
+      matLine ??
+      (selectedLine >= 0 && lines[selectedLine]
+        ? transformLine(lines[selectedLine], transform)
+        : null);
+    if (line) {
+      // Stored in table space, so it stays on the fabric (e.g. a selvage)
+      // while the pattern is moved or rotated.
+      setReference([{ ...line[0] }, { ...line[1] }]);
+    }
+  }
+
   useEffect(() => {
-    if (measuring && selectedLine < 0 && lines.length > 0) {
+    if (measuring && !toolMode && selectedLine < 0 && lines.length > 0) {
       setSelectedLine(0);
     }
-  }, [measuring, lines.length, selectedLine]);
+  }, [measuring, toolMode, lines.length, selectedLine]);
 
   useKeyDown(() => {
     setAxisConstrained(true);
@@ -219,6 +483,34 @@ export default function MeasureCanvas({
   useKeyUp(() => {
     setAxisConstrained(false);
   }, [KeyCode.Shift]);
+
+  // While tapping points: Backspace removes the last point, Enter finishes.
+  useEffect(() => {
+    if (!toolActive) {
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        (target &&
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName ?? ""))
+      ) {
+        return;
+      }
+      if (e.key === KeyCode.Backspace) {
+        e.preventDefault();
+        handleUndoPoint();
+      } else if (e.key === KeyCode.Enter) {
+        e.preventDefault();
+        setMeasuring(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -231,6 +523,59 @@ export default function MeasureCanvas({
 
         ctx.lineWidth = 4;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const screenDiagonal = Math.hypot(canvas.width, canvas.height);
+        const matToClient = calibrationTransform;
+        const screenMatBounds = boundsOf(
+          transformPoints(
+            [
+              { x: 0, y: 0 },
+              { x: canvas.width, y: 0 },
+              { x: canvas.width, y: canvas.height },
+              { x: 0, y: canvas.height },
+            ],
+            perspective,
+          ),
+        );
+
+        // Reference line (grainline or selvage) and 45° bias guides.
+        if (reference) {
+          const matLength = Math.max(
+            screenMatBounds.maxX - screenMatBounds.minX,
+            screenMatBounds.maxY - screenMatBounds.minY,
+          );
+          if (bias.show) {
+            const spacing =
+              (parseInches(bias.spacing, unit) ??
+                defaultBiasSpacing(unitOfMeasure)) * CSS_PIXELS_PER_INCH;
+            const guides = biasGuideLines(
+              reference,
+              spacing,
+              screenMatBounds,
+              bias.direction,
+            );
+            ctx.save();
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([12, 8]);
+            for (const g of guides) {
+              drawLine(ctx, transformLine(g, matToClient));
+            }
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([24, 6, 4, 6]);
+          drawLine(
+            ctx,
+            transformLine(
+              extendLine(reference, matLength * 3 + screenDiagonal),
+              matToClient,
+            ),
+          );
+          ctx.restore();
+        }
 
         const patternToClient = calibrationTransform.mmul(transform);
         for (let i = 0; i < lines.length; i++) {
@@ -248,7 +593,127 @@ export default function MeasureCanvas({
           drawArrow(ctx, clientLine);
           drawMeasurementsAt(ctx, matLine, clientLine[1]);
         }
+
+        // Curve, trace and distance measurements: only the active one, and
+        // only while measuring or while the tools panel is open.
+        if (toolMode && (measuring || measureToolsOpen)) {
+          drawToolMeasurement(ctx);
+        }
       }
+    }
+
+    function drawToolMeasurement(ctx: CanvasRenderingContext2D) {
+      const matPoints = toolPointsMat();
+      if (matPoints.length === 0) {
+        return;
+      }
+      const smooth = mode === "curve" && curveOptions.smooth;
+      const path = transformPoints(
+        smooth ? smoothCurve(matPoints) : matPoints,
+        calibrationTransform,
+      );
+      const clientPoints = transformPoints(matPoints, calibrationTransform);
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      // Halo first so the line reads on any fabric.
+      for (const [color, width] of [
+        [fill, 7],
+        [stroke, 3],
+      ] as [string, number][]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (mode === "distance" && clientPoints.length === 2) {
+          drawArrow(ctx, [clientPoints[0], clientPoints[1]]);
+          drawArrow(ctx, [clientPoints[1], clientPoints[0]]);
+        } else {
+          ctx.beginPath();
+          path.forEach((p, i) =>
+            i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y),
+          );
+          ctx.stroke();
+        }
+      }
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = stroke;
+      ctx.fillStyle = fill;
+      for (const p of clientPoints) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, vertexRadius, 0, 2 * Math.PI);
+        ctx.fill();
+        drawCircle(ctx, p, vertexRadius);
+      }
+      ctx.restore();
+
+      if (currentValue === null) {
+        return;
+      }
+      const anchor =
+        mode === "distance"
+          ? {
+              x: (clientPoints[0].x + clientPoints[1].x) / 2,
+              y: (clientPoints[0].y + clientPoints[1].y) / 2,
+            }
+          : clientPoints[clientPoints.length - 1];
+      const lines = [formatLength(currentValue, unitOfMeasure, unitPreferences)];
+      if (
+        mode === "curve" &&
+        curveResult &&
+        (curveResult.seamAllowance > 0 ||
+          curveResult.darts > 0 ||
+          curveResult.multiplier !== 1)
+      ) {
+        lines.push(
+          `${formatLength(curveResult.raw, unitOfMeasure, unitPreferences)}` +
+            (curveResult.seamAllowance > 0
+              ? ` − ${formatLength(curveResult.seamAllowance, unitOfMeasure, unitPreferences)}`
+              : "") +
+            (curveResult.darts > 0
+              ? ` − ${formatLength(curveResult.darts, unitOfMeasure, unitPreferences)}`
+              : "") +
+            (curveResult.multiplier !== 1 ? ` ×${curveResult.multiplier}` : ""),
+        );
+      }
+      drawLargeLabel(ctx, lines, anchor);
+    }
+
+    function drawLargeLabel(
+      ctx: CanvasRenderingContext2D,
+      text: string[],
+      at: Point,
+    ) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = fill;
+      ctx.fillStyle = stroke;
+      const big = 64;
+      const small = 28;
+      // Keep the label on screen.
+      ctx.font = `bold ${big}px sans-serif`;
+      const w = ctx.measureText(text[0]).width;
+      const x = Math.min(
+        Math.max(at.x, w / 2 + 8),
+        ctx.canvas.width - w / 2 - 8,
+      );
+      let y = at.y - 24;
+      const totalHeight = big + (text.length > 1 ? small + 8 : 0);
+      if (y - totalHeight < 8) {
+        y = at.y + 24 + totalHeight;
+      }
+      if (text.length > 1) {
+        ctx.font = `${small}px sans-serif`;
+        ctx.lineWidth = 6;
+        ctx.strokeText(text[1], x, y);
+        ctx.fillText(text[1], x, y);
+        y -= small + 8;
+      }
+      ctx.font = `bold ${big}px sans-serif`;
+      ctx.lineWidth = 10;
+      ctx.strokeText(text[0], x, y);
+      ctx.fillText(text[0], x, y);
+      ctx.restore();
     }
 
     function drawMeasurementsAt(
@@ -260,7 +725,7 @@ export default function MeasureCanvas({
       ctx.font = "24px sans-serif";
       ctx.strokeStyle = "#fff";
       ctx.fillStyle = "#000";
-      const text = measurementsString(line, unitOfMeasure);
+      const text = measurementsString(line, unitOfMeasure, unitPreferences);
       ctx.lineWidth = 4;
       const location = { x: p1.x, y: p1.y - endCircleRadius - 8 };
       ctx.strokeText(text, location.x, location.y);
@@ -270,12 +735,25 @@ export default function MeasureCanvas({
   }, [
     perspective,
     unitOfMeasure,
+    unitPreferences,
     axisConstrained,
     calibrationTransform,
     lines,
     transform,
     selectedLine,
     measuring,
+    measureToolsOpen,
+    mode,
+    toolMode,
+    toolPointsMat,
+    curveOptions.smooth,
+    curveResult,
+    currentValue,
+    reference,
+    bias,
+    unit,
+    stroke,
+    fill,
   ]);
 
   useEffect(() => {
@@ -283,12 +761,68 @@ export default function MeasureCanvas({
     setSelectedLine(-1);
   }, [file]);
 
+  // Load and save per-file pattern measurements (curve, options, tally).
+  const fileKey = `measureTools:${file?.name ?? "default"}`;
+  useEffect(() => {
+    const saved = readJSON<SavedPatternMeasurements>(fileKey);
+    setCurve(isPointArray(saved?.curve) ? saved.curve : []);
+    setCurveOptions({ ...getDefaultCurveOptions(), ...saved?.curveOptions });
+    setTally(Array.isArray(saved?.tally) ? saved.tally : []);
+    patternLoadedFor.current = fileKey;
+  }, [fileKey]);
+  useEffect(() => {
+    if (patternLoadedFor.current !== fileKey) {
+      return;
+    }
+    const value: SavedPatternMeasurements = { curve, curveOptions, tally };
+    localStorage.setItem(fileKey, JSON.stringify(value));
+  }, [fileKey, curve, curveOptions, tally]);
+
+  // Load and save table measurements and helpers.
+  useEffect(() => {
+    const saved = readJSON<SavedTableMeasurements>(TABLE_MEASUREMENTS_KEY);
+    if (saved) {
+      if (saved.mode && MEASURE_MODES.includes(saved.mode)) {
+        setMode(saved.mode);
+      }
+      if (isPointArray(saved.trace)) setTrace(saved.trace);
+      if (isPointArray(saved.distance)) setDistance(saved.distance.slice(0, 2));
+      if (isPointArray(saved.reference) && saved.reference.length === 2) {
+        setReference([saved.reference[0], saved.reference[1]]);
+      }
+      setBias({ ...getDefaultBiasSettings(), ...saved.bias });
+    }
+    tableLoaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (!tableLoaded.current) {
+      return;
+    }
+    const value: SavedTableMeasurements = {
+      mode,
+      trace,
+      distance,
+      reference,
+      bias,
+    };
+    localStorage.setItem(TABLE_MEASUREMENTS_KEY, JSON.stringify(value));
+  }, [mode, trace, distance, reference, bias]);
+
   useEffect(() => {
     if (zoomedOut || magnifying) {
       setMeasuring(false);
       setSelectedLine(-1);
     }
   }, [zoomedOut, magnifying, setMeasuring]);
+
+  const pointCount =
+    mode === "curve"
+      ? curve.length
+      : mode === "trace"
+        ? trace.length
+        : mode === "distance"
+          ? distance.length
+          : 0;
 
   return (
     <div className={className}>
@@ -316,11 +850,54 @@ export default function MeasureCanvas({
         setMeasuring={setMeasuring}
         menusHidden={menusHidden}
         menuStates={menuStates}
+        reference={reference}
+        onBiasFromLine={(matLine) => {
+          handleSetReference(matLine);
+          setBias({ ...bias, show: true });
+        }}
+      />
+      <MeasureToolsPanel
+        open={measureToolsOpen && !menusHidden}
+        onClose={() => setMeasureToolsOpen(false)}
+        mode={mode}
+        setMode={(m) => {
+          setMode(m);
+          if (m !== "line") {
+            setSelectedLine(-1);
+          }
+        }}
+        measuring={measuring}
+        setMeasuring={setMeasuring}
+        unitOfMeasure={unitOfMeasure}
+        unitPreferences={unitPreferences}
+        curveOptions={curveOptions}
+        setCurveOptions={setCurveOptions}
+        curveResult={curveResult}
+        pointCount={pointCount}
+        currentValue={currentValue}
+        onUndo={handleUndoPoint}
+        onClear={handleClearPoints}
+        tally={tally}
+        setTally={setTally}
+        bias={bias}
+        setBias={setBias}
+        hasReference={reference !== null}
+        onClearReference={() => {
+          setReference(null);
+          setBias({ ...bias, show: false });
+        }}
+        canSetReference={selectedLine >= 0}
+        onSetReference={() => handleSetReference()}
       />
     </div>
   );
 }
-function measurementsString(line: Line, unitOfMeasure: string): string {
+
+function measurementsString(
+  line: Line,
+  unitOfMeasure: string,
+  unitPreferences: UnitPreferences,
+): string {
   let a = -angleDeg(line);
   if (a < 0) {
     a += 360;
@@ -329,15 +906,10 @@ function measurementsString(line: Line, unitOfMeasure: string): string {
   if (label == "360") {
     label = "0";
   }
-  const d = distanceString(line, unitOfMeasure);
+  const d = formatLength(
+    dist(...line) / CSS_PIXELS_PER_INCH,
+    unitOfMeasure,
+    unitPreferences,
+  );
   return `${d} ${label}°`;
-}
-
-function distanceString(line: Line, unitOfMeasure: string): string {
-  let d = dist(...line) / CSS_PIXELS_PER_INCH;
-  if (unitOfMeasure == CM) {
-    d *= 2.54;
-  }
-  const unit = unitOfMeasure == CM ? "cm" : '"';
-  return `${d.toFixed(2)}${unit}`;
 }

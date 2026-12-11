@@ -16,11 +16,18 @@ import {
   translatePoints,
 } from "@/_lib/geometry";
 import { Line } from "./interfaces/line";
+import {
+  displayUnit,
+  formatInUnit,
+  getDefaultUnitPreferences,
+  UnitPreferences,
+} from "@/_lib/measure-units";
 
 export class CanvasState {
   isConcave: boolean = false;
   majorLineWidth: number = 2;
   minorLineWidth: number = 1;
+  unitPreferences: UnitPreferences = getDefaultUnitPreferences();
 
   constructor(
     public ctx: CanvasRenderingContext2D,
@@ -337,6 +344,7 @@ export function drawGrid(
       cs.height,
       cs.perspective,
       cs.unitOfMeasure,
+      cs.unitPreferences,
     );
   }
   ctx.restore();
@@ -348,12 +356,23 @@ export function drawDimensionLabels(
   height: number,
   perspective: Matrix,
   unitOfMeasure: string,
+  unitPreferences: UnitPreferences = getDefaultUnitPreferences(),
 ) {
   const fontSize = 48;
   const inset = 36;
   ctx.font = `${fontSize}px monospace`;
-  const widthText = `${width}${unitOfMeasure.toLocaleLowerCase()}`;
-  const heightText = `${height}${unitOfMeasure.toLocaleLowerCase()}`;
+  // The calibration size is entered in "in" or "cm"; show it in the user's
+  // preferred format (fractions, decimals, cm or mm).
+  const calibrationUnit = unitOfMeasure === CM ? "cm" : "in";
+  const unit = displayUnit(unitOfMeasure, unitPreferences);
+  const label = (v: number) =>
+    formatInUnit(
+      unit === "mm" && calibrationUnit === "cm" ? v * 10 : v,
+      unit,
+      unitPreferences,
+    );
+  const widthText = label(width);
+  const heightText = label(height);
   const line = transformPoints(
     [
       {
