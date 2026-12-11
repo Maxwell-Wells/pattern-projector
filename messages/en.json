@@ -195,9 +195,9 @@
     "ok": "OK"
   },
   "Mail": {
-      "title": "You've got mail",
-      "donate": "Donate"
-    },
+    "title": "You've got mail",
+    "donate": "Donate"
+  },
   "Troubleshooting": {
     "notMatching": "Lines not matching your mat?",
     "title": "Calibration Troubleshooting",
@@ -277,7 +277,8 @@
     "magnify": "Magnify (M)",
     "zoomOut": "Zoom out (Z)",
     "mail": "Mail from Courtney",
-    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again."
+    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again.",
+    "measureTools": "Measuring and bias tools"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",
@@ -327,7 +328,11 @@
     "flipAlong": "Flip along line",
     "translate": "Move pattern by line length",
     "line": "line",
-    "lines": "lines"
+    "lines": "lines",
+    "angle": "Angle in degrees",
+    "rotateToAngle": "Rotate line to typed angle (counter-clockwise from horizontal) and center",
+    "rotateToAngleReference": "Rotate line to typed angle (counter-clockwise from the reference line) and center",
+    "biasGuides": "Show 45° bias guides from this line (sets it as the reference)"
   },
   "OverlayCanvas": {
     "zoomedOut": "click pattern to zoom in",
@@ -337,5 +342,66 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "UnitPreferences": {
+    "title": "Units",
+    "imperial": "Inches",
+    "metric": "Metric",
+    "fraction": "Fractions to 1/{denominator}\" ({example})",
+    "decimal": "Decimal inches ({example})",
+    "cm": "Centimetres (cm)",
+    "mm": "Millimetres (mm)",
+    "inputHelp": "Lengths can be typed as 5/8, 1 3/8, 24 1/2 or 0.625. In the measuring tools you can also add a unit, such as 1.5 cm or 15 mm."
+  },
+  "MeasureTools": {
+    "title": "Measuring and bias tools",
+    "close": "Close",
+    "mode": "Measuring mode",
+    "modeLine": "Line",
+    "modeCurve": "Curve on pattern",
+    "modeDistance": "Distance on table",
+    "modeTrace": "Trace edge on table",
+    "helpLine": "Drag on the pattern to draw a line. Select a line to align, rotate to an angle, flip, or show bias guides.",
+    "helpCurve": "Tap points along a seam or curve (neckline, armhole). The curve moves with the pattern. Drag a point to adjust it. Backspace removes the last point, Enter finishes.",
+    "helpDistance": "Tap two points on the table to measure the distance between them, such as the usable width of your fabric.",
+    "helpTrace": "Tap points along an edge on the table to measure its length. It stays on the table if the pattern moves. Backspace removes the last point, Enter finishes.",
+    "done": "Done",
+    "resume": "Add points",
+    "undoPoint": "Undo point",
+    "clear": "Clear",
+    "breakdown": "Measured {raw} − seam allowance {sa} − darts {darts} × {multiplier}",
+    "curveOptions": "Finished length",
+    "seamAllowance": "Seam allowance",
+    "seamAllowanceEnds": "Subtract at",
+    "ends0": "Neither end",
+    "ends1": "One end",
+    "ends2": "Both ends",
+    "darts": "Dart intakes (separate with +)",
+    "onFold": "Cut on fold (×2)",
+    "smooth": "Follow a smooth curve through the points",
+    "tally": "Tally",
+    "tallyLabel": "Name for this measurement",
+    "tallyLabelPlaceholder": "e.g. Front waist",
+    "tallyDefaultLabel": "Measurement {n}",
+    "addToTally": "Add",
+    "removeTallyItem": "Remove {label}",
+    "finishedCircumference": "Finished circumference",
+    "clearTally": "Clear tally",
+    "biasGuides": "45° bias guides",
+    "referenceHelp": "Select a line drawn on the grainline or selvage, then set it as the reference. The reference stays on the table.",
+    "referenceSet": "A reference line is set. Rotate to angle measures from it.",
+    "setReference": "Use selected line",
+    "clearReference": "Remove reference",
+    "showBiasGuides": "Show bias guides",
+    "biasSpacing": "Spacing",
+    "biasDirection": "Direction",
+    "biasBoth": "Both",
+    "continuousBias": "Continuous bias calculator",
+    "stripWidth": "Strip width",
+    "lengthNeeded": "Length of bias needed",
+    "squareNeeded": "Square needed:",
+    "squareSize": "Square size",
+    "lengthYield": "Approximate bias length:",
+    "continuousBiasNote": "Based on square × square = width × length. Seams and trimming use a little, so allow some extra."
   }
 }

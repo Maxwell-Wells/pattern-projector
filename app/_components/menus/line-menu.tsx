@@ -11,7 +11,10 @@ import {
 } from "@/_hooks/use-transform-context";
 import { transformLine } from "@/_lib/geometry";
 import { Line } from "@/_lib/interfaces/line";
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
+import RotateToAngleIcon from "@/_icons/rotate-to-angle-icon";
+import BiasIcon from "@/_icons/bias-icon";
+import { lineAngle, lineAtAngle } from "@/_lib/measure-geometry";
 import { Point } from "@/_lib/point";
 import FlipHorizontalIcon from "@/_icons/flip-horizontal-icon";
 import KeyboardArrowLeftIcon from "@/_icons/keyboard-arrow-left";
@@ -29,6 +32,8 @@ export default function LineMenu({
   setMeasuring,
   menusHidden,
   menuStates,
+  reference = null,
+  onBiasFromLine = () => {},
 }: {
   selectedLine: number;
   setSelectedLine: Dispatch<SetStateAction<number>>;
@@ -39,7 +44,14 @@ export default function LineMenu({
   setMeasuring: Dispatch<SetStateAction<boolean>>;
   menusHidden: boolean;
   menuStates: MenuStates;
+  /** Table-space reference line (grainline or selvage), if set. */
+  reference?: Line | null;
+  /** Sets the reference to this (mat-space) line and shows bias guides. */
+  onBiasFromLine?: (matLine: Line) => void;
 }) {
+  const [angleInput, setAngleInput] = useState("45");
+  const angleValue = Number(angleInput.trim().replace(",", "."));
+  const angleValid = angleInput.trim() !== "" && Number.isFinite(angleValue);
   const t = useTranslations("MeasureCanvas");
   const transformer = useTransformerContext();
   const transform = useTransformContext();
@@ -75,6 +87,14 @@ export default function LineMenu({
     );
   }
 
+  // Rotates (and centres) the pattern so the selected line is at the typed
+  // angle, counter-clockwise from the reference line, or from the
+  // horizontal when no reference is set.
+  function rotateToAngle(line: Line) {
+    const referenceAngle = reference ? lineAngle(reference) : 0;
+    transformer.align(line, lineAtAngle(gridCenter, referenceAngle, angleValue));
+  }
+
   const grainLine: Line = [
     gridCenter,
     { x: gridCenter.x + 1, y: gridCenter.y },
@@ -100,6 +120,61 @@ export default function LineMenu({
         onClick={() => {
           if (matLine) {
             transformer.align(matLine, grainLine);
+          }
+        }}
+      />
+      <div
+        className="flex items-center gap-1"
+        onKeyDown={(e) => {
+          // Keep typed digits away from the global shortcuts.
+          e.stopPropagation();
+          if (e.key === "Enter" && matLine && angleValid) {
+            rotateToAngle(matLine);
+          }
+        }}
+      >
+        <label className="relative">
+          <span className="sr-only">{t("angle")}</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            aria-label={t("angle")}
+            aria-invalid={!angleValid}
+            className={`w-16 p-2 pr-5 text-right bg-gray-50 border ${angleValid ? "border-gray-300 dark:border-gray-600" : "border-red-600 border-2"} text-gray-900 text-sm rounded-lg focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-black dark:text-white`}
+            value={angleInput}
+            onChange={(e) =>
+              setAngleInput(e.target.value.replace(/[^\d.,\-]/g, ""))
+            }
+          />
+          <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-sm pointer-events-none">
+            °
+          </span>
+        </label>
+        <Tooltip
+          description={
+            reference ? t("rotateToAngleReference") : t("rotateToAngle")
+          }
+        >
+          <IconButton
+            border={true}
+            disabled={!angleValid}
+            onClick={() => {
+              if (matLine) {
+                rotateToAngle(matLine);
+              }
+              setMeasuring(false);
+            }}
+          >
+            <RotateToAngleIcon ariaLabel={t("rotateToAngle")} />
+          </IconButton>
+        </Tooltip>
+      </div>
+      <Action
+        description={t("biasGuides")}
+        Icon={BiasIcon}
+        onClick={() => {
+          if (matLine) {
+            onBiasFromLine(matLine);
           }
         }}
       />
