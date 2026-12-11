@@ -4,6 +4,8 @@ import { getPerspectiveTransform, transformPoint } from "@/_lib/geometry";
 import { Point } from "@/_lib/point";
 import {
   MeshWarp,
+  buildWarpMesh,
+  meshIndices,
   computeResidualReport,
   controlGridMatPoints,
   cornerIndices,
@@ -398,5 +400,73 @@ describe("parseRefinedCalibration", () => {
         JSON.stringify({ gridSize: 3, offsets: emptyOffsets(2) }),
       ),
     ).toBeNull();
+  });
+});
+
+describe("render mesh", () => {
+  test("vertices land where the projection puts them, and pattern = L⁻¹·mat", () => {
+    const { projection } = fit(barrel(-0.04), 5);
+    const local = Matrix.from1DArray(3, 3, [0, -2, 100, 2, 0, -50, 0, 0, 1]);
+    const matToPattern = inverse(local);
+    const mesh = buildWarpMesh(projection, matToPattern, 1920, 1080, W, H);
+    expect(mesh.screen.length).toBe((mesh.cols + 1) * (mesh.rows + 1) * 2);
+    for (let v = 0; v < mesh.screen.length / 2; v += 97) {
+      const s = { x: mesh.screen[2 * v], y: mesh.screen[2 * v + 1] };
+      const p = { x: mesh.pattern[2 * v], y: mesh.pattern[2 * v + 1] };
+      const m = transformPoint(p, local);
+      const s2 = projection.toScreen(m);
+      expect(Math.hypot(s2.x - s.x, s2.y - s.y)).toBeLessThan(0.05);
+    }
+  });
+
+  test("the mesh covers the whole screen", () => {
+    const { projection } = fit(barrel(-0.04), 5);
+    const mesh = buildWarpMesh(projection, Matrix.eye(3), 1920, 1080, W, H);
+    let minX = Infinity,
+      maxX = -Infinity,
+      minY = Infinity,
+      maxY = -Infinity;
+    for (let v = 0; v < mesh.screen.length; v += 2) {
+      minX = Math.min(minX, mesh.screen[v]);
+      maxX = Math.max(maxX, mesh.screen[v]);
+      minY = Math.min(minY, mesh.screen[v + 1]);
+      maxY = Math.max(maxY, mesh.screen[v + 1]);
+    }
+    expect(minX).toBeLessThanOrEqual(0);
+    expect(minY).toBeLessThanOrEqual(0);
+    expect(maxX).toBeGreaterThanOrEqual(1920);
+    expect(maxY).toBeGreaterThanOrEqual(1080);
+  });
+
+  test("piecewise-linear mesh error is sub-pixel", () => {
+    const { projection } = fit(barrel(-0.04), 5);
+    const mesh = buildWarpMesh(projection, Matrix.eye(3), 1920, 1080, W, H);
+    // Check the centre of each cell: the mean of its corners vs the true map.
+    let max = 0;
+    const c = mesh.cols + 1;
+    for (let j = 0; j < mesh.rows; j += 3) {
+      for (let i = 0; i < mesh.cols; i += 3) {
+        const idx = [
+          j * c + i,
+          j * c + i + 1,
+          (j + 1) * c + i,
+          (j + 1) * c + i + 1,
+        ];
+        const avg = (arr: Float32Array, o: number) =>
+          idx.reduce((s, k) => s + arr[2 * k + o], 0) / 4;
+        const m = { x: avg(mesh.pattern, 0), y: avg(mesh.pattern, 1) };
+        const s = projection.toScreen(m);
+        max = Math.max(
+          max,
+          Math.hypot(s.x - avg(mesh.screen, 0), s.y - avg(mesh.screen, 1)),
+        );
+      }
+    }
+    expect(max).toBeLessThan(0.5);
+  });
+
+  test("indices form two triangles per cell", () => {
+    const idx = meshIndices(2, 1);
+    expect(Array.from(idx)).toEqual([0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4]);
   });
 });

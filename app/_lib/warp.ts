@@ -630,3 +630,118 @@ export function parseRefinedCalibration(
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Render mesh
+// ---------------------------------------------------------------------------
+
+export interface WarpMesh {
+  cols: number;
+  rows: number;
+  /** Screen position (CSS px) of each vertex, interleaved x, y. */
+  screen: Float32Array;
+  /** Pattern position (pattern CSS px) of each vertex, interleaved x, y. */
+  pattern: Float32Array;
+}
+
+/**
+ * Builds a mesh over the part of the mat that is visible on screen. Vertices
+ * are placed on a regular grid in mat space and mapped to the screen through
+ * the warp, so the mesh follows the warp. The pattern position of each vertex
+ * is mat → pattern through the (affine) local transform; that map is linear,
+ * so interpolating it across a triangle is exact.
+ */
+export function buildWarpMesh(
+  projection: Projection,
+  matToPattern: Matrix,
+  screenWidth: number,
+  screenHeight: number,
+  calibrationWidthPx: number,
+  calibrationHeightPx: number,
+  targetCellPx = 24,
+): WarpMesh {
+  // Visible part of the mat: the screen's outline mapped back to the mat.
+  const outline: Point[] = [];
+  const steps = 8;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    outline.push({ x: t * screenWidth, y: 0 });
+    outline.push({ x: t * screenWidth, y: screenHeight });
+    outline.push({ x: 0, y: t * screenHeight });
+    outline.push({ x: screenWidth, y: t * screenHeight });
+  }
+  const limit = 2 * Math.max(calibrationWidthPx, calibrationHeightPx);
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const s of outline) {
+    const m = projection.toMat(s);
+    if (!isFinite(m.x) || !isFinite(m.y)) continue;
+    minX = Math.min(minX, m.x);
+    minY = Math.min(minY, m.y);
+    maxX = Math.max(maxX, m.x);
+    maxY = Math.max(maxY, m.y);
+  }
+  minX = Math.max(minX, -limit);
+  minY = Math.max(minY, -limit);
+  maxX = Math.min(maxX, calibrationWidthPx + limit);
+  maxY = Math.min(maxY, calibrationHeightPx + limit);
+  if (!(maxX > minX) || !(maxY > minY)) {
+    minX = -limit;
+    minY = -limit;
+    maxX = calibrationWidthPx + limit;
+    maxY = calibrationHeightPx + limit;
+  }
+  const marginX = (maxX - minX) * 0.02;
+  const marginY = (maxY - minY) * 0.02;
+  minX -= marginX;
+  maxX += marginX;
+  minY -= marginY;
+  maxY += marginY;
+
+  const cols = Math.min(
+    160,
+    Math.max(8, Math.ceil(screenWidth / targetCellPx)),
+  );
+  const rows = Math.min(
+    120,
+    Math.max(8, Math.ceil(screenHeight / targetCellPx)),
+  );
+  const count = (cols + 1) * (rows + 1);
+  const screen = new Float32Array(count * 2);
+  const pattern = new Float32Array(count * 2);
+  const a = matToPattern.to1DArray();
+  let k = 0;
+  for (let j = 0; j <= rows; j++) {
+    const y = minY + ((maxY - minY) * j) / rows;
+    for (let i = 0; i <= cols; i++) {
+      const x = minX + ((maxX - minX) * i) / cols;
+      const s = projection.toScreen({ x, y });
+      const w = a[6] * x + a[7] * y + a[8];
+      screen[k] = s.x;
+      screen[k + 1] = s.y;
+      pattern[k] = (a[0] * x + a[1] * y + a[2]) / w;
+      pattern[k + 1] = (a[3] * x + a[4] * y + a[5]) / w;
+      k += 2;
+    }
+  }
+  return { cols, rows, screen, pattern };
+}
+
+/** Triangle indices for a (cols+1)×(rows+1) vertex grid. */
+export function meshIndices(cols: number, rows: number): Uint16Array {
+  const out = new Uint16Array(cols * rows * 6);
+  let k = 0;
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const a = j * (cols + 1) + i;
+      const b = a + 1;
+      const c = a + cols + 1;
+      const d = c + 1;
+      out.set([a, b, c, b, d, c], k);
+      k += 6;
+    }
+  }
+  return out;
+}
