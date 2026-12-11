@@ -25,6 +25,7 @@ import {
   pieceMatrix,
   regionToOutline,
   union,
+  isConnected,
 } from "@/_lib/pieces";
 import {
   apply,
@@ -193,6 +194,10 @@ export default function PiecesInteraction({
         pieces.pieces.some((x) => x.id === last.pieceId)
       ) {
         const region = union(last.region, r.region);
+        if (!isConnected(region)) {
+          pieces.setMessage("notAdjacent");
+          return;
+        }
         const outline = regionToOutline(region, 0.6).map(toPt);
         pieces.patchPiece(last.pieceId, { outline });
         lastDetect.current = { ...last, region };

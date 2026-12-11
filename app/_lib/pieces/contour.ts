@@ -337,3 +337,20 @@ export function detectOutline(
     outline: regionToOutline(r.region, o.simplifyTolerance),
   };
 }
+
+/** True when all set pixels form one 4-connected component. */
+export function isConnected(mask: Mask): boolean {
+  let first = -1;
+  let total = 0;
+  for (let i = 0; i < mask.data.length; i++) {
+    if (mask.data[i]) {
+      total++;
+      if (first < 0) first = i;
+    }
+  }
+  if (total === 0) return true;
+  const blocked = { ...mask, data: mask.data.map((v) => (v ? 0 : 1)) };
+  const x = first % mask.width;
+  const y = (first - x) / mask.width;
+  return floodFill(blocked, x, y).area === total;
+}

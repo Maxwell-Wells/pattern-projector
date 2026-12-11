@@ -7,6 +7,7 @@ import {
   fillHoles,
   floodFill,
   inkMask,
+  isConnected,
   traceOuterContour,
 } from "./contour";
 import { area, bounds } from "./geometry";
@@ -151,5 +152,13 @@ describe("detectOutline", () => {
       ok: false,
       reason: "tooSmall",
     });
+  });
+});
+
+describe("isConnected", () => {
+  it("detects separate components", () => {
+    expect(isConnected(fromRows(["##.", "...", "..#"]))).toBe(false);
+    expect(isConnected(fromRows(["##.", ".#.", ".##"]))).toBe(true);
+    expect(isConnected(createMask(2, 2))).toBe(true);
   });
 });

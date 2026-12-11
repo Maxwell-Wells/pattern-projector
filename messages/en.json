@@ -378,7 +378,8 @@
         "tooSmall": "That area is too small to be a piece.",
         "tooLarge": "That area covers almost the whole page. Is the outline closed?",
         "noRaster": "The page isn't rendered yet. Try again in a moment."
-      }
+      },
+      "notAdjacent": "That area doesn't touch the piece, so it wasn't added. Shift+click an area next to it."
     },
     "material": {
       "label": "Material",

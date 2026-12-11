@@ -186,7 +186,7 @@ export default function PieceMenu({
           onClick={onClick}
           active={activeState}
           disabled={disabled}
-          className="!p-3"
+          className="!p-1.5"
         >
           {children}
         </IconButton>
@@ -196,7 +196,7 @@ export default function PieceMenu({
 
   return (
     <menu
-      className={`absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 p-2 rounded-lg bg-white/80 dark:bg-black/70 border border-gray-300 dark:border-gray-700 pointer-events-auto ${visible(show)}`}
+      className={`absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 p-1 rounded-lg max-w-[95vw] bg-white/80 dark:bg-black/70 border border-gray-300 dark:border-gray-700 pointer-events-auto ${visible(show)}`}
     >
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm px-2">
         {selected && (
@@ -236,7 +236,7 @@ export default function PieceMenu({
           <span className="font-bold">{t(`message.${message}`)}</span>
         )}
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         <Action label={t("previous")} onClick={() => pieces.step(-1)}>
           <KeyboardArrowLeftIcon ariaLabel={t("previous")} />
         </Action>
@@ -250,7 +250,7 @@ export default function PieceMenu({
         <Action label={t("next")} onClick={() => pieces.step(1)}>
           <KeyboardArrowRightIcon ariaLabel={t("next")} />
         </Action>
-        <span className="w-2" />
+        <span className="w-1" />
         <Action
           label={t("markCut")}
           onClick={pieces.markCut}
@@ -265,7 +265,7 @@ export default function PieceMenu({
         >
           <UndoIcon ariaLabel={t("unmarkCut")} />
         </Action>
-        <span className="w-2" />
+        <span className="w-1" />
         <Action
           label={
             settings.grainLock
@@ -299,7 +299,7 @@ export default function PieceMenu({
           onClick={() => pieces.setSettings({ grainLock: !settings.grainLock })}
           activeState={settings.grainLock}
         >
-          <span className="font-bold text-xs w-6 h-6 flex items-center justify-center">
+          <span className="font-bold text-[10px] w-6 h-6 flex items-center justify-center">
             {settings.grainLock ? t("lockShort") : t("freeShort")}
           </span>
         </Action>
@@ -331,51 +331,41 @@ export default function PieceMenu({
         >
           <RecenterIcon ariaLabel={t("bringToCenter")} />
         </Action>
-        <span className="w-2" />
-        <div
-          className="grid grid-cols-3 gap-0.5"
+        <span className="w-1" />
+        <span
+          className="text-[10px] leading-3 text-center w-10"
           aria-label={t("nudge", { step: nudgeLabel })}
         >
-          <span />
-          <IconButton
-            border
-            className="!p-1"
-            disabled={!selected}
-            onClick={() => nudge(0, -1)}
-          >
-            <KeyboardArrowUpIcon ariaLabel={t("nudgeUp")} />
-          </IconButton>
-          <span />
-          <IconButton
-            border
-            className="!p-1"
-            disabled={!selected}
-            onClick={() => nudge(-1, 0)}
-          >
-            <KeyboardArrowLeftIcon ariaLabel={t("nudgeLeft")} />
-          </IconButton>
-          <span className="text-[10px] leading-3 flex items-center justify-center text-center">
-            {nudgeLabel}
-          </span>
-          <IconButton
-            border
-            className="!p-1"
-            disabled={!selected}
-            onClick={() => nudge(1, 0)}
-          >
-            <KeyboardArrowRightIcon ariaLabel={t("nudgeRight")} />
-          </IconButton>
-          <span />
-          <IconButton
-            border
-            className="!p-1"
-            disabled={!selected}
-            onClick={() => nudge(0, 1)}
-          >
-            <KeyboardArrowDownIcon ariaLabel={t("nudgeDown")} />
-          </IconButton>
-          <span />
-        </div>
+          {nudgeLabel}
+        </span>
+        <Action
+          label={t("nudgeLeft")}
+          onClick={() => nudge(-1, 0)}
+          disabled={!selected}
+        >
+          <KeyboardArrowLeftIcon ariaLabel={t("nudgeLeft")} />
+        </Action>
+        <Action
+          label={t("nudgeUp")}
+          onClick={() => nudge(0, -1)}
+          disabled={!selected}
+        >
+          <KeyboardArrowUpIcon ariaLabel={t("nudgeUp")} />
+        </Action>
+        <Action
+          label={t("nudgeDown")}
+          onClick={() => nudge(0, 1)}
+          disabled={!selected}
+        >
+          <KeyboardArrowDownIcon ariaLabel={t("nudgeDown")} />
+        </Action>
+        <Action
+          label={t("nudgeRight")}
+          onClick={() => nudge(1, 0)}
+          disabled={!selected}
+        >
+          <KeyboardArrowRightIcon ariaLabel={t("nudgeRight")} />
+        </Action>
         <Action
           label={t("deselect")}
           onClick={() =>
