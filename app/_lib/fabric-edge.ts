@@ -103,7 +103,10 @@ export interface GrainEdgeDistances {
   crossesEdge: boolean;
 }
 
-export function grainEdgeDistances(grain: Line, edge: Line): GrainEdgeDistances {
+export function grainEdgeDistances(
+  grain: Line,
+  edge: Line,
+): GrainEdgeDistances {
   const s = signedDistanceToLine(edge, grain[0]);
   const e = signedDistanceToLine(edge, grain[1]);
   return {
