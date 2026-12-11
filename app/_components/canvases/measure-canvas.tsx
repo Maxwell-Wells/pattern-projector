@@ -11,13 +11,17 @@ import { Point } from "@/_lib/point";
 import Matrix, { inverse } from "ml-matrix";
 import React, {
   Dispatch,
+  MutableRefObject,
   SetStateAction,
   useEffect,
   useRef,
   useState,
 } from "react";
 import { drawLine, drawArrow } from "@/_lib/drawing";
-import { useTransformContext } from "@/_hooks/use-transform-context";
+import {
+  useTransformContext,
+  useTransformerContext,
+} from "@/_hooks/use-transform-context";
 import { Line } from "@/_lib/interfaces/line";
 
 import { KeyCode } from "@/_lib/key-code";
@@ -26,6 +30,23 @@ import { useKeyDown } from "@/_hooks/use-key-down";
 import { useKeyUp } from "@/_hooks/use-key-up";
 import { CM } from "@/_lib/unit";
 import { MenuStates } from "@/_lib/menu-states";
+import { nextIndex, previousIndex } from "@/_lib/table-controls";
+
+/** Line actions that remote controls can trigger. Each returns false if there was nothing to act on. */
+export interface LineActions {
+  next: () => boolean;
+  previous: () => boolean;
+  markCut: () => boolean;
+  restoreCut: () => boolean;
+  flipAlong: () => boolean;
+}
+
+export interface LineStatus {
+  /** Zero-based selected line, or -1. */
+  selected: number;
+  total: number;
+  cut: number;
+}
 
 export default function MeasureCanvas({
   perspective,
@@ -40,6 +61,8 @@ export default function MeasureCanvas({
   magnifying,
   menusHidden,
   menuStates,
+  lineActionsRef,
+  onLineStatus,
   children,
 }: {
   perspective: Matrix;
@@ -54,6 +77,8 @@ export default function MeasureCanvas({
   magnifying: boolean;
   menusHidden: boolean;
   menuStates: MenuStates;
+  lineActionsRef?: MutableRefObject<LineActions | null>;
+  onLineStatus?: (status: LineStatus) => void;
   children: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,8 +87,11 @@ export default function MeasureCanvas({
   const [selectedLine, setSelectedLine] = useState<number>(-1);
   const [lines, setLines] = useState<Line[]>([]); // pattern space coordinates.
   const [axisConstrained, setAxisConstrained] = useState<boolean>(false);
+  // Lines deleted ("marked cut"), most recent last, so they can be restored.
+  const [cutLines, setCutLines] = useState<{ line: Line; index: number }[]>([]);
 
   const transform = useTransformContext();
+  const transformer = useTransformerContext();
 
   const disablePointer = measuring || dragOffset.current;
 
@@ -197,6 +225,10 @@ export default function MeasureCanvas({
 
   function handleDeleteLine() {
     if (selectedLine >= 0) {
+      setCutLines([
+        ...cutLines,
+        { line: lines[selectedLine], index: selectedLine },
+      ]);
       setLines(lines.toSpliced(selectedLine, 1));
       if (selectedLine == 0) {
         setSelectedLine(lines.length - 2);
@@ -280,8 +312,65 @@ export default function MeasureCanvas({
 
   useEffect(() => {
     setLines([]);
+    setCutLines([]);
     setSelectedLine(-1);
   }, [file]);
+
+  // Bring line i to the centre and rotate it horizontal, as the line menu's
+  // previous/next buttons do.
+  function alignLine(i: number) {
+    const matLine = transformLine(lines[i], transform);
+    transformer.align(matLine, [
+      gridCenter,
+      { x: gridCenter.x + 1, y: gridCenter.y },
+    ]);
+  }
+
+  if (lineActionsRef) {
+    lineActionsRef.current = {
+      next: () => {
+        const i = nextIndex(selectedLine, lines.length);
+        if (i < 0) return false;
+        setSelectedLine(i);
+        alignLine(i);
+        return true;
+      },
+      previous: () => {
+        const i = previousIndex(selectedLine, lines.length);
+        if (i < 0) return false;
+        setSelectedLine(i);
+        alignLine(i);
+        return true;
+      },
+      markCut: () => {
+        if (selectedLine < 0 || selectedLine >= lines.length) return false;
+        handleDeleteLine();
+        return true;
+      },
+      restoreCut: () => {
+        const last = cutLines[cutLines.length - 1];
+        if (!last) return false;
+        const index = Math.min(last.index, lines.length);
+        setLines(lines.toSpliced(index, 0, last.line));
+        setCutLines(cutLines.slice(0, -1));
+        setSelectedLine(index);
+        return true;
+      },
+      flipAlong: () => {
+        if (selectedLine < 0 || selectedLine >= lines.length) return false;
+        transformer.flipAlong(transformLine(lines[selectedLine], transform));
+        return true;
+      },
+    };
+  }
+
+  useEffect(() => {
+    onLineStatus?.({
+      selected: selectedLine,
+      total: lines.length,
+      cut: cutLines.length,
+    });
+  }, [onLineStatus, selectedLine, lines.length, cutLines.length]);
 
   useEffect(() => {
     if (zoomedOut || magnifying) {

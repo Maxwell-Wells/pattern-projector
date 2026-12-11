@@ -283,18 +283,17 @@ describe("getBlockReason", () => {
     expect(getBlockReason("line.next", locked, s)).toBeNull();
     expect(getBlockReason("lock.toggle", locked, s)).toBeNull();
     expect(
-      getBlockReason(
-        "nudge.left",
-        locked,
-        { ...s, allowNudgeWhileLocked: true },
-      ),
+      getBlockReason("nudge.left", locked, {
+        ...s,
+        allowNudgeWhileLocked: true,
+      }),
     ).toBeNull();
     expect(
       getBlockReason("lock.toggle", locked, { ...s, lockAllowed: [] }),
     ).toBeNull();
-    expect(
-      getBlockReason("line.next", locked, { ...s, lockAllowed: [] }),
-    ).toBe("locked");
+    expect(getBlockReason("line.next", locked, { ...s, lockAllowed: [] })).toBe(
+      "locked",
+    );
   });
 
   it("blocks moves while zoomed out or magnifying", () => {

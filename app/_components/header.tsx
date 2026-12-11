@@ -40,8 +40,9 @@ import { DropdownCheckboxIconButton } from "@/_components/buttons/dropdown-check
 import Tooltip from "@/_components/tooltip/tooltip";
 import ExpandLessIcon from "@/_icons/expand-less-icon";
 import LineWeightIcon from "@/_icons/line-weight-icon";
-import { useKeyDown } from "@/_hooks/use-key-down";
-import { KeyCode } from "@/_lib/key-code";
+import LockIcon from "@/_icons/lock-icon";
+import LockOpenIcon from "@/_icons/lock-open-icon";
+import KeyboardIcon from "@/_icons/keyboard-icon";
 import { MenuStates } from "@/_lib/menu-states";
 import MoveIcon from "@/_icons/move-icon";
 import {
@@ -108,6 +109,9 @@ export default function Header({
   setMailOpen,
   invalidCalibration,
   file,
+  locked = false,
+  setLocked,
+  onOpenControls,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -147,6 +151,9 @@ export default function Header({
   setMailOpen: Dispatch<SetStateAction<boolean>>;
   invalidCalibration: boolean;
   file: File | null;
+  locked?: boolean;
+  setLocked?: (locked: boolean) => void;
+  onOpenControls?: () => void;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -221,14 +228,6 @@ export default function Header({
   const handleFlipVertical = () => {
     transformer.flipVertical(
       getCalibrationCenterPoint(width, height, unitOfMeasure),
-    );
-  };
-
-  const handleRecenter = () => {
-    transformer.recenter(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-      layoutWidth,
-      layoutHeight,
     );
   };
 
@@ -315,33 +314,8 @@ export default function Header({
     }
   }, [mailOpen]);
 
-  useKeyDown(() => {
-    handleFlipHorizontal();
-  }, [KeyCode.KeyH]);
-
-  useKeyDown(() => {
-    handleFlipVertical();
-  }, [KeyCode.KeyV]);
-
-  useKeyDown(() => {
-    handleRecenter();
-  }, [KeyCode.KeyC]);
-
-  useKeyDown(() => {
-    handleRotate90();
-  }, [KeyCode.KeyR]);
-
-  useKeyDown(() => {
-    setMeasuring(!measuring);
-  }, [KeyCode.KeyL]);
-
-  useKeyDown(() => {
-    setMagnifying(!magnifying);
-  }, [KeyCode.KeyM]);
-
-  useKeyDown(() => {
-    setZoomedOut(!zoomedOut);
-  }, [KeyCode.KeyZ]);
+  // Keyboard shortcuts (H, V, C, R, L, M, Z, …) are handled by the
+  // remappable table controls; see _lib/table-controls.ts.
 
   return (
     <>
@@ -533,7 +507,7 @@ export default function Header({
             <Tooltip description={t("flipHorizontal")}>
               <IconButton
                 onClick={handleFlipHorizontal}
-                disabled={zoomedOut || magnifying}
+                disabled={zoomedOut || magnifying || locked}
               >
                 <FlipVerticalIcon ariaLabel={t("flipHorizontal")} />
               </IconButton>
@@ -541,7 +515,7 @@ export default function Header({
             <Tooltip description={t("flipVertical")}>
               <IconButton
                 onClick={handleFlipVertical}
-                disabled={zoomedOut || magnifying}
+                disabled={zoomedOut || magnifying || locked}
               >
                 <FlipHorizontalIcon ariaLabel={t("flipVertical")} />
               </IconButton>
@@ -549,14 +523,14 @@ export default function Header({
             <Tooltip description={t("rotate90")}>
               <IconButton
                 onClick={handleRotate90}
-                disabled={zoomedOut || magnifying}
+                disabled={zoomedOut || magnifying || locked}
               >
                 <Rotate90DegreesCWIcon ariaLabel={t("rotate90")} />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("recenter")}>
               <IconButton
-                disabled={zoomedOut || magnifying}
+                disabled={zoomedOut || magnifying || locked}
                 onClick={() => {
                   transformer.reset();
                   transformer.recenter(
@@ -573,7 +547,7 @@ export default function Header({
               <IconButton
                 onClick={() => setMagnifying(!magnifying)}
                 active={magnifying}
-                disabled={zoomedOut}
+                disabled={zoomedOut || locked}
               >
                 <ZoomInIcon ariaLabel={t("magnify")} />
               </IconButton>
@@ -582,7 +556,7 @@ export default function Header({
               <IconButton
                 onClick={() => setZoomedOut(!zoomedOut)}
                 active={zoomedOut}
-                disabled={magnifying}
+                disabled={magnifying || locked}
               >
                 <ZoomOutIcon ariaLabel={t("zoomOut")} />
               </IconButton>
@@ -591,11 +565,22 @@ export default function Header({
               <IconButton
                 onClick={() => setMeasuring(!measuring)}
                 active={measuring}
-                disabled={magnifying}
+                disabled={magnifying || locked}
               >
                 <MarkAndMeasureIcon ariaLabel={t("measure")} />
               </IconButton>
             </Tooltip>
+            {setLocked && (
+              <Tooltip description={locked ? t("unlock") : t("lock")}>
+                <IconButton onClick={() => setLocked(!locked)} active={locked}>
+                  {locked ? (
+                    <LockIcon ariaLabel={t("unlock")} />
+                  ) : (
+                    <LockOpenIcon ariaLabel={t("lock")} />
+                  )}
+                </IconButton>
+              </Tooltip>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <label
@@ -629,6 +614,13 @@ export default function Header({
             >
               {isCalibrating ? t("project") : t("calibrate")}
             </Button>
+            {onOpenControls && (
+              <Tooltip description={t("controls")}>
+                <IconButton onClick={onOpenControls}>
+                  <KeyboardIcon ariaLabel={t("controls")} />
+                </IconButton>
+              </Tooltip>
+            )}
             <Tooltip description={t("info")} className={visible(isCalibrating)}>
               <IconButton href="/">
                 <InfoIcon ariaLabel={t("info")} />

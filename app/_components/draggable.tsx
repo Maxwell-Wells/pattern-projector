@@ -19,9 +19,6 @@ import {
   rectCorners,
 } from "@/_lib/geometry";
 import { Point } from "@/_lib/point";
-import { CSS_PIXELS_PER_INCH } from "@/_lib/pixels-per-inch";
-import { IN } from "@/_lib/unit";
-import useProgArrowKeyToMatrix from "@/_hooks/use-prog-arrow-key-to-matrix";
 import { visible } from "./theme/css-functions";
 import {
   useTransformContext,
@@ -34,7 +31,6 @@ export default function Draggable({
   children,
   perspective,
   isCalibrating,
-  unitOfMeasure,
   calibrationTransform,
   setCalibrationTransform,
   setPerspective,
@@ -77,16 +73,8 @@ export default function Draggable({
   const transform = useTransformContext();
   const transformer = useTransformerContext();
 
-  const quarterInchPx = CSS_PIXELS_PER_INCH / 4;
-  const halfCmPx = CSS_PIXELS_PER_INCH / 2.54 / 2;
-
-  useProgArrowKeyToMatrix(
-    !isCalibrating,
-    unitOfMeasure === IN ? quarterInchPx : halfCmPx,
-    (matrix) => {
-      transformer.setLocalTransform(matrix.mmul(transform));
-    },
-  );
+  // Arrow-key nudging is handled by the remappable table controls
+  // (see _lib/table-controls.ts), which also respect lock mode.
 
   function handleOnEnd(): void {
     setDragStart(null);

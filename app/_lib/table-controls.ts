@@ -118,8 +118,7 @@ export const ACTION_META: Record<ControlAction, ActionMeta> = {
 
 export function isControlAction(a: unknown): a is ControlAction {
   return (
-    typeof a === "string" &&
-    (CONTROL_ACTIONS as readonly string[]).includes(a)
+    typeof a === "string" && (CONTROL_ACTIONS as readonly string[]).includes(a)
   );
 }
 
@@ -447,7 +446,13 @@ export function getPreset(id: PresetId): Bindings {
       return composeBindings(BASE_KEYS, ARROW_NUDGE, GAMEPAD);
     case "default":
     default:
-      return composeBindings(BASE_KEYS, ARROW_NUDGE, PRESENTER, NUMPAD, GAMEPAD);
+      return composeBindings(
+        BASE_KEYS,
+        ARROW_NUDGE,
+        PRESENTER,
+        NUMPAD,
+        GAMEPAD,
+      );
   }
 }
 
@@ -612,9 +617,11 @@ export function parseControlsConfig(json: string | null): ControlsConfig {
     }
   }
 
-  const s = raw.settings && typeof raw.settings === "object" ? raw.settings : {};
+  const s =
+    raw.settings && typeof raw.settings === "object" ? raw.settings : {};
   const d = defaults.settings;
-  const strip = s.statusStrip && typeof s.statusStrip === "object" ? s.statusStrip : {};
+  const strip =
+    s.statusStrip && typeof s.statusStrip === "object" ? s.statusStrip : {};
   const edges: StripEdge[] = ["top", "bottom", "left", "right"];
   const units: NudgeUnit[] = ["auto", "mm", "sixteenth"];
   const settings: ControlsSettings = {
@@ -626,7 +633,10 @@ export function parseControlsConfig(json: string | null): ControlsConfig {
       1,
       1000,
     ),
-    allowNudgeWhileLocked: bool(s.allowNudgeWhileLocked, d.allowNudgeWhileLocked),
+    allowNudgeWhileLocked: bool(
+      s.allowNudgeWhileLocked,
+      d.allowNudgeWhileLocked,
+    ),
     lockAllowed: Array.isArray(s.lockAllowed)
       ? s.lockAllowed.filter(isControlAction)
       : d.lockAllowed,

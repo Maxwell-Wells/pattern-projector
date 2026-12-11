@@ -96,6 +96,14 @@
       "measure": {
         "title": "Line tool (L)",
         "description": "Mark lines on the PDF for rotating, flipping, moving, measuring, or marking. For a detailed description of the line tool, see the <lineToolLink>line tool section</lineToolLink>."
+      },
+      "controls": {
+        "title": "Controls: clicker, pedal, keypad, gamepad",
+        "description": "Open the controls panel to use a presenter clicker, foot pedal, numeric keypad or game controller at the table, choose a preset, or remap any action by pressing a key. Defaults: Page Down/Page Up next/previous line, B or . mark cut (U restores), arrows nudge (Shift for a larger step), F flip along line, I invert colours, G grid, O all overlays, S status strip."
+      },
+      "lock": {
+        "title": "Lock (K)",
+        "description": "Locks the projection so dragging, touching or scrolling cannot move the pattern. A padlock shows on the projection. Only actions you allow in the controls panel still work. Unlocking with a key needs two presses."
       }
     },
     "tools": "Tools",
@@ -195,9 +203,9 @@
     "ok": "OK"
   },
   "Mail": {
-      "title": "You've got mail",
-      "donate": "Donate"
-    },
+    "title": "You've got mail",
+    "donate": "Donate"
+  },
   "Troubleshooting": {
     "notMatching": "Lines not matching your mat?",
     "title": "Calibration Troubleshooting",
@@ -277,7 +285,10 @@
     "magnify": "Magnify (M)",
     "zoomOut": "Zoom out (Z)",
     "mail": "Mail from Courtney",
-    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again."
+    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again.",
+    "lock": "Lock projection (K)",
+    "unlock": "Unlock projection (K)",
+    "controls": "Controls: remote, pedal, keypad and gamepad"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",
@@ -337,5 +348,184 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "TableControls": {
+    "on": "on",
+    "off": "off",
+    "locked": "Locked",
+    "lockedShield": "Projection locked: dragging, touch and scrolling are ignored",
+    "groups": {
+      "line": "Lines and pieces",
+      "nudge": "Nudge",
+      "view": "Move and view",
+      "display": "Display",
+      "lock": "Lock"
+    },
+    "actions": {
+      "line": {
+        "previous": "Previous line",
+        "next": "Next line",
+        "markCut": "Mark cut (delete current line)",
+        "restoreCut": "Restore last cut line",
+        "flipAlong": "Flip along current line",
+        "toggleTool": "Line tool on/off"
+      },
+      "nudge": {
+        "up": "Nudge up",
+        "down": "Nudge down",
+        "left": "Nudge left",
+        "right": "Nudge right"
+      },
+      "nudgeLarge": {
+        "up": "Large nudge up",
+        "down": "Large nudge down",
+        "left": "Large nudge left",
+        "right": "Large nudge right"
+      },
+      "view": {
+        "rotate90": "Rotate 90°",
+        "flipHorizontal": "Flip horizontally",
+        "flipVertical": "Flip vertically",
+        "recenter": "Recentre",
+        "magnify": "Magnify on/off",
+        "zoomOut": "Zoom out on/off"
+      },
+      "display": {
+        "invertTheme": "Invert colours (cycle theme)"
+      },
+      "overlay": {
+        "toggleAll": "All overlays on/off",
+        "grid": "Grid overlay",
+        "border": "Border overlay",
+        "paper": "Paper sheet overlay",
+        "flipLines": "Flip lines overlay"
+      },
+      "lock": {
+        "toggle": "Lock / unlock"
+      },
+      "status": {
+        "toggle": "Status strip on/off"
+      }
+    },
+    "directions": {
+      "up": "up",
+      "down": "down",
+      "left": "left",
+      "right": "right"
+    },
+    "feedback": {
+      "line": {
+        "previous": "Previous line",
+        "next": "Next line",
+        "markCut": "Marked cut",
+        "restoreCut": "Restored cut line",
+        "flipAlong": "Flipped along line",
+        "toggleTool": "Line tool {state}"
+      },
+      "view": {
+        "rotate90": "Rotated 90°",
+        "flipHorizontal": "Flipped horizontally",
+        "flipVertical": "Flipped vertically",
+        "recenter": "Recentred",
+        "magnify": "Magnify {state}",
+        "zoomOut": "Zoom out {state}"
+      },
+      "display": {
+        "invertTheme": "Theme: {theme}"
+      },
+      "overlay": {
+        "toggleAll": "Overlays {state}",
+        "grid": "Grid {state}",
+        "border": "Border {state}",
+        "paper": "Paper sheet {state}",
+        "flipLines": "Flip lines {state}"
+      },
+      "status": {
+        "toggle": "Status strip {state}"
+      },
+      "nudged": "Nudged {direction} {step}",
+      "noLines": "No lines: draw one with the line tool (L)",
+      "noLineSelected": "No line selected",
+      "nothingToRestore": "Nothing to restore",
+      "locked": "Locked",
+      "unlocked": "Unlocked",
+      "pressAgainToUnlock": "Press again to unlock",
+      "blockedLocked": "Locked: {action} ignored",
+      "blockedView": "Not available while zoomed out or magnifying",
+      "lockedHint": "Locked: press {key} twice to unlock",
+      "lockedHintNoKey": "Locked: use the lock button to unlock"
+    },
+    "status": {
+      "locked": "LOCKED",
+      "unlocked": "Unlocked",
+      "noLines": "No lines",
+      "line": "Line {current}/{total}",
+      "cut": "{count} cut",
+      "scale": "Scale ×{scale}",
+      "calibration": "Cal {width} × {height} {unit}"
+    },
+    "edges": {
+      "top": "Top",
+      "bottom": "Bottom",
+      "left": "Left",
+      "right": "Right"
+    },
+    "presets": {
+      "default": "Everything (keyboard, clicker, numpad, gamepad)",
+      "presenter": "Presenter clicker",
+      "pedal2": "Foot pedal (2 button)",
+      "pedal3": "Foot pedal (3 button)",
+      "numpad": "Numeric keypad",
+      "gamepad": "Gamepad",
+      "custom": "Custom"
+    },
+    "presetHelp": {
+      "default": "Letter shortcuts, arrows to nudge (Shift for large), Page Up/Down for previous/next line, B or . to mark cut, F5 to lock, plus numpad and gamepad buttons.",
+      "presenter": "For presenter remotes: Page Up/Down or ←/→ change line, B or . (blank screen) marks cut, F5/Esc (slideshow) locks. Shift+arrows nudge.",
+      "pedal2": "Left pedal = previous line, right pedal = next line. Works with pedals that send ←/→ or Page Up/Down. Shift+arrows nudge.",
+      "pedal3": "Left = previous line, middle = mark cut (↓, Enter or B), right = next line. Shift+arrows nudge.",
+      "numpad": "Numpad 8/2/4/6 nudge, 5 recentre, 7 rotate, 9/3 previous/next line, 1 flip along line, 0 lock, . mark cut, / and * flip, + magnify, − zoom out, Enter invert.",
+      "gamepad": "D-pad or left stick nudges, LB/RB previous/next line, A rotate, B mark cut, X/Y flip, Start lock, Select invert, LT/RT zoom out/magnify, L3 recentre, R3 flip along line."
+    },
+    "panel": {
+      "title": "Controls",
+      "description": "Use a presenter clicker, foot pedal, numeric keypad or game controller at the table. Bluetooth page turners and pedals usually act as a keyboard. Gamepads must be pressed once before the browser reports them.",
+      "profile": "Preset profile",
+      "apply": "Apply preset",
+      "current": "Current: {preset}",
+      "applied": "Applied preset: {preset}",
+      "gamepadConnected": "Gamepad connected: {name}",
+      "gamepadNone": "No gamepad detected. Press a button on it to connect.",
+      "action": "Action",
+      "bindings": "Keys and buttons",
+      "whileLocked": "While locked",
+      "whileLockedFor": "{action} works while locked",
+      "always": "always",
+      "remove": "Remove {key}",
+      "add": "+ Add",
+      "pressKey": "Press a key or button…",
+      "cancel": "Cancel",
+      "bound": "{key} now triggers {action}",
+      "moved": "{key} moved from {from} to {to}",
+      "nudgeTitle": "Nudge",
+      "nudgeStep": "Step",
+      "unitAuto": "Calibration unit (1 mm or 1/16\")",
+      "largeNudge": "Large nudge multiplier",
+      "lockTitle": "Lock mode",
+      "allowNudgeWhileLocked": "Allow nudges while locked",
+      "doublePressUnlock": "Unlocking with a key or button needs two presses",
+      "stripTitle": "Status strip",
+      "stripEnabled": "Show status strip on the projection",
+      "stripEdge": "Edge",
+      "stripSize": "Text size",
+      "capHeight": "{mm} mm letters",
+      "feedbackTitle": "Feedback",
+      "showFeedback": "Show each action briefly on the projection",
+      "beep": "Beep on each action",
+      "gamepadEnabled": "Use game controllers",
+      "done": "Done",
+      "reset": "Reset to defaults",
+      "resetDone": "Controls reset to defaults"
+    }
   }
 }
