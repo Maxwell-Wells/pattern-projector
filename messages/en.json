@@ -73,6 +73,10 @@
         "title": "Center and Reset (C)",
         "description": "Centers the pattern on the cutting mat and resets the rotation/flipping."
       },
+      "undo": {
+        "title": "Undo (Ctrl+Z) and Redo (Ctrl+Shift+Z or Ctrl+Y)",
+        "description": "Undo or redo moving, rotating, flipping, centring, scaling and line tool changes, including adding and deleting lines. On a Mac, use Cmd instead of Ctrl. Your pattern file itself is never changed."
+      },
       "magnify": {
         "title": "Magnify (M)",
         "description": "Click (or tap) on the PDF to magnify it. Click (or tap) again to stop magnifying."
@@ -96,6 +100,10 @@
       "measure": {
         "title": "Line tool (L)",
         "description": "Mark lines on the PDF for rotating, flipping, moving, measuring, or marking. For a detailed description of the line tool, see the <lineToolLink>line tool section</lineToolLink>."
+      },
+      "autosave": {
+        "title": "Autosave and recovery",
+        "description": "Your work is saved on this device as you go: the pattern's position, lines, scale, layers, stitch settings and undo history. Reopening the same file, or reloading the page after a crash, restores it exactly. A small notice appears in the corner when a previous session is restored."
       }
     },
     "tools": "Tools",
@@ -195,9 +203,9 @@
     "ok": "OK"
   },
   "Mail": {
-      "title": "You've got mail",
-      "donate": "Donate"
-    },
+    "title": "You've got mail",
+    "donate": "Donate"
+  },
   "Troubleshooting": {
     "notMatching": "Lines not matching your mat?",
     "title": "Calibration Troubleshooting",
@@ -277,7 +285,9 @@
     "magnify": "Magnify (M)",
     "zoomOut": "Zoom out (Z)",
     "mail": "Mail from Courtney",
-    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again."
+    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again.",
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Shift+Z)"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",
@@ -337,5 +347,14 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "RestoreToast": {
+    "title": "Restored previous session",
+    "position": "position",
+    "lines": "{count, plural, one {# line} other {# lines}}",
+    "scale": "scale {scale}×",
+    "undoSteps": "{count, plural, one {# undo step} other {# undo steps}}",
+    "undoHint": "Use Undo (Ctrl+Z) to step back.",
+    "dismiss": "Dismiss"
   }
 }

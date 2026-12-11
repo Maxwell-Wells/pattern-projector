@@ -314,7 +314,8 @@ function summarize(
 ): RestoreSummary | null {
   const summary = {
     lineCount: present.lines.length,
-    moved: saved.transform !== null && !numbersEqual(present.transform, IDENTITY),
+    moved:
+      saved.transform !== null && !numbersEqual(present.transform, IDENTITY),
     patternScale: present.patternScale,
     undoSteps: saved.past.length,
   };

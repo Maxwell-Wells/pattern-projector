@@ -65,7 +65,6 @@ import TroubleshootingButton from "@/_components/troubleshooting-button";
 import { ButtonColor } from "@/_components/theme/colors";
 import MailModal from "@/_components/mail-modal";
 import SideMenu from "@/_components/menus/side-menu";
-import PatternScaleReducer from "@/_reducers/patternScaleReducer";
 import Modal from "@/_components/modal/modal";
 import { ModalTitle } from "@/_components/modal/modal-title";
 import ModalContent from "@/_components/modal/modal-content";
@@ -76,6 +75,10 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import useWorkspace from "@/_hooks/use-workspace";
+import RestoreToast from "@/_components/restore-toast";
+import { getHistoryShortcut, isTextInput } from "@/_lib/history-shortcut";
+import { loadLastFile, saveLastFile } from "@/_lib/last-file-store";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -151,10 +154,14 @@ export default function Page() {
     (l: Layers) => dispatchLayersAction({ type: "set-layers", layers: l }),
     [dispatchLayersAction],
   );
-  const [patternScale, dispatchPatternScaleAction] = useReducer(
-    PatternScaleReducer,
-    "1.00",
-  );
+  // Per-file working state (transform, lines, pattern scale) with undo/redo
+  // history, autosaved to localStorage and restored when the file is reopened.
+  const workspace = useWorkspace(magnifying || zoomedOut);
+  const { patternScale, dispatchPatternScaleAction } = workspace;
+  const [restoreToastOpen, setRestoreToastOpen] = useState(false);
+  const dismissRestoreToast = useCallback(() => setRestoreToastOpen(false), []);
+  // Set while the last session's file is being reopened after a reload.
+  const recoveringRef = useRef(false);
   const patternScaleFactor =
     Number(patternScale) === 0 ? 1 : Number(patternScale);
 
@@ -303,9 +310,24 @@ export default function Page() {
   // Set new file; reset file based state; and if available, load file based state from localStorage
   function handleFileChange(e: ChangeEvent<HTMLInputElement>): void {
     const { files } = e.target;
+    if (files && files[0]) {
+      openFile(files[0]);
+    }
+  }
 
-    if (files && files[0] && isValidFile(files[0])) {
+  function openFile(newFile: File, recovered = false): void {
+    const files = [newFile];
+
+    if (isValidFile(files[0])) {
       setFile(files[0]);
+      workspace.load(files[0].name);
+      saveLastSession({ fileName: files[0].name });
+      if (!recovered) {
+        // Keep a local copy so a reload or crash can reopen it.
+        saveLastFile(files[0]).catch((e) =>
+          console.error("Could not keep a copy of the file", e),
+        );
+      }
       setFileLoadStatus(LoadStatusEnum.LOADING);
       setRestoreTransforms(null);
       setZoomedOut(false);
@@ -313,7 +335,6 @@ export default function Page() {
       setMeasuring(false);
       setPageCount(0);
       setLayers({});
-      dispatchPatternScaleAction({ type: "set", scale: "1.00" });
       setSvgDpi(null);
       setSvgDpiPromptOpen(false);
       const lineThicknessString = localStorage.getItem(
@@ -349,6 +370,11 @@ export default function Page() {
       }
 
       calibrationCallback();
+    }
+
+    if (recovered) {
+      // Entering full screen needs a user gesture, so don't try after a reload.
+      return;
     }
 
     // If the user calibrated in full screen, try to go back into full screen after opening the file: some browsers pop users out of full screen when selecting a file
@@ -417,7 +443,7 @@ export default function Page() {
           for (const handle of launchParams.files) {
             if (handle.kind == "file") {
               const file = await (handle as FileSystemFileHandle).getFile();
-              setFile(file);
+              openFile(file);
               return;
             }
           }
@@ -473,6 +499,75 @@ export default function Page() {
       });
     }
   }, []);
+
+  // Crash recovery: reopen the file that was open when the page was closed,
+  // and return to projecting if that's what the user was doing.
+  useEffect(() => {
+    const session = readLastSession();
+    if (!session?.fileName) {
+      return;
+    }
+    let cancelled = false;
+    loadLastFile()
+      .then((lastFile) => {
+        if (cancelled || !lastFile || lastFile.name !== session.fileName) {
+          return;
+        }
+        recoveringRef.current = true;
+        openFile(lastFile, true);
+        if (session.projecting) {
+          const expectedContext = localStorage.getItem("calibrationContext");
+          if (expectedContext !== null) {
+            const expected = JSON.parse(expectedContext) as CalibrationContext;
+            setCalibrationValidated(
+              !getIsInvalidatedCalibrationContext(
+                expected,
+                fullScreenHandle.active,
+              ),
+            );
+          }
+          setIsCalibrating(false);
+        }
+      })
+      .catch((e) => console.error("Could not restore the last file", e));
+    return () => {
+      cancelled = true;
+    };
+    // Only on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Remember whether the user was projecting, for crash recovery.
+  useEffect(() => {
+    if (file !== null) {
+      saveLastSession({ projecting: !isCalibrating });
+    }
+  }, [isCalibrating, file]);
+
+  // Show a small notice when a file's previous session was restored.
+  useEffect(() => {
+    setRestoreToastOpen(workspace.state.restored !== null);
+  }, [workspace.state.loadCount, workspace.state.restored]);
+
+  // Undo/redo: Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl+Y while projecting.
+  const { undo, redo } = workspace.historyApi;
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const command = getHistoryShortcut(e);
+      if (command === null || isCalibrating || isTextInput(e.target)) {
+        return;
+      }
+      e.preventDefault();
+      setRestoreToastOpen(false);
+      if (command === "undo") {
+        undo();
+      } else {
+        redo();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isCalibrating, undo, redo]);
 
   // Set button color style based on URL: blue for the beta site and gray for old site
   useEffect(() => {
@@ -609,7 +704,7 @@ export default function Page() {
             />
           )}
 
-          <Transformable fileName={file?.name ?? "default"}>
+          <Transformable workspace={workspace}>
             <MeasureCanvas
               className={visible(!isCalibrating)}
               perspective={perspective}
@@ -617,7 +712,6 @@ export default function Page() {
               unitOfMeasure={unitOfMeasure}
               measuring={measuring}
               setMeasuring={setMeasuring}
-              file={file}
               gridCenter={getCalibrationCenterPoint(
                 width,
                 height,
@@ -650,7 +744,6 @@ export default function Page() {
                   unitOfMeasure,
                 )}
                 menuStates={menuStates}
-                file={file}
               >
                 {file === null || file.type === "application/pdf" ? (
                   <PdfViewer
@@ -811,6 +904,13 @@ export default function Page() {
             >
               <ExpandMoreIcon ariaLabel={t("menuShow")} />
             </IconButton>
+            {!isCalibrating && restoreToastOpen && file !== null && (
+              <RestoreToast
+                summary={workspace.state.restored}
+                fileName={file.name}
+                onDismiss={dismissRestoreToast}
+              />
+            )}
             {!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING ? (
               <LoadingSpinner
                 height={100}
@@ -829,4 +929,29 @@ export default function Page() {
       <Filters />
     </main>
   );
+}
+
+interface LastSession {
+  fileName?: string;
+  projecting?: boolean;
+}
+
+const LAST_SESSION_KEY = "lastSession";
+
+function readLastSession(): LastSession | null {
+  try {
+    const raw = localStorage.getItem(LAST_SESSION_KEY);
+    return raw ? (JSON.parse(raw) as LastSession) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastSession(update: LastSession) {
+  try {
+    localStorage.setItem(
+      LAST_SESSION_KEY,
+      JSON.stringify({ ...readLastSession(), ...update }),
+    );
+  } catch {}
 }

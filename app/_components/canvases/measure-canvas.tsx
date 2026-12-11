@@ -17,7 +17,10 @@ import React, {
   useState,
 } from "react";
 import { drawLine, drawArrow } from "@/_lib/drawing";
-import { useTransformContext } from "@/_hooks/use-transform-context";
+import {
+  useLinesContext,
+  useTransformContext,
+} from "@/_hooks/use-transform-context";
 import { Line } from "@/_lib/interfaces/line";
 
 import { KeyCode } from "@/_lib/key-code";
@@ -34,7 +37,6 @@ export default function MeasureCanvas({
   className,
   measuring,
   setMeasuring,
-  file,
   gridCenter,
   zoomedOut,
   magnifying,
@@ -48,7 +50,6 @@ export default function MeasureCanvas({
   className?: string;
   measuring: boolean;
   setMeasuring: Dispatch<SetStateAction<boolean>>;
-  file: File | null;
   gridCenter: Point;
   zoomedOut: boolean;
   magnifying: boolean;
@@ -59,8 +60,13 @@ export default function MeasureCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragOffset = useRef<Point | null>(null);
 
-  const [selectedLine, setSelectedLine] = useState<number>(-1);
-  const [lines, setLines] = useState<Line[]>([]); // pattern space coordinates.
+  // Lines are in pattern space coordinates. They live in the workspace so they
+  // are saved per file and are part of the undo history.
+  const { lines, selectedLine, setSelectedLine, setLines } = useLinesContext();
+  // Every pointer gesture gets its own key so all its updates are one undo step.
+  const gestureCount = useRef(0);
+  const gestureKey = useRef("");
+  const gesture = () => ({ key: gestureKey.current, windowMs: Infinity });
   const [axisConstrained, setAxisConstrained] = useState<boolean>(false);
 
   const transform = useTransformContext();
@@ -96,9 +102,13 @@ export default function MeasureCanvas({
           }
         }
         if (minEnd >= 0) {
+          gestureKey.current = `line-${++gestureCount.current}`;
           if (minEnd == 0) {
             // Swap to always drag the end.
-            setLines(lines.toSpliced(i, 1, [patternLine[1], patternLine[0]]));
+            setLines(lines.toSpliced(i, 1, [patternLine[1], patternLine[0]]), {
+              key: gestureKey.current,
+              windowMs: Infinity,
+            });
           }
           e.stopPropagation();
           return;
@@ -123,8 +133,12 @@ export default function MeasureCanvas({
 
     // Create a new line and start dragging its end.
     const pattern = transformPoint(client, inverse(patternToClient));
-    setLines([...lines, [pattern, pattern]]);
-    setSelectedLine(lines.length);
+    gestureKey.current = `line-${++gestureCount.current}`;
+    setLines([...lines, [pattern, pattern]], {
+      key: gestureKey.current,
+      windowMs: Infinity,
+      selectedLine: lines.length,
+    });
     dragOffset.current = {
       x: 0,
       y: 0,
@@ -154,9 +168,9 @@ export default function MeasureCanvas({
         clientDestination,
         clientToPattern,
       );
-      const patternLine = lines[selectedLine];
-      patternLine[1] = patternDestination;
-      setLines(lines.toSpliced(selectedLine, 1, patternLine));
+      // Never mutate a line in place: earlier versions are kept for undo.
+      const patternLine: Line = [lines[selectedLine][0], patternDestination];
+      setLines(lines.toSpliced(selectedLine, 1, patternLine), gesture());
     }
   };
 
@@ -175,8 +189,10 @@ export default function MeasureCanvas({
 
     e.stopPropagation();
     // finish the line.
-    const patternLine = lines[selectedLine];
-    const patternAnchor = patternLine[0];
+    if (selectedLine < 0 || selectedLine >= lines.length) {
+      return;
+    }
+    const patternAnchor = lines[selectedLine][0];
     const matAnchor = transformPoint(patternAnchor, transform);
     const destMat = transformPoint(client, perspective);
     let matFinal = destMat;
@@ -191,18 +207,17 @@ export default function MeasureCanvas({
     if (!zoomedOut) {
       setMeasuring(false);
     }
-    patternLine[1] = patternFinal;
-    setLines(lines.toSpliced(selectedLine, 1, patternLine));
+    setLines(
+      lines.toSpliced(selectedLine, 1, [patternAnchor, patternFinal]),
+      gesture(),
+    );
   };
 
   function handleDeleteLine() {
     if (selectedLine >= 0) {
-      setLines(lines.toSpliced(selectedLine, 1));
-      if (selectedLine == 0) {
-        setSelectedLine(lines.length - 2);
-      } else {
-        setSelectedLine(selectedLine - 1);
-      }
+      setLines(lines.toSpliced(selectedLine, 1), {
+        selectedLine: selectedLine == 0 ? lines.length - 2 : selectedLine - 1,
+      });
     }
   }
 
@@ -210,7 +225,7 @@ export default function MeasureCanvas({
     if (measuring && selectedLine < 0 && lines.length > 0) {
       setSelectedLine(0);
     }
-  }, [measuring, lines.length, selectedLine]);
+  }, [measuring, lines.length, selectedLine, setSelectedLine]);
 
   useKeyDown(() => {
     setAxisConstrained(true);
@@ -279,16 +294,11 @@ export default function MeasureCanvas({
   ]);
 
   useEffect(() => {
-    setLines([]);
-    setSelectedLine(-1);
-  }, [file]);
-
-  useEffect(() => {
     if (zoomedOut || magnifying) {
       setMeasuring(false);
       setSelectedLine(-1);
     }
-  }, [zoomedOut, magnifying, setMeasuring]);
+  }, [zoomedOut, magnifying, setMeasuring, setSelectedLine]);
 
   return (
     <div className={className}>
@@ -307,10 +317,6 @@ export default function MeasureCanvas({
         ></canvas>
       </div>
       <LineMenu
-        selectedLine={selectedLine}
-        setSelectedLine={setSelectedLine}
-        lines={lines}
-        setLines={setLines}
         handleDeleteLine={handleDeleteLine}
         gridCenter={gridCenter}
         setMeasuring={setMeasuring}

@@ -21,6 +21,8 @@ import LineWeightIcon from "@/_icons/line-weight-icon";
 import LayersIcon from "@/_icons/layers-icon";
 import FlexWrapIcon from "@/_icons/flex-wrap-icon";
 import MarkAndMeasureIcon from "@/_icons/mark-and-measure-icon";
+import UndoIcon from "@/_icons/undo-icon";
+import CheckIcon from "@/_icons/check-icon";
 import DeleteIcon from "@/_icons/delete-icon";
 import RotateToHorizontalIcon from "@/_icons/rotate-to-horizontal";
 import KeyboardArrowLeftIcon from "@/_icons/keyboard-arrow-left";
@@ -260,6 +262,13 @@ export default function Home() {
           </Definition>
 
           <Definition
+            icon={<UndoIcon ariaLabel="" />}
+            title={t("project.undo.title")}
+          >
+            {t("project.undo.description")}
+          </Definition>
+
+          <Definition
             icon={<ZoomInIcon ariaLabel="" />}
             title={t("project.magnify.title")}
           >
@@ -280,6 +289,13 @@ export default function Home() {
             {t.rich("project.measure.description", {
               lineToolLink: (chunk) => <a href="#line-tool">{chunk}</a>,
             })}
+          </Definition>
+
+          <Definition
+            icon={<CheckIcon ariaLabel="" />}
+            title={t("project.autosave.title")}
+          >
+            {t("project.autosave.description")}
           </Definition>
 
           <Definition

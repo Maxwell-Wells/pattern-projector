@@ -222,19 +222,22 @@ describe("storage", () => {
       transform: [{ type: "translate", p: { x: 99, y: 0 } }],
     });
     saveWorkspace(storage, s);
-    expect(JSON.parse(storage.getItem(storageKeys("p.pdf").transform)!)).toEqual(
-      [
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 1],
-      ],
-    );
+    expect(
+      JSON.parse(storage.getItem(storageKeys("p.pdf").transform)!),
+    ).toEqual([
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ]);
   });
 
   test("nothing saved returns null and no restore summary", () => {
     const storage = new MemoryStorage();
     expect(loadWorkspace(storage, "none.pdf")).toBeNull();
-    storage.setItem(storageKeys("id.pdf").transform, "[[1,0,0],[0,1,0],[0,0,1]]");
+    storage.setItem(
+      storageKeys("id.pdf").transform,
+      "[[1,0,0],[0,1,0],[0,0,1]]",
+    );
     const s = workspaceReducer(createWorkspaceState("x"), {
       type: "load",
       fileName: "id.pdf",
@@ -253,9 +256,22 @@ describe("storage", () => {
 
   test("corrupt values are ignored", () => {
     expect(parseTransform("nope")).toBeNull();
-    expect(parseTransform([[0, 0, 0], [0, 0, 0], [0, 0, 0]])).toBeNull();
+    expect(
+      parseTransform([
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0],
+      ]),
+    ).toBeNull();
     expect(parseTransform([1, 2, 3])).toBeNull();
-    expect(parseLines([[{ x: 1, y: "a" }, { x: 2, y: 2 }]])).toBeNull();
+    expect(
+      parseLines([
+        [
+          { x: 1, y: "a" },
+          { x: 2, y: 2 },
+        ],
+      ]),
+    ).toBeNull();
     expect(parseLines([])).toEqual([]);
     const storage = new MemoryStorage();
     storage.setItem("lines:c.pdf", "{not json");
