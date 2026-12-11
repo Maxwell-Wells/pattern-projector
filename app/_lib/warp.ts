@@ -523,7 +523,10 @@ export function computeResidualReport(
       };
     }
     const rowValues = offsets.slice(row * n, row * n + n);
-    const colValues = Array.from({ length: n }, (_, j) => offsets[j * n + column]);
+    const colValues = Array.from(
+      { length: n },
+      (_, j) => offsets[j * n + column],
+    );
     const onTopOrBottom = row === 0 || row === n - 1;
     const onLeftOrRight = column === 0 || column === n - 1;
     const predictions: Point[] = [];

@@ -1,3 +1,4 @@
+import { describe, expect, test } from "@jest/globals";
 import { Matrix, inverse } from "ml-matrix";
 import { getPerspectiveTransform, transformPoint } from "@/_lib/geometry";
 import { Point } from "@/_lib/point";
@@ -133,7 +134,10 @@ describe("MeshWarp", () => {
   });
 
   test("identity warp projects exactly like the 4-corner homography", () => {
-    const projection = makeProjection(H0, new MeshWarp(5, W, H, emptyOffsets(5)));
+    const projection = makeProjection(
+      H0,
+      new MeshWarp(5, W, H, emptyOffsets(5)),
+    );
     expect(projection.warp).toBeNull();
     for (const m of densePoints(6, 4)) {
       const a = projection.toScreen(m);
@@ -273,7 +277,10 @@ describe("table that isn't flat", () => {
     const u = m.x / W - 0.5;
     const v = m.y / H - 0.5;
     const bump = Math.cos(Math.PI * u) * Math.cos(Math.PI * v);
-    return transformPoint({ x: m.x + 12 * bump * u, y: m.y + 12 * bump * v }, H0);
+    return transformPoint(
+      { x: m.x + 12 * bump * u, y: m.y + 12 * bump * v },
+      H0,
+    );
   };
 
   test("a 5×5 refinement corrects it to under 0.25 mm", () => {
