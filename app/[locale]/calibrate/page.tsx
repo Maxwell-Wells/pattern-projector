@@ -3,6 +3,7 @@
 import { Matrix, inverse } from "ml-matrix";
 import React, {
   ChangeEvent,
+  CSSProperties,
   useCallback,
   useEffect,
   useMemo,
@@ -24,12 +25,14 @@ import {
 import isValidFile from "@/_lib/is-valid-file";
 import removeNonDigits from "@/_lib/remove-non-digits";
 import {
+  backgroundColor,
   DisplaySettings,
   getDefaultDisplaySettings,
   isDarkTheme,
   themeFilter,
   Theme,
 } from "@/_lib/display-settings";
+import { sanitizeDisplayStyle } from "@/_lib/display-style";
 import { getPtDensity, IN } from "@/_lib/unit";
 import { visible } from "@/_components/theme/css-functions";
 import { useTranslations } from "next-intl";
@@ -166,12 +169,16 @@ export default function Page() {
   const IDLE_TIMEOUT = 8000;
 
   const svgStyle = {
-    filter: filter(magnifying, lineThickness, displaySettings.theme),
+    filter: filter(magnifying, lineThickness, displaySettings),
   };
 
   // Set erosions when not magnifying so the user can see text/lines more clearly when magnifying
-  function filter(magnifying: boolean, lineThickness: number, theme: Theme) {
-    const t = themeFilter(theme);
+  function filter(
+    magnifying: boolean,
+    lineThickness: number,
+    settings: DisplaySettings,
+  ) {
+    const t = themeFilter(settings, magnifying);
     const thicken = erosionFilter(magnifying ? 0 : lineThickness);
     if (thicken == "none") {
       return t;
@@ -469,10 +476,32 @@ export default function Page() {
       const defaults = getDefaultDisplaySettings();
       setDisplaySettings({
         overlay: localSettings.overlay ?? defaults.overlay,
-        theme: localSettings.theme ?? defaults.theme,
+        theme: Object.values(Theme).includes(localSettings.theme)
+          ? localSettings.theme
+          : defaults.theme,
+        style: sanitizeDisplayStyle(localSettings.style),
       });
     }
   }, []);
+
+  // Detect Safari, which can't use feMorphology in CSS filters.
+  const [isSafari, setIsSafari] = useState(false);
+  useEffect(() => {
+    const ua = navigator.userAgent.toLowerCase();
+    setIsSafari(ua.indexOf("safari") != -1 && ua.indexOf("chrome") == -1);
+  }, []);
+
+  // Larger UI: menus and the header use rem units, so scale the root font size.
+  // Nothing projected at true scale uses rem units.
+  const uiScale = displaySettings.style.uiScale;
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.fontSize;
+    root.style.fontSize = uiScale > 1 ? `${uiScale * 100}%` : "";
+    return () => {
+      root.style.fontSize = previous;
+    };
+  }, [uiScale]);
 
   // Set button color style based on URL: blue for the beta site and gray for old site
   useEffect(() => {
@@ -545,12 +574,15 @@ export default function Page() {
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       ref={noZoomRefCallback}
-      className={`${menusHidden && "cursor-none"} ${isDarkTheme(displaySettings.theme) && "dark bg-black"} w-screen h-screen absolute overflow-hidden touch-none`}
+      className={`${menusHidden && "cursor-none"} ${isDarkTheme(displaySettings) && "dark"} bg-[color:var(--pp-bg)] w-screen h-screen absolute overflow-hidden touch-none`}
+      style={
+        { "--pp-bg": backgroundColor(displaySettings) } as CSSProperties
+      }
     >
-      <div className="bg-white dark:bg-black dark:text-white w-screen h-screen ">
+      <div className="bg-[color:var(--pp-bg)] dark:text-white w-screen h-screen ">
         <FullScreen
           handle={fullScreenHandle}
-          className="bg-white dark:bg-black transition-all duration-500 w-screen h-screen"
+          className="bg-[color:var(--pp-bg)] transition-all duration-500 w-screen h-screen"
         >
           {showCalibrationAlert ? (
             <div className="flex flex-col items-center gap-4 absolute left-1/4 top-1/2 -translate-y-1/2 w-1/2 bg-white dark:bg-black dark:text-white z-[150] p-4 rounded border-2 border-black dark:border-white">
@@ -627,6 +659,7 @@ export default function Page() {
               magnifying={magnifying}
               menusHidden={menusHidden}
               menuStates={menuStates}
+              displaySettings={displaySettings}
             >
               <Draggable
                 className={`absolute ${menusHidden && "!cursor-none"} `}
@@ -663,7 +696,7 @@ export default function Page() {
                     setLayoutHeight={setLayoutHeight}
                     lineThickness={lineThickness}
                     stitchSettings={stitchSettings}
-                    filter={themeFilter(displaySettings.theme)}
+                    filter={themeFilter(displaySettings, magnifying)}
                     dispatchStitchSettings={dispatchStitchSettings}
                     setLineThicknessStatus={setLineThicknessStatus}
                     setFileLoadStatus={setFileLoadStatus}
@@ -708,6 +741,14 @@ export default function Page() {
                 patternScale={String(patternScaleFactor)}
               />
             </MeasureCanvas>
+            {displaySettings.style.brightness < 1 && (
+              // Dims everything projected (low-glare mode). Menus stay above it.
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-black pointer-events-none"
+                style={{ opacity: 1 - displaySettings.style.brightness }}
+              />
+            )}
 
             <menu
               className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
@@ -782,7 +823,7 @@ export default function Page() {
                 />
                 {isCalibrating && menuStates.nav && (
                   <TroubleshootingButton
-                    isDarkTheme={isDarkTheme(displaySettings.theme)}
+                    isDarkTheme={isDarkTheme(displaySettings)}
                   />
                 )}
                 <MailModal open={mailOpen} setOpen={setMailOpen} />
@@ -826,7 +867,7 @@ export default function Page() {
           />
         </FullScreen>
       </div>
-      <Filters />
+      <Filters style={displaySettings.style} morphology={!isSafari} />
     </main>
   );
 }

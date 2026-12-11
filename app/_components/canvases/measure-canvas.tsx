@@ -26,6 +26,11 @@ import { useKeyDown } from "@/_hooks/use-key-down";
 import { useKeyUp } from "@/_hooks/use-key-up";
 import { CM } from "@/_lib/unit";
 import { MenuStates } from "@/_lib/menu-states";
+import {
+  accentColor,
+  DisplaySettings,
+  overlayTextScale,
+} from "@/_lib/display-settings";
 
 export default function MeasureCanvas({
   perspective,
@@ -40,6 +45,7 @@ export default function MeasureCanvas({
   magnifying,
   menusHidden,
   menuStates,
+  displaySettings,
   children,
 }: {
   perspective: Matrix;
@@ -54,6 +60,7 @@ export default function MeasureCanvas({
   magnifying: boolean;
   menusHidden: boolean;
   menuStates: MenuStates;
+  displaySettings?: DisplaySettings;
   children: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -227,17 +234,24 @@ export default function MeasureCanvas({
       if (ctx) {
         ctx.canvas.width = window.innerWidth;
         ctx.canvas.height = window.innerHeight;
-        ctx.strokeStyle = "#9333ea";
+        ctx.strokeStyle = displaySettings
+          ? accentColor(displaySettings, "#9333ea")
+          : "#9333ea";
 
         ctx.lineWidth = 4;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         const patternToClient = calibrationTransform.mmul(transform);
+        // Unselected lines are dashed and the selected one is an arrow with
+        // end marks, so they differ by shape and not only by colour.
+        ctx.save();
+        ctx.setLineDash([12, 6]);
         for (let i = 0; i < lines.length; i++) {
           if (i !== selectedLine) {
             drawLine(ctx, transformLine(lines[i], patternToClient));
           }
         }
+        ctx.restore();
         if (lines.length > 0 && selectedLine >= 0) {
           const patternLine = lines[selectedLine];
           const matLine = transformLine(patternLine, transform);
@@ -257,12 +271,16 @@ export default function MeasureCanvas({
       p1: Point,
     ) {
       ctx.save();
-      ctx.font = "24px sans-serif";
+      const textScale = displaySettings ? overlayTextScale(displaySettings) : 1;
+      ctx.font = `${24 * textScale}px sans-serif`;
       ctx.strokeStyle = "#fff";
       ctx.fillStyle = "#000";
       const text = measurementsString(line, unitOfMeasure);
       ctx.lineWidth = 4;
-      const location = { x: p1.x, y: p1.y - endCircleRadius - 8 };
+      const location = {
+        x: p1.x,
+        y: p1.y - endCircleRadius - 8 * textScale,
+      };
       ctx.strokeText(text, location.x, location.y);
       ctx.fillText(text, location.x, location.y);
       ctx.restore();
@@ -276,6 +294,7 @@ export default function MeasureCanvas({
     transform,
     selectedLine,
     measuring,
+    displaySettings,
   ]);
 
   useEffect(() => {
