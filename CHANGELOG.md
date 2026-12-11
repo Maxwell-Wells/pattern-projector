@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional multi-point calibration (3×3, 4×4 or 5×5 grid) on top of the 4-corner calibration, to correct lens distortion and tables that aren't flat. Pattern, overlays and line tool are all drawn through the refined warp, and pointer input goes through its inverse
+- Residual-error report on the calibration screen: per-point error, and max and RMS for the 4-corner model compared with the refined model. Points still worse than 1 mm are flagged
+
+### Fixed
+
+- The failing `toMatrix3d` unit test and TypeScript errors in `geometry.spec.ts`
+
 ## [1.3.0] - 2025-06-25
 
 ### Added
