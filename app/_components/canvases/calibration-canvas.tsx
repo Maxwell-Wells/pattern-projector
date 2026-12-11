@@ -573,6 +573,8 @@ function drawRefine(
   const outline = projectPolygon(cs, rectCorners(width, height));
   drawPolyline(ctx, [...outline, outline[0]]);
   ctx.restore();
+  ctx.strokeStyle = stroke;
+  ctx.fillStyle = stroke;
   drawGrid(cs, 0);
 
   const purple = "rgb(147, 51, 234)";

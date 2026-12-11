@@ -280,7 +280,7 @@ export default function Draggable({
           transform: `${toMatrix3d(calibrationTransform.mmul(transform))}`,
           transformOrigin: "0 0",
           // The warped canvas below draws the pattern; keep the DOM for layout.
-          opacity: warpDrawing ? 0 : undefined,
+          visibility: warpDrawing ? "hidden" : undefined,
         }}
       >
         {children}

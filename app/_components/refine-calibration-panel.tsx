@@ -39,7 +39,7 @@ export default function RefineCalibrationPanel({
   onResetPoints: () => void;
 }) {
   const t = useTranslations("RefineCalibration");
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const fmt = (mm: number) => formatError(mm, unitOfMeasure);
 
   function where(stats: ResidualStats) {
@@ -51,7 +51,7 @@ export default function RefineCalibrationPanel({
   const selectedPoint = report?.points[selected];
 
   return (
-    <div className="absolute bottom-4 left-4 z-50 w-96 max-w-[calc(100vw-2rem)] rounded border-2 border-purple-600 bg-white dark:bg-black dark:text-white p-3 text-sm shadow">
+    <div className="absolute bottom-4 left-4 z-50 w-96 max-w-[calc(100vw-2rem)] rounded border-2 border-purple-600 bg-white dark:bg-black dark:text-white p-3 text-sm shadow select-none">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-bold">
           {t("title", { size: `${gridSize}×${gridSize}` })}
@@ -80,76 +80,80 @@ export default function RefineCalibrationPanel({
         <>
           <p className="mt-2">{t("instructions")}</p>
           <p className="mt-1 text-gray-600 dark:text-gray-300">{t("keys")}</p>
-          {report && (
-            <table className="mt-3 w-full text-left">
-              <thead>
-                <tr>
-                  <th className="font-normal text-gray-600 dark:text-gray-300"></th>
-                  <th>{t("max")}</th>
-                  <th>{t("rms")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>{t("fourPoint")}</td>
-                  <td title={where(report.fourPoint)}>
-                    {fmt(report.fourPoint.maxMm)}
-                  </td>
-                  <td>{fmt(report.fourPoint.rmsMm)}</td>
-                </tr>
-                <tr className="font-bold">
-                  <td title={t("refinedHelp")}>{t("refined")}</td>
-                  <td title={where(report.refined)}>
-                    {fmt(report.refined.maxMm)}
-                  </td>
-                  <td>{fmt(report.refined.rmsMm)}</td>
-                </tr>
-              </tbody>
-            </table>
-          )}
-          {report && report.fourPoint.maxIndex >= 0 && (
-            <p className="mt-1 text-gray-600 dark:text-gray-300">
-              {t("fourPointWorst", {
-                error: fmt(report.fourPoint.maxMm),
-                where: where(report.fourPoint),
-              })}
-            </p>
-          )}
           <p className="mt-1 text-gray-600 dark:text-gray-300">
             {t("refinedHelp")}
           </p>
-          {report && (
-            <p
-              className={`mt-2 ${report.flaggedCount ? "text-red-600 font-bold" : "text-green-700 dark:text-green-400"}`}
-            >
-              {report.flaggedCount
-                ? t("flagged", {
-                    count: report.flaggedCount,
-                    threshold: fmt(FLAG_THRESHOLD_MM),
-                  })
-                : t("allGood", { threshold: fmt(FLAG_THRESHOLD_MM) })}
-            </p>
-          )}
-          {selectedPoint && (
-            <p className="mt-2">
-              {t("selected", {
-                row: selectedPoint.row + 1,
-                column: selectedPoint.column + 1,
-                fourPoint: fmt(selectedPoint.fourPointMm),
-                refined:
-                  selectedPoint.refinedMm === null
-                    ? "–"
-                    : fmt(selectedPoint.refinedMm),
-              })}
-            </p>
-          )}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button onClick={onPrevious}>{t("previous")}</Button>
-            <Button onClick={onNext}>{t("next")}</Button>
-            <Button onClick={onResetPoints}>{t("resetPoints")}</Button>
-          </div>
         </>
       )}
+      {report && (
+        <table className="mt-3 w-full text-left">
+          <thead>
+            <tr>
+              <th className="font-normal text-gray-600 dark:text-gray-300"></th>
+              <th>{t("max")}</th>
+              <th>{t("rms")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{t("fourPoint")}</td>
+              <td title={where(report.fourPoint)}>
+                {fmt(report.fourPoint.maxMm)}
+              </td>
+              <td>{fmt(report.fourPoint.rmsMm)}</td>
+            </tr>
+            <tr className="font-bold">
+              <td title={t("refinedHelp")}>{t("refined")}</td>
+              <td title={where(report.refined)}>{fmt(report.refined.maxMm)}</td>
+              <td>{fmt(report.refined.rmsMm)}</td>
+            </tr>
+          </tbody>
+        </table>
+      )}
+      {expanded && report && report.fourPoint.maxIndex >= 0 && (
+        <p className="mt-1 text-gray-600 dark:text-gray-300">
+          {t("fourPointWorst", {
+            error: fmt(report.fourPoint.maxMm),
+            where: where(report.fourPoint),
+          })}
+        </p>
+      )}
+      {report && (
+        <p
+          className={`mt-2 ${report.flaggedCount ? "text-red-600 font-bold" : "text-green-700 dark:text-green-400"}`}
+        >
+          {report.flaggedCount
+            ? t("flagged", {
+                count: report.flaggedCount,
+                threshold: `${FLAG_THRESHOLD_MM} mm`,
+              })
+            : t("allGood", { threshold: `${FLAG_THRESHOLD_MM} mm` })}
+        </p>
+      )}
+      {selectedPoint && (
+        <p className="mt-2">
+          {t("selected", {
+            row: selectedPoint.row + 1,
+            column: selectedPoint.column + 1,
+            fourPoint: fmt(selectedPoint.fourPointMm),
+            refined:
+              selectedPoint.refinedMm === null
+                ? "–"
+                : fmt(selectedPoint.refinedMm),
+          })}
+        </p>
+      )}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Button className="!px-2 !py-1" onClick={onPrevious}>
+          {t("previous")}
+        </Button>
+        <Button className="!px-2 !py-1" onClick={onNext}>
+          {t("next")}
+        </Button>
+        <Button className="!px-2 !py-1" onClick={onResetPoints}>
+          {t("resetPoints")}
+        </Button>
+      </div>
     </div>
   );
 }

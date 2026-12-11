@@ -546,14 +546,29 @@ export default function WarpedPatternCanvas({
 
     // Pages being added, removed or re-laid out.
     let pending: ReturnType<typeof setTimeout> | null = null;
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((records) => {
+      // The root's own style changes on every drag (its transform); ignore it.
+      if (records.every((r) => r.target === root)) return;
       if (pending) clearTimeout(pending);
       pending = setTimeout(() => {
         mutationVersionRef.current++;
         collect();
       }, 50);
     });
+    // Layout appears when the pattern is shown (it is display: none while
+    // calibrating), and changes when pages load.
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            if (pending) clearTimeout(pending);
+            pending = setTimeout(() => {
+              mutationVersionRef.current++;
+              collect();
+            }, 50);
+          });
     if (root) {
+      resizeObserver?.observe(root);
       observer.observe(root, {
         childList: true,
         subtree: true,
@@ -564,6 +579,7 @@ export default function WarpedPatternCanvas({
     return () => {
       cancelled = true;
       observer.disconnect();
+      resizeObserver?.disconnect();
       if (pending) clearTimeout(pending);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
