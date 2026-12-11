@@ -5,12 +5,16 @@ export interface MenuStates {
   layers: boolean;
   stitch: boolean;
   scale: boolean;
+  fabric: boolean;
+  guides: boolean;
 }
 
 export enum SideMenuType {
   layers = "layers",
   stitch = "stitch",
   scale = "scale",
+  fabric = "fabric",
+  guides = "guides",
 }
 
 export function toggleSideMenuStates(
@@ -29,6 +33,8 @@ export function getDefaultMenuStates(): MenuStates {
     layers: false,
     stitch: false,
     scale: false,
+    fabric: false,
+    guides: false,
   };
 }
 
@@ -37,7 +43,10 @@ export function getMenuStatesFromPageCount(
   pageCount: number,
 ) {
   if (pageCount > 1) {
-    return { nav: true, layers: false, scale: false, stitch: true };
+    return {
+      ...getDefaultMenuStates(),
+      stitch: true,
+    };
   } else {
     return menuStates;
   }
@@ -51,9 +60,7 @@ export function getMenuStatesFromLayers(
     return menuStates;
   } else {
     return {
-      nav: true,
-      stitch: false,
-      scale: false,
+      ...getDefaultMenuStates(),
       layers: Object.keys(layers).length > 0,
     };
   }

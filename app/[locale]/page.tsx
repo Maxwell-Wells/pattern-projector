@@ -36,6 +36,8 @@ import { Button } from "@/_components/buttons/button";
 import { ButtonStyle } from "@/_components/theme/styles";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import TuneIcon from "@/_icons/tune-icon";
+import FabricIcon from "@/_icons/fabric-icon";
+import StraightenIcon from "@/_icons/straighten-icon";
 
 const DynamicInstallButton = dynamic(
   () => import("@/_components/buttons/install-button"),
@@ -301,6 +303,20 @@ export default function Home() {
             title={t("project.scale.title")}
           >
             {t("project.scale.description")}
+          </Definition>
+
+          <Definition
+            icon={<FabricIcon ariaLabel="" />}
+            title={t("project.fabric.title")}
+          >
+            {t("project.fabric.description")}
+          </Definition>
+
+          <Definition
+            icon={<StraightenIcon ariaLabel="" />}
+            title={t("project.guides.title")}
+          >
+            {t("project.guides.description")}
           </Definition>
         </dl>
 

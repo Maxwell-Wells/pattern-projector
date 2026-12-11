@@ -18,6 +18,7 @@ import React, {
 } from "react";
 import { drawLine, drawArrow } from "@/_lib/drawing";
 import { useTransformContext } from "@/_hooks/use-transform-context";
+import { useReportLines } from "@/_hooks/use-fabric-context";
 import { Line } from "@/_lib/interfaces/line";
 
 import { KeyCode } from "@/_lib/key-code";
@@ -64,6 +65,8 @@ export default function MeasureCanvas({
   const [axisConstrained, setAxisConstrained] = useState<boolean>(false);
 
   const transform = useTransformContext();
+  // Share the line tool lines so a grainline can be used by the fabric tools.
+  useReportLines(lines, selectedLine);
 
   const disablePointer = measuring || dragOffset.current;
 

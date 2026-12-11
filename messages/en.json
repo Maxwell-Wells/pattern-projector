@@ -96,6 +96,14 @@
       "measure": {
         "title": "Line tool (L)",
         "description": "Mark lines on the PDF for rotating, flipping, moving, measuring, or marking. For a detailed description of the line tool, see the <lineToolLink>line tool section</lineToolLink>."
+      },
+      "fabric": {
+        "title": "Show or hide the fabric menu",
+        "description": "Mark the fabric edge (selvage or fold) by tapping 2 or more points along it, then see the distance from each end of a line tool grainline to the edge and align the grainline parallel to it. For layouts longer than the table, advance the pattern by an exact distance with a section counter, or tap reference marks (chalk, pins, stickers) before moving the fabric and drag the crosshairs onto them afterwards to re-register with a measured residual."
+      },
+      "guides": {
+        "title": "Show or hide the guides menu",
+        "description": "Set up persistent reference guides on the table: a selvage line parallel to a table edge, a centre fold line, a ruler along an edge and custom lines. Show them with 'Reference guides' in the overlay options. The minimap overview is also turned on in the overlay options."
       }
     },
     "tools": "Tools",
@@ -195,9 +203,9 @@
     "ok": "OK"
   },
   "Mail": {
-      "title": "You've got mail",
-      "donate": "Donate"
-    },
+    "title": "You've got mail",
+    "donate": "Donate"
+  },
   "Troubleshooting": {
     "notMatching": "Lines not matching your mat?",
     "title": "Calibration Troubleshooting",
@@ -277,7 +285,9 @@
     "magnify": "Magnify (M)",
     "zoomOut": "Zoom out (Z)",
     "mail": "Mail from Courtney",
-    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again."
+    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again.",
+    "overlayOptionGuides": "Reference guides",
+    "overlayOptionMinimap": "Minimap"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",
@@ -337,5 +347,97 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "FabricMenu": {
+    "show": "Show fabric menu",
+    "hide": "Hide fabric menu",
+    "title": "Fabric",
+    "paused": "Fabric tools are paused while zoomed out or magnifying.",
+    "edgePointsTooClose": "The marked points are too close together. Try again.",
+    "registrationFailed": "Couldn't register: mark at least 2 separate reference points.",
+    "done": "Done",
+    "undoPoint": "Undo point",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "edgeTitle": "Fabric edge",
+    "edgeInstructions": "Tap 2 or more points along the selvage or fold on the table, then press Done. Points: {count}",
+    "edgeNone": "No edge marked.",
+    "edgeMark": "Mark edge",
+    "edgeRemark": "Re-mark edge",
+    "edgeSkew": "Edge is {skew}° from square to the table.",
+    "edgeLabel": "EDGE {skew}°",
+    "edgeNotStraight": "Edge isn't straight: points are up to {deviation} off a straight line. Straighten the fabric.",
+    "selvageLabel": "SELVAGE",
+    "foldLabel": "FOLD",
+    "grainTitle": "Grainline to edge",
+    "grainNone": "Draw or select a line tool (L) line on the pattern's grainline.",
+    "grainNeedsEdge": "Mark the fabric edge to see grainline distances.",
+    "grainDistances": "Distance to edge: {start} at the start, {end} at the end.",
+    "parallelOk": "✓ parallel (within 1 mm)",
+    "parallelOff": "✗ not parallel: ends differ by {difference}",
+    "grainCrossesEdge": "✗ grainline crosses the edge",
+    "grainOffset": "Offset",
+    "keepCurrent": "current",
+    "alignGrain": "Align grainline parallel to edge",
+    "lengthFormat": "Show lengths in",
+    "inchFraction": "inch fractions",
+    "inchDecimal": "inch decimals",
+    "advanceTitle": "Advance fabric",
+    "section": "Section {section}",
+    "sectionOf": "Section {section} of {sections}",
+    "advanceDistance": "Distance",
+    "directionDown": "↓ towards you",
+    "directionUp": "↑ away from you",
+    "directionLeft": "← left",
+    "directionRight": "→ right",
+    "advanceInstructions": "Move the fabric exactly {distance} {direction}, then press Advance. The pattern moves by the same amount.",
+    "advance": "Advance",
+    "advanceBack": "Back",
+    "resetSections": "Reset count",
+    "registerTitle": "Re-register after moving fabric",
+    "refsInstructions": "Before moving the fabric, tap 2 or more marks that move with it (chalk marks, pins, stickers, cut corners). Spread them out. Points: {count}",
+    "refsCount": "Reference points: {count}",
+    "refsMark": "Mark reference points",
+    "refsAdd": "Add points",
+    "refsClose": "Reference points are close together, so rotation will be less accurate. Spread them at least 10 cm apart.",
+    "register": "Register",
+    "registerInstructions": "Drag each numbered crosshair onto its mark on the fabric, then press Apply.",
+    "countAsSection": "Count as the next section",
+    "applyRegistration": "Apply",
+    "registrationResult": "Moved {distance}, rotated {angle}°. Residual ±{rms} (max {max}) over {points} points.",
+    "residualShort": "aligned ±{rms}",
+    "residualLarge": "Large residual: check that the crosshairs are on the right marks and that the fabric isn't stretched or distorted.",
+    "minimap": "Minimap"
+  },
+  "GuidesMenu": {
+    "show": "Show guides menu",
+    "hide": "Hide guides menu",
+    "title": "Reference guides",
+    "overlayHint": "Guides show when 'Reference guides' is ticked in the overlay options.",
+    "selvage": "Selvage line",
+    "fold": "Centre fold line",
+    "ruler": "Ruler",
+    "custom": "Custom lines",
+    "parallelTo": "Parallel to",
+    "offset": "Offset",
+    "alongEdge": "Along",
+    "edgeTop": "top edge",
+    "edgeBottom": "bottom edge",
+    "edgeLeft": "left edge",
+    "edgeRight": "right edge",
+    "horizontal": "Horizontal",
+    "vertical": "Vertical",
+    "fromTop": "from top",
+    "fromLeft": "from left",
+    "remove": "Remove",
+    "add": "Add line",
+    "minimap": "Minimap",
+    "minimapHint": "Turn the minimap on with 'Minimap' in the overlay options.",
+    "corner": "Corner",
+    "topLeft": "Top left",
+    "topRight": "Top right",
+    "bottomLeft": "Bottom left",
+    "bottomRight": "Bottom right",
+    "visible": "Show"
   }
 }

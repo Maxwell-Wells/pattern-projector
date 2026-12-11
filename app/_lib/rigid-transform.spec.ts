@@ -1,3 +1,4 @@
+import { describe, expect, it } from "@jest/globals";
 import { Matrix } from "ml-matrix";
 import { isRigid, solveRigidTransform } from "./rigid-transform";
 import { rotateMatrixDeg, transformPoint, translate } from "./geometry";

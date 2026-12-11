@@ -1,3 +1,4 @@
+import { describe, expect, it } from "@jest/globals";
 import { fitToBox } from "./minimap";
 import { rectCorners, transformPoint, translatePoints } from "./geometry";
 

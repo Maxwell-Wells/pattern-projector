@@ -5,6 +5,8 @@ export interface OverlaySettings {
   paper: boolean;
   flipLines: boolean;
   flippedPattern: boolean;
+  guides: boolean;
+  minimap: boolean;
 }
 
 export function getDefaultOverlaySettings() {
@@ -15,6 +17,8 @@ export function getDefaultOverlaySettings() {
     paper: false,
     flipLines: false,
     flippedPattern: true,
+    guides: true,
+    minimap: false,
   };
 }
 

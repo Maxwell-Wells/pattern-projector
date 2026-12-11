@@ -68,6 +68,8 @@ import MailIcon from "@/_icons/mail-icon";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import { acceptedMimeTypes } from "@/_lib/is-valid-file";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import StraightenIcon from "@/_icons/straighten-icon";
+import FabricIcon from "@/_icons/fabric-icon";
 
 export default function Header({
   isCalibrating,
@@ -261,6 +263,14 @@ export default function Header({
     flippedPattern: {
       icon: <FlippedPatternIcon ariaLabel={t("overlayOptionFlippedPattern")} />,
       text: t("overlayOptionFlippedPattern"),
+    },
+    guides: {
+      icon: <StraightenIcon ariaLabel={t("overlayOptionGuides")} />,
+      text: t("overlayOptionGuides"),
+    },
+    minimap: {
+      icon: <FabricIcon ariaLabel={t("overlayOptionMinimap")} />,
+      text: t("overlayOptionMinimap"),
     },
   };
 
