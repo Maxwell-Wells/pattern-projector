@@ -406,7 +406,7 @@ export default function NicheLayer({ theme }: { theme: Theme }) {
             />
           ))}
           <Label
-            at={{ x: c.x, y: c.y + 24 }}
+            at={{ x: c.x, y: Math.max(...fp.outline.map((q) => q.y)) - 50 }}
             text={t("noPinLabel")}
             stroke={stroke}
             fill={fill}
@@ -423,7 +423,7 @@ export default function NicheLayer({ theme }: { theme: Theme }) {
         const a = fp.outline[b.edge];
         const z = fp.outline[(b.edge + 1) % fp.outline.length];
         if (!a || !z) continue;
-        const pose = edgeLabelPose(a, z, 16, pos);
+        const pose = edgeLabelPose(a, z, 30, pos);
         const hl = highlight?.pieceId === fp.id && highlight.edge === b.edge;
         nodes.push(
           <g key={`bevel${b.edge}`}>
