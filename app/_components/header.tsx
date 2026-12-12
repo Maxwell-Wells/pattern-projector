@@ -21,6 +21,8 @@ import GridOnIcon from "@/_icons/grid-on-icon";
 import OverlayBorderIcon from "@/_icons/overlay-border-icon";
 import OverlayPaperIcon from "@/_icons/overlay-paper-icon";
 import InfoIcon from "@/_icons/info-icon";
+import HelpIcon from "@/_icons/help-icon";
+import BrushIcon from "@/_icons/brush-icon";
 import InvertColorIcon from "@/_icons/invert-color-icon";
 import InvertColorOffIcon from "@/_icons/invert-color-off-icon";
 import PdfIcon from "@/_icons/pdf-icon";
@@ -108,6 +110,10 @@ export default function Header({
   setMailOpen,
   invalidCalibration,
   file,
+  helpOpen,
+  onToggleHelp,
+  teachingActive,
+  onToggleTeaching,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -147,6 +153,10 @@ export default function Header({
   setMailOpen: Dispatch<SetStateAction<boolean>>;
   invalidCalibration: boolean;
   file: File | null;
+  helpOpen: boolean;
+  onToggleHelp: () => void;
+  teachingActive: boolean;
+  onToggleTeaching: () => void;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -629,6 +639,19 @@ export default function Header({
             >
               {isCalibrating ? t("project") : t("calibrate")}
             </Button>
+            <Tooltip description={t("help")}>
+              <IconButton onClick={onToggleHelp} active={helpOpen}>
+                <HelpIcon ariaLabel={t("help")} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip
+              description={t("teaching")}
+              className={visible(!isCalibrating)}
+            >
+              <IconButton onClick={onToggleTeaching} active={teachingActive}>
+                <BrushIcon ariaLabel={t("teaching")} />
+              </IconButton>
+            </Tooltip>
             <Tooltip description={t("info")} className={visible(isCalibrating)}>
               <IconButton href="/">
                 <InfoIcon ariaLabel={t("info")} />

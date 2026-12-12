@@ -27,6 +27,7 @@ import {
   DisplaySettings,
   getDefaultDisplaySettings,
   isDarkTheme,
+  strokeColor,
   themeFilter,
   Theme,
 } from "@/_lib/display-settings";
@@ -76,6 +77,20 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import { Line } from "@/_lib/interfaces/line";
+import GuidePanel, { GuideTab } from "@/_components/guidance/guide-panel";
+import WarningBadges from "@/_components/guidance/warning-badges";
+import TeachingLayer from "@/_components/guidance/teaching-layer";
+import TeachingToolbar from "@/_components/guidance/teaching-toolbar";
+import {
+  useGuidanceSettings,
+  useGuideProgress,
+} from "@/_hooks/use-guidance";
+import { useTeaching } from "@/_hooks/use-teaching";
+import {
+  CALIBRATION_VERIFIED_KEY,
+  calibrationFingerprint,
+} from "@/_lib/guidance";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -159,6 +174,25 @@ export default function Page() {
     Number(patternScale) === 0 ? 1 : Number(patternScale);
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Guidance, warnings and teaching mode
+  const guidance = useGuidanceSettings();
+  const guideProgress = useGuideProgress(file?.name);
+  const teaching = useTeaching(file?.name ?? null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpTab, setHelpTab] = useState<GuideTab>("guide");
+  const [selectedMatLine, setSelectedMatLine] = useState<Line | null>(null);
+  const [svgDpiAssumed, setSvgDpiAssumed] = useState(false);
+  const [verifiedFingerprint, setVerifiedFingerprint] = useState<
+    string | null
+  >(null);
+  const currentFingerprint = calibrationFingerprint(
+    points,
+    width,
+    height,
+    unitOfMeasure,
+  );
+  const calibrationVerified = verifiedFingerprint === currentFingerprint;
 
   const t = useTranslations("Header");
   const g = useTranslations("General");
@@ -290,12 +324,14 @@ export default function Page() {
       return;
     }
     const saved = Number(file && localStorage.getItem(`svgDpi:${file.name}`));
+    setSvgDpiAssumed(!saved && !confident);
     setSvgDpi(saved || dpi);
     setSvgDpiPromptOpen(!saved && !confident);
   }
 
   function handleSvgDpiChange(dpi: number) {
     setSvgDpi(dpi);
+    setSvgDpiAssumed(false);
     setSvgDpiPromptOpen(false);
     if (file) localStorage.setItem(`svgDpi:${file.name}`, String(dpi));
   }
@@ -315,6 +351,7 @@ export default function Page() {
       setLayers({});
       dispatchPatternScaleAction({ type: "set", scale: "1.00" });
       setSvgDpi(null);
+      setSvgDpiAssumed(false);
       setSvgDpiPromptOpen(false);
       const lineThicknessString = localStorage.getItem(
         `lineThickness:${files[0].name}`,
@@ -433,6 +470,16 @@ export default function Page() {
       element.style.display = "none";
     }
   }, []);
+
+  // The "calibration verified" flag lasts for this browser session
+  useEffect(() => {
+    setVerifiedFingerprint(sessionStorage.getItem(CALIBRATION_VERIFIED_KEY));
+  }, []);
+
+  function markCalibrationVerified() {
+    sessionStorage.setItem(CALIBRATION_VERIFIED_KEY, currentFingerprint);
+    setVerifiedFingerprint(currentFingerprint);
+  }
 
   // Set calibration and perspective transforms
   useEffect(() => {
@@ -627,6 +674,7 @@ export default function Page() {
               magnifying={magnifying}
               menusHidden={menusHidden}
               menuStates={menuStates}
+              onSelectedLineChange={setSelectedMatLine}
             >
               <Draggable
                 className={`absolute ${menusHidden && "!cursor-none"} `}
@@ -709,6 +757,56 @@ export default function Page() {
               />
             </MeasureCanvas>
 
+            {!isCalibrating && (
+              <TeachingLayer
+                teaching={teaching}
+                perspective={perspective}
+                calibrationTransform={calibrationTransform}
+                displaySettings={displaySettings}
+              />
+            )}
+            {!isCalibrating && (
+              <WarningBadges
+                isCalibrating={isCalibrating}
+                hasFile={file !== null}
+                calibrationVerified={calibrationVerified}
+                patternScale={patternScaleFactor}
+                lineThickness={lineThickness}
+                selectedMatLine={measuring ? null : selectedMatLine}
+                svgDpiAssumed={svgDpiAssumed}
+                svgDpi={svgDpi}
+                silenced={guidance.settings.silencedWarnings}
+                silence={guidance.silenceWarning}
+                gridCenter={getCalibrationCenterPoint(
+                  width,
+                  height,
+                  unitOfMeasure,
+                )}
+                resetScale={() =>
+                  dispatchPatternScaleAction({ type: "set", scale: "1.00" })
+                }
+                markCalibrationVerified={markCalibrationVerified}
+                openScaleMenu={() =>
+                  setMenuStates({
+                    ...menuStates,
+                    nav: true,
+                    layers: false,
+                    stitch: false,
+                    scale: true,
+                  })
+                }
+              />
+            )}
+            {!isCalibrating && (
+              <div className={visible(!menusHidden)}>
+                <TeachingToolbar
+                  teaching={teaching}
+                  hasFile={file !== null}
+                  themeColor={strokeColor(displaySettings.theme)}
+                />
+              </div>
+            )}
+
             <menu
               className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
             >
@@ -779,6 +877,10 @@ export default function Page() {
                   setMailOpen={setMailOpen}
                   invalidCalibration={checkIsConcave(points)}
                   file={file}
+                  helpOpen={helpOpen}
+                  onToggleHelp={() => setHelpOpen(!helpOpen)}
+                  teachingActive={teaching.active}
+                  onToggleTeaching={() => teaching.setActive(!teaching.active)}
                 />
                 {isCalibrating && menuStates.nav && (
                   <TroubleshootingButton
@@ -804,6 +906,39 @@ export default function Page() {
                   setSvgDpi={handleSvgDpiChange}
                 />
               )}
+              <GuidePanel
+                open={helpOpen}
+                setOpen={setHelpOpen}
+                tab={helpTab}
+                setTab={setHelpTab}
+                settings={guidance.settings}
+                setGuideEnabled={guidance.setGuideEnabled}
+                unsilenceWarning={guidance.unsilenceWarning}
+                progress={guideProgress.progress}
+                goToStep={guideProgress.goTo}
+                toggleCheck={guideProgress.toggle}
+                resetProgress={guideProgress.reset}
+                hasFile={file !== null}
+                isCalibrating={isCalibrating}
+                setIsCalibrating={setIsCalibrating}
+                calibrationVerified={calibrationVerified}
+                markCalibrationVerified={markCalibrationVerified}
+                displaySettings={displaySettings}
+                setDisplaySettings={(newSettings) => {
+                  setDisplaySettings(newSettings);
+                  updateLocalSettings(newSettings);
+                }}
+                openLayersMenu={() =>
+                  setMenuStates({
+                    ...menuStates,
+                    nav: true,
+                    stitch: false,
+                    scale: false,
+                    layers: true,
+                  })
+                }
+                startLineTool={() => setMeasuring(true)}
+              />
             </menu>
             <IconButton
               className={`${visible(!menusHidden)} !p-1 m-0 border-2 border-black dark:border-white absolute ${menuStates.nav ? "-top-16" : "top-2"} left-1/4 focus:ring-0`}

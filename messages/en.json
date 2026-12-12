@@ -297,7 +297,9 @@
     "magnify": "Magnify (M)",
     "zoomOut": "Zoom out (Z)",
     "mail": "Mail from Courtney",
-    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again."
+    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again.",
+    "help": "Help, guide and glossary (?)",
+    "teaching": "Teaching mode: draw on the pattern"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",

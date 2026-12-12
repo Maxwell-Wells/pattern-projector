@@ -40,6 +40,7 @@ export default function MeasureCanvas({
   magnifying,
   menusHidden,
   menuStates,
+  onSelectedLineChange,
   children,
 }: {
   perspective: Matrix;
@@ -54,6 +55,8 @@ export default function MeasureCanvas({
   magnifying: boolean;
   menusHidden: boolean;
   menuStates: MenuStates;
+  /** Reports the selected line in mat space (or null) for contextual warnings. */
+  onSelectedLineChange?: (line: Line | null) => void;
   children: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -282,6 +285,14 @@ export default function MeasureCanvas({
     setLines([]);
     setSelectedLine(-1);
   }, [file]);
+
+  useEffect(() => {
+    if (!onSelectedLineChange) return;
+    const patternLine = selectedLine >= 0 ? lines[selectedLine] : undefined;
+    onSelectedLineChange(
+      patternLine ? transformLine(patternLine, transform) : null,
+    );
+  }, [lines, selectedLine, transform, onSelectedLineChange]);
 
   useEffect(() => {
     if (zoomedOut || magnifying) {
