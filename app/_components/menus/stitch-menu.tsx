@@ -6,7 +6,9 @@ import {
   StitchSettings,
 } from "@/_lib/interfaces/stitch-settings";
 import { StitchSettingsAction } from "@/_reducers/stitchSettingsReducer";
-import { allowInteger } from "@/_lib/remove-non-digits";
+import removeNonDigits, { allowInteger } from "@/_lib/remove-non-digits";
+import { round } from "@/_lib/tile-layout";
+import TileAssemblyPanel from "./tile-assembly-panel";
 import SaveButton from "@/_components/save-button";
 import { Layers } from "@/_lib/layers";
 import { sideMenuStyles } from "@/_components/theme/styles";
@@ -32,7 +34,7 @@ export default function StitchMenu({
   function handleEdgeInsetChange(e: ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
     const edgeInsets = { ...stitchSettings.edgeInsets };
-    const inset = Number(allowInteger(value));
+    const inset = Number(removeNonDigits(value, "0")) || 0;
     if (name.localeCompare("horizontal") === 0) {
       edgeInsets.horizontal = inset;
     } else if (name.localeCompare("vertical") === 0) {
@@ -41,14 +43,10 @@ export default function StitchMenu({
     dispatchStitchSettings({ type: "set-edge-insets", edgeInsets });
   }
 
-  const vh = Math.max(
-    document.documentElement.clientHeight || 0,
-    window.innerHeight || 0,
-  );
   return (
     <>
       <menu
-        className={`${sideMenuStyles} ${vh < 478 ? "h-[calc(100vh-8rem)] overflow-y-auto scrollbar" : "h-fit"}`}
+        className={`${sideMenuStyles} h-fit max-h-[calc(100vh-4rem)] overflow-y-auto scrollbar`}
       >
         <Tooltip description={t("zeros")}>
           <StepperInput
@@ -127,7 +125,7 @@ export default function StitchMenu({
           value={
             stitchSettings.edgeInsets.horizontal === 0
               ? ""
-              : String(stitchSettings.edgeInsets.horizontal)
+              : String(round(stitchSettings.edgeInsets.horizontal))
           }
           onStep={(increment: number) =>
             dispatchStitchSettings({
@@ -145,11 +143,16 @@ export default function StitchMenu({
           value={
             stitchSettings.edgeInsets.vertical === 0
               ? ""
-              : String(stitchSettings.edgeInsets.vertical)
+              : String(round(stitchSettings.edgeInsets.vertical))
           }
           onStep={(increment: number) =>
             dispatchStitchSettings({ type: "step-vertical", step: increment })
           }
+        />
+        <TileAssemblyPanel
+          stitchSettings={stitchSettings}
+          dispatchStitchSettings={dispatchStitchSettings}
+          pageCount={pageCount}
         />
         <SaveButton
           file={file}

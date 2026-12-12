@@ -7,19 +7,20 @@ import {
   useCallback,
   useEffect,
   useReducer,
+  useRef,
 } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import CustomRenderer from "@/_components/pdf-custom-renderer";
-import { getPageNumbers, getRowsColumns } from "@/_lib/get-page-numbers";
+import { getPageNumbers } from "@/_lib/get-page-numbers";
+import { computeTileLayout, hasPageOffsets } from "@/_lib/tile-layout";
+import { useTileAssembly } from "@/_hooks/use-tile-assembly";
+import TileOverlay, { tileStyle } from "@/_components/tile-overlay";
 import { PDF_TO_CSS_UNITS } from "@/_lib/pixels-per-inch";
 import { RenderContext } from "@/_hooks/use-render-context";
 import { useTransformerContext } from "@/_hooks/use-transform-context";
-import {
-  LineDirection,
-  StitchSettings,
-} from "@/_lib/interfaces/stitch-settings";
+import { StitchSettings } from "@/_lib/interfaces/stitch-settings";
 import { StitchSettingsAction } from "@/_reducers/stitchSettingsReducer";
 import { getLayersFromPdf, Layers } from "@/_lib/layers";
 import { LoadStatusEnum } from "@/_lib/load-status-enum";
@@ -75,9 +76,15 @@ export default function PdfViewer({
   );
   const transformer = useTransformerContext();
   const t = useTranslations("PdfViewer");
+  const tileAssembly = useTileAssembly();
+  const { setPdf } = tileAssembly;
+
+  // Forget the document when the viewer goes away or the file changes.
+  useEffect(() => () => setPdf(null), [file, setPdf]);
 
   function onDocumentLoadSuccess(docProxy: PDFDocumentProxy) {
     const numPages = docProxy.numPages;
+    setPdf(docProxy);
     setPageCount(numPages);
     setPageSize({ action: "clear" });
     if (stitchSettings.pageRange.endsWith("-") && numPages > 0) {
@@ -101,9 +108,11 @@ export default function PdfViewer({
   }
 
   function onPageLoadSuccess(pdfProxy: PDFPageProxy) {
-    const scale = (pdfProxy.userUnit || 1) * PDF_TO_CSS_UNITS;
-    const width = pdfProxy.view[2] * scale;
-    const height = pdfProxy.view[3] * scale;
+    // Size of the displayed page in points, as the export sees it.
+    const viewport = pdfProxy.getViewport({ scale: 1 });
+    const userUnit = pdfProxy.userUnit || 1;
+    const width = viewport.width * userUnit;
+    const height = viewport.height * userUnit;
     setPageSize({
       action: "setPage",
       pageNumber: pdfProxy.pageNumber,
@@ -111,7 +120,11 @@ export default function PdfViewer({
       height,
     });
     if (pageCount === 1) {
-      transformer.recenter(gridCenter, width, height);
+      transformer.recenter(
+        gridCenter,
+        width * PDF_TO_CSS_UNITS,
+        height * PDF_TO_CSS_UNITS,
+      );
     }
   }
 
@@ -124,47 +137,33 @@ export default function PdfViewer({
     return `<span class="opacity-0 hover:opacity-100 hover:text-6xl" style="background-color: #FFF; color: #000;">${str}</span>`;
   }, []);
 
-  useEffect(() => {
-    const pages = getPageNumbers(stitchSettings.pageRange, pageCount);
-    const [rows, columns] = getRowsColumns(
-      pages,
-      stitchSettings.lineCount,
-      stitchSettings.lineDirection,
-    );
-    const [tileWidth, tileHeight] = getTileSize(pages, pageSizes, patternScale);
-    const w =
-      tileWidth * columns -
-      (columns - 1) * PDF_TO_CSS_UNITS * stitchSettings.edgeInsets.horizontal;
-    const h =
-      tileHeight * rows -
-      (rows - 1) * PDF_TO_CSS_UNITS * stitchSettings.edgeInsets.vertical;
-    setLayoutWidth(w);
-    setLayoutHeight(h);
-  }, [
-    pageSizes,
-    stitchSettings,
-    setLayoutWidth,
-    setLayoutHeight,
-    pageCount,
-    patternScale,
-  ]);
-
   const pages = getPageNumbers(stitchSettings.pageRange, pageCount);
-  const [rows, columns] = getRowsColumns(
+  const layout = computeTileLayout(
     pages,
-    stitchSettings.lineCount,
-    stitchSettings.lineDirection,
+    (p) => pageSizes.get(p),
+    stitchSettings,
   );
+  const cssScale = PDF_TO_CSS_UNITS * patternScale;
+
+  useEffect(() => {
+    setLayoutWidth(layout.width * cssScale);
+    setLayoutHeight(layout.height * cssScale);
+  }, [layout.width, layout.height, cssScale, setLayoutWidth, setLayoutHeight]);
+
   const keys = getKeys(pages);
-  const [tileWidth, tileHeight] = getTileSize(pages, pageSizes, patternScale);
-  const cssEdgeInsets = {
-    vertical:
-      stitchSettings.edgeInsets.vertical * PDF_TO_CSS_UNITS * patternScale,
-    horizontal:
-      stitchSettings.edgeInsets.horizontal * PDF_TO_CSS_UNITS * patternScale,
-  };
-  const insetWidth = `${tileWidth - cssEdgeInsets.horizontal}px`;
-  const insetHeight = `${tileHeight - cssEdgeInsets.vertical}px`;
+  const overlapping =
+    stitchSettings.edgeInsets.horizontal !== 0 ||
+    stitchSettings.edgeInsets.vertical !== 0 ||
+    hasPageOffsets(stitchSettings);
+
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  function handlePointerUp(page: number, e: React.PointerEvent) {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (!tileAssembly.picking || page <= 0 || !start) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) return;
+    tileAssembly.setSelectedPage(page);
+  }
 
   return (
     <Document
@@ -176,32 +175,30 @@ export default function PdfViewer({
     >
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: `repeat(${columns}, max-content)`,
-          gridTemplateRows: `repeat(${rows}, max-content)`,
-          gridAutoFlow:
-            stitchSettings.lineDirection == LineDirection.Row
-              ? "column"
-              : "row",
-          marginRight: cssEdgeInsets.horizontal,
-          marginBottom: cssEdgeInsets.vertical,
+          position: "relative",
+          width: `${layout.width * cssScale}px`,
+          height: `${layout.height * cssScale}px`,
           filter: filter,
         }}
       >
-        {pages.map((value, index) => {
+        {layout.tiles.map((tile, index) => {
+          const v = tile.visible;
           return (
             <div
               key={keys[index]}
+              onPointerDown={(e) => {
+                pointerStart.current = { x: e.clientX, y: e.clientY };
+              }}
+              onPointerUp={(e) => handlePointerUp(tile.page, e)}
               style={{
-                width: insetWidth,
-                height: insetHeight,
-                mixBlendMode:
-                  cssEdgeInsets.horizontal == 0 && cssEdgeInsets.vertical == 0
-                    ? "normal"
-                    : "darken",
+                ...tileStyle(tile, cssScale),
+                clipPath: stitchSettings.trim
+                  ? `inset(${v.y * cssScale}px ${(tile.width - v.x - v.width) * cssScale}px ${(tile.height - v.y - v.height) * cssScale}px ${v.x * cssScale}px)`
+                  : undefined,
+                mixBlendMode: overlapping ? "darken" : "normal",
               }}
             >
-              {value != 0 && (
+              {tile.page != 0 && (
                 <RenderContext.Provider
                   value={{
                     erosions: lineThickness,
@@ -213,7 +210,7 @@ export default function PdfViewer({
                 >
                   <Page
                     scale={PDF_TO_CSS_UNITS * patternScale}
-                    pageNumber={value}
+                    pageNumber={tile.page}
                     renderMode="custom"
                     customRenderer={CustomRenderer}
                     customTextRenderer={customTextRenderer}
@@ -226,6 +223,13 @@ export default function PdfViewer({
             </div>
           );
         })}
+        <TileOverlay
+          layout={layout}
+          cssScale={cssScale}
+          showSeams={tileAssembly.showSeams}
+          selectedPage={tileAssembly.picking ? tileAssembly.selectedPage : null}
+          seamReports={tileAssembly.seamReports}
+        />
       </div>
     </Document>
   );
@@ -255,18 +259,4 @@ function pageSizeReducer(
   const newState = new Map(state);
   newState.set(pageNumber, { width, height });
   return newState;
-}
-
-function getTileSize(
-  pages: number[],
-  pageSizes: Map<number, { width: number; height: number }>,
-  patternScale: number,
-): [number, number] {
-  let tileWidth = 0;
-  let tileHeight = 0;
-  for (const page of pages) {
-    tileWidth = Math.max(tileWidth, pageSizes.get(page)?.width ?? 0);
-    tileHeight = Math.max(tileHeight, pageSizes.get(page)?.height ?? 0);
-  }
-  return [tileWidth * patternScale, tileHeight * patternScale];
 }

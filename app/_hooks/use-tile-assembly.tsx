@@ -11,6 +11,13 @@ import {
   useState,
 } from "react";
 import type { SeamReport } from "@/_lib/tile-detect";
+import type { StitchSettings } from "@/_lib/interfaces/stitch-settings";
+
+export interface TileHistoryEntry {
+  /** Translation key of the automatic change that can be undone */
+  label: string;
+  settings: StitchSettings;
+}
 
 const SEAM_OVERLAY_KEY = "tileSeamOverlay";
 
@@ -28,6 +35,9 @@ export interface TileAssembly {
   setShowSeams: (show: boolean) => void;
   seamReports: SeamReport[];
   setSeamReports: (reports: SeamReport[]) => void;
+  /** Stitch settings before each automatic change, newest last */
+  history: TileHistoryEntry[];
+  setHistory: (history: TileHistoryEntry[]) => void;
 }
 
 const noop = () => {};
@@ -43,6 +53,8 @@ const TileAssemblyContext = createContext<TileAssembly>({
   setShowSeams: noop,
   seamReports: [],
   setSeamReports: noop,
+  history: [],
+  setHistory: noop,
 });
 
 export function TileAssemblyProvider({
@@ -57,6 +69,7 @@ export function TileAssemblyProvider({
   const [picking, setPicking] = useState(false);
   const [showSeams, setShowSeamsState] = useState(false);
   const [seamReports, setSeamReports] = useState<SeamReport[]>([]);
+  const [history, setHistory] = useState<TileHistoryEntry[]>([]);
 
   useEffect(() => {
     setShowSeamsState(localStorage.getItem(SEAM_OVERLAY_KEY) === "true");
@@ -66,6 +79,7 @@ export function TileAssemblyProvider({
   useEffect(() => {
     setSelectedPage(null);
     setSeamReports([]);
+    setHistory([]);
   }, [fileName]);
 
   const setShowSeams = useCallback((show: boolean) => {
@@ -85,8 +99,10 @@ export function TileAssemblyProvider({
       setShowSeams,
       seamReports,
       setSeamReports,
+      history,
+      setHistory,
     }),
-    [pdf, selectedPage, picking, showSeams, setShowSeams, seamReports],
+    [pdf, selectedPage, picking, showSeams, setShowSeams, seamReports, history],
   );
 
   return (

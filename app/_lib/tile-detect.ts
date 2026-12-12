@@ -220,7 +220,7 @@ export function extractPaths(
             case OPS.closePath:
               if (current) {
                 current.closed = true;
-                const first = current.points[0];
+                const first: Pt = (current as Subpath).points[0];
                 current = { points: [first], closed: false, curved: false };
                 pending.push(current);
               }
