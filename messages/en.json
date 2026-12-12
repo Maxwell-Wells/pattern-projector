@@ -185,7 +185,27 @@
       "translate": "Translate this tool into more languages using <weblateLink>Weblate</weblateLink>.",
       "feedback": "Feedback and feature requests are welcome!"
     },
-    "contact": "Contact"
+    "contact": "Contact",
+    "guidance": {
+      "title": "Guidance and Teaching",
+      "description": "Optional help for beginners and teachers. None of it ever covers the projection with a pop-up.",
+      "help": {
+        "title": "Help panel (?)",
+        "description": "Opens a side panel with the step-by-step beginner guide, the glossary and the warning settings. Experts can turn the guide off for good in the panel's settings."
+      },
+      "warnings": {
+        "title": "Warnings",
+        "description": "Small badges point out classic mistakes while projecting: a pattern scale that isn't 1, a mirrored pattern, a calibration you haven't checked this session, very thick lines, a grainline that isn't straight, or an SVG whose size had to be guessed. Each badge explains why it matters, can be dismissed, and can be silenced for good."
+      },
+      "teaching": {
+        "title": "Teaching mode",
+        "description": "Draw on the pattern with a pen or highlighter. Drawings stick to the pattern when it moves. Save sets of drawings as slides in a lesson for this file and step through them, or use the spotlight to dim everything except the area around the pointer."
+      }
+    },
+    "glossary": {
+      "title": "Glossary",
+      "description": "Short explanations of sewing and projector terms. Type to search."
+    }
   },
   "InstallButton": {
     "title": "Install App",
@@ -195,9 +215,9 @@
     "ok": "OK"
   },
   "Mail": {
-      "title": "You've got mail",
-      "donate": "Donate"
-    },
+    "title": "You've got mail",
+    "donate": "Donate"
+  },
   "Troubleshooting": {
     "notMatching": "Lines not matching your mat?",
     "title": "Calibration Troubleshooting",
@@ -337,5 +357,418 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "Guide": {
+    "panelTitle": "Help",
+    "open": "Open help and glossary (?)",
+    "close": "Close help panel",
+    "collapse": "Collapse panel",
+    "expand": "Expand help panel",
+    "tabGuide": "Guide",
+    "tabGlossary": "Glossary",
+    "tabSettings": "Settings",
+    "offerTitle": "New to projector sewing?",
+    "offerDescription": "A short step-by-step guide walks you from choosing a size to labelling your cut pieces. You can skip it at any time.",
+    "offerStart": "Start the guide",
+    "offerNo": "No thanks, I know the workflow",
+    "beforeCalibration": "The guide starts once your projector is calibrated. Drag the grid corners to match your mat, enter its width and height, then press Project.",
+    "calibrationHelp": "How to calibrate",
+    "noFile": "Open a pattern to follow the guide with it.",
+    "stepOf": "Step {step} of {total}",
+    "previous": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "finished": "All done! Your pieces are cut, marked and labelled. Happy sewing.",
+    "startOver": "Start over",
+    "skip": "Skip guide",
+    "turnOff": "Turn the guide off",
+    "termHint": "Tap an underlined word to see what it means.",
+    "openInGlossary": "Open in glossary",
+    "closeTerm": "Close definition",
+    "steps": {
+      "size": {
+        "title": "Choose a size",
+        "body": "Compare your body measurements with the pattern's size chart; for most garments, pick by bust or hip and leave the <ease>ease</ease> the designer built in. Many PDF patterns put each size on its own <layers>layer</layers>: show only your size so you cut the right line.",
+        "checks": {
+          "measured": "I compared my measurements with the size chart",
+          "chosen": "I picked a size (or sizes to blend between)",
+          "layers": "Only my size's layer is showing"
+        },
+        "openLayers": "Open the layer menu"
+      },
+      "fabric": {
+        "title": "Prepare the fabric",
+        "body": "<preWash>Pre-wash</preWash> fabric the way you'll wash the garment so it shrinks now, not later. <press>Press</press> out wrinkles and fold creases. Find the <grain>grain</grain>: the <selvage>selvage</selvage> runs along it. Decide which is the <rightSide>right side</rightSide>.",
+        "checks": {
+          "preWash": "Pre-washed and dried",
+          "press": "Pressed flat",
+          "grain": "Found the selvage and straightened the grain",
+          "rightSide": "Know which side is the right side"
+        }
+      },
+      "verify": {
+        "title": "Check the calibration",
+        "body": "Before cutting, make sure the projection is <trueScale>true to size</trueScale>. Show the grid or paper sheet overlay and measure it on the mat with a tape measure, at the centre and at the edges. If it's off, go back and recalibrate.",
+        "checks": {
+          "overlay": "Showed the grid or paper overlay",
+          "measured": "Measured it with a tape measure, centre and edges",
+          "verified": "It matches"
+        },
+        "showGrid": "Show the grid",
+        "hideGrid": "Hide the grid",
+        "showPaper": "Show the paper sheet",
+        "hidePaper": "Hide the paper sheet",
+        "markVerified": "Calibration checked",
+        "verified": "Checked this session",
+        "recalibrate": "Recalibrate"
+      },
+      "layout": {
+        "title": "Lay out the pieces",
+        "body": "Lay the fabric with the <selvage>selvage</selvage> along the edge of the mat. Every piece's <grainline>grainline</grainline> must be parallel to the selvage: draw a line along it with the line tool and press Align to center. Pieces marked <onTheFold>cut on the fold</onTheFold> go against the <fold>fold</fold>; use flip lines to unfold them.",
+        "checks": {
+          "selvage": "Selvage lies straight along the mat",
+          "grainline": "Grainline is parallel to the selvage",
+          "fold": "Fold pieces sit on the fold"
+        },
+        "lineTool": "Draw a grainline",
+        "flipLines": "Show flip lines"
+      },
+      "cut": {
+        "title": "Cut",
+        "body": "Hold the fabric still with <patternWeights>pattern weights</patternWeights>. Cut along the <cutLine>cut line</cutLine>, through the middle of the projected line. Cutting a <cutPair>pair</cutPair>? Cut on doubled fabric, or flip the pattern for the second piece. Use magnify to see fine lines.",
+        "checks": {
+          "weights": "Fabric is weighted and won't shift",
+          "cutLine": "Cut through the middle of the line",
+          "pairs": "Cut the right number of pieces, mirrored where needed"
+        }
+      },
+      "mark": {
+        "title": "Mark notches and dots",
+        "body": "Before moving the fabric, transfer the <notch>notches</notch> and <dot>dots</dot>. Snip notches a few millimetres into the <seamAllowance>seam allowance</seamAllowance>, never past it. Mark dots with <markingTools>chalk or a pen</markingTools>, or a <tailorsTack>tailor's tack</tailorsTack>, on the <wrongSide>wrong side</wrongSide>.",
+        "checks": {
+          "notches": "Notches snipped or marked",
+          "dots": "Dots and placement marks transferred"
+        }
+      },
+      "label": {
+        "title": "Label the pieces",
+        "body": "Many pieces look alike once cut. Put a sticky label or chalk mark with the piece name and size on the <wrongSide>wrong side</wrongSide> of each piece, then stack pieces by garment.",
+        "checks": {
+          "labels": "Every piece is labelled",
+          "stack": "Pieces are stacked by garment"
+        }
+      }
+    },
+    "settings": {
+      "guideTitle": "Beginner guide",
+      "guideOn": "Show the beginner guide",
+      "guideOffNote": "The guide is off. Turn it back on any time here.",
+      "warningsTitle": "Warnings",
+      "warningsDescription": "Silenced warnings are never shown again on this device.",
+      "silenced": "Silenced",
+      "unsilence": "Show again",
+      "unsilenceAll": "Show all warnings again",
+      "noneSilenced": "No warnings are silenced."
+    }
+  },
+  "Warnings": {
+    "region": "Warnings",
+    "dismiss": "Dismiss",
+    "silence": "Don't warn again",
+    "why": "Why?",
+    "hideWhy": "Hide",
+    "calibrationUnverified": {
+      "title": "Calibration not checked",
+      "why": "You haven't measured the projection this session. A calibration that is off by a few millimetres makes every piece that much wrong. Show the grid or paper sheet overlay and measure it with a tape measure.",
+      "action": "I checked it"
+    },
+    "scaleNotOne": {
+      "title": "Pattern scale is {scale}×",
+      "why": "The pattern isn't projected at true size, so pieces will be {scale} times their real size. Only use a scale other than 1 on purpose, for example to correct a file you have measured. The scale stays shown on the projection.",
+      "action": "Reset to 1"
+    },
+    "mirrored": {
+      "title": "Pattern is mirrored",
+      "why": "You're seeing the pattern's wrong side. That's right for the second piece of a pair, but a single piece cut mirrored won't fit its neighbours. Check which side of the fabric is up.",
+      "action": "Flip back"
+    },
+    "thickLines": {
+      "title": "Very thick lines ({px}px)",
+      "why": "Thick lines spread out on both sides of the true line, so it's hard to tell where to cut, and cutting along one edge makes pieces bigger or smaller. Cut through the middle of the line, or use a thinner line weight."
+    },
+    "grainlineOff": {
+      "title": "Grainline {degrees}° off",
+      "why": "The selected line isn't horizontal. If it's the grainline and the selvage runs along the mat, the piece will be cut off-grain, and it will twist or hang badly. Press Align to center to straighten it.",
+      "action": "Align to center"
+    },
+    "svgAssumedDpi": {
+      "title": "SVG size assumed ({dpi} DPI)",
+      "why": "This SVG doesn't say how big it is, so its size depends on the DPI it was exported at. If the DPI is wrong, the whole pattern is the wrong size. Measure a known line, like a test square, before cutting.",
+      "action": "Open scale menu"
+    }
+  },
+  "Teaching": {
+    "toggleOn": "Start teaching mode",
+    "toggleOff": "Exit teaching mode",
+    "toolbar": "Teaching tools",
+    "move": "Move pattern",
+    "pen": "Pen",
+    "highlighter": "Highlighter",
+    "spotlight": "Spotlight",
+    "spotlightSize": "Spotlight size",
+    "color": "Colour",
+    "colorTheme": "Line colour",
+    "colors": {
+      "#ef4444": "Red",
+      "#3b82f6": "Blue",
+      "#eab308": "Yellow",
+      "#22c55e": "Green",
+      "#d946ef": "Pink"
+    },
+    "undo": "Undo last stroke",
+    "clear": "Clear this slide",
+    "slide": "Slide {current} of {total}",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "addSlide": "Add a new slide",
+    "deleteSlide": "Delete this slide",
+    "saveLesson": "Save lesson",
+    "saved": "Saved",
+    "unsaved": "Unsaved changes",
+    "revert": "Go back to the saved lesson",
+    "noFile": "Open a pattern to save a lesson for it."
+  },
+  "Glossary": {
+    "title": "Glossary",
+    "search": "Search terms",
+    "searchPlaceholder": "Search, e.g. bias or selvage",
+    "noResults": "No terms match \"{query}\".",
+    "alsoCalled": "Also called: {aliases}",
+    "diagram": "Diagram: {term}",
+    "count": "{count, plural, one {# term} other {# terms}}",
+    "diagramLabels": {
+      "selvage": "selvage",
+      "grain": "grain",
+      "crossGrain": "cross-grain",
+      "bias": "bias 45°",
+      "fold": "fold",
+      "cutLine": "cut line",
+      "seamLine": "seam line",
+      "allowance": "allowance",
+      "rightSide": "right side",
+      "wrongSide": "wrong side",
+      "body": "body",
+      "garment": "garment",
+      "ease": "ease",
+      "left": "left",
+      "right": "right"
+    },
+    "terms": {
+      "grain": {
+        "term": "Grain",
+        "definition": "The direction the threads run in woven fabric. The lengthwise grain runs parallel to the selvage and stretches least, so most pieces are cut with it running up and down the body.",
+        "aliases": "straight grain, lengthwise grain, warp"
+      },
+      "grainline": {
+        "term": "Grainline",
+        "definition": "The long arrow printed on a pattern piece. Place it parallel to the selvage so the piece is cut on grain.",
+        "aliases": "grain line, grain arrow"
+      },
+      "crossGrain": {
+        "term": "Cross-grain",
+        "definition": "The direction across the fabric, from selvage to selvage, at 90° to the lengthwise grain. It has a little more stretch than the lengthwise grain.",
+        "aliases": "crosswise grain, weft"
+      },
+      "bias": {
+        "term": "Bias",
+        "definition": "Any diagonal direction across the grain. True bias is at 45°, where woven fabric stretches and drapes the most. Used for bias binding and fluid skirts.",
+        "aliases": "true bias, on the bias"
+      },
+      "selvage": {
+        "term": "Selvage",
+        "definition": "The finished edges along the length of the fabric that don't fray, often printed with the maker's name. They show the direction of the lengthwise grain.",
+        "aliases": "selvedge, self edge"
+      },
+      "nap": {
+        "term": "Nap",
+        "definition": "Fabric with a pile or sheen that looks different depending on direction, like velvet, corduroy or satin. All pieces must be cut facing the same way.",
+        "aliases": "pile, with nap"
+      },
+      "directionalPrint": {
+        "term": "Directional print",
+        "definition": "A print with an up and a down, such as trees or animals. Like napped fabric, every piece must be cut facing the same way.",
+        "aliases": "one-way print, one way design"
+      },
+      "rightSide": {
+        "term": "Right side",
+        "definition": "The side of the fabric that will be seen on the outside of the finished garment. Pattern instructions say \"right sides together\" when sewing seams.",
+        "aliases": "RS, face, public side"
+      },
+      "wrongSide": {
+        "term": "Wrong side",
+        "definition": "The back of the fabric, which ends up on the inside of the garment. Markings and labels usually go here.",
+        "aliases": "WS, back"
+      },
+      "fold": {
+        "term": "Fold",
+        "definition": "Fabric folded in half along its length, usually with the selvages together and right sides facing. Cutting on doubled fabric gives two mirrored pieces at once.",
+        "aliases": "folded fabric, double layer"
+      },
+      "onTheFold": {
+        "term": "Cut on the fold",
+        "definition": "A piece marked \"place on fold\" is only half drawn. Put its straight edge exactly on the fold of the fabric so it opens into one symmetrical piece. With a projector, cut up to the fold line, then flip the pattern along it.",
+        "aliases": "place on fold, fold line"
+      },
+      "notch": {
+        "term": "Notch",
+        "definition": "A small triangle or line on the cut line that shows which edges join and where. Match notches when sewing. Snip or mark them, staying inside the seam allowance.",
+        "aliases": "notches, balance mark"
+      },
+      "dot": {
+        "term": "Dot",
+        "definition": "A circle or dot inside the pattern showing a point such as a dart tip, pocket placement or where to stop stitching. Transfer it to the fabric with chalk or a tack.",
+        "aliases": "drill hole, circle, placement mark"
+      },
+      "ease": {
+        "term": "Ease",
+        "definition": "The difference between your body measurements and the finished garment. Wearing ease lets you move; design ease adds style, like a loose fit.",
+        "aliases": "wearing ease, design ease"
+      },
+      "seamAllowance": {
+        "term": "Seam allowance",
+        "definition": "The strip of fabric between the cut line and the seam line. Common widths are 1.5 cm, 1 cm, 5/8 in. and 1/4 in.",
+        "aliases": "SA, allowance"
+      },
+      "seamLine": {
+        "term": "Seam line",
+        "definition": "The line you stitch along. On most home sewing patterns it isn't drawn; it lies one seam allowance inside the cut line.",
+        "aliases": "stitching line, sewing line"
+      },
+      "cutLine": {
+        "term": "Cut line",
+        "definition": "The outer line of a pattern piece, where you cut. On multi-size patterns each size has its own cut line.",
+        "aliases": "cutting line"
+      },
+      "interfacing": {
+        "term": "Interfacing",
+        "definition": "An extra layer that stiffens or supports parts like collars, cuffs and facings. Fusible interfacing is ironed on; sew-in interfacing is stitched.",
+        "aliases": "fusible, stabilizer, interlining"
+      },
+      "dart": {
+        "term": "Dart",
+        "definition": "A folded, stitched wedge that shapes flat fabric around curves such as the bust or waist. The pattern shows its legs and tip.",
+        "aliases": "darts"
+      },
+      "pleat": {
+        "term": "Pleat",
+        "definition": "A fold of fabric pressed or stitched in place to control fullness. Pleat lines are matched on the fabric before sewing.",
+        "aliases": "pleats, tuck"
+      },
+      "gathering": {
+        "term": "Gathering",
+        "definition": "Pulling up rows of long stitches to fit a longer edge to a shorter one, as in a gathered skirt.",
+        "aliases": "gather, gathers"
+      },
+      "hem": {
+        "term": "Hem",
+        "definition": "The finished lower edge of a garment or sleeve. The hem allowance is the extra fabric turned up to make it.",
+        "aliases": "hem allowance"
+      },
+      "facing": {
+        "term": "Facing",
+        "definition": "A shaped piece sewn to an edge such as a neckline or armhole, then turned inside to finish it neatly.",
+        "aliases": "facings"
+      },
+      "lining": {
+        "term": "Lining",
+        "definition": "A separate inner layer, usually of smooth fabric, that hides seams and helps a garment slide on.",
+        "aliases": "lined"
+      },
+      "staystitch": {
+        "term": "Staystitch",
+        "definition": "A line of stitching just inside the seam line on curved or bias edges, sewn right after cutting so they don't stretch out of shape.",
+        "aliases": "stay stitch, staystitching"
+      },
+      "press": {
+        "term": "Press",
+        "definition": "Lifting and lowering the iron rather than sliding it, so the fabric doesn't stretch. Fabric is pressed before cutting and seams are pressed while sewing.",
+        "aliases": "pressing, iron"
+      },
+      "preWash": {
+        "term": "Pre-wash",
+        "definition": "Washing and drying fabric before cutting, the way you'll wash the finished garment, so it shrinks before it's cut rather than after.",
+        "aliases": "prewash, pre-shrink, preshrink"
+      },
+      "shrinkage": {
+        "term": "Shrinkage",
+        "definition": "How much fabric gets smaller when washed or pressed. Natural fibres such as cotton and linen can shrink several percent.",
+        "aliases": "shrink"
+      },
+      "layers": {
+        "term": "Layers",
+        "definition": "Many PDF patterns put each size on its own layer. Hiding the other sizes makes your cut line much easier to see.",
+        "aliases": "PDF layers, size layers, OCG"
+      },
+      "grading": {
+        "term": "Grading between sizes",
+        "definition": "Blending from one size to another, for example a size 12 at the bust and 14 at the hip, by drawing a smooth line between the two cut lines.",
+        "aliases": "blending sizes, grade"
+      },
+      "lengthenShorten": {
+        "term": "Lengthen/shorten line",
+        "definition": "A pair of lines on a piece showing where to add or remove length without changing its shape. The line tool's \"move pattern by line length\" helps here.",
+        "aliases": "adjustment line"
+      },
+      "cutPair": {
+        "term": "Cut a pair",
+        "definition": "Two mirror-image pieces, such as a left and right sleeve. Cut on folded fabric, or flip the pattern between the two pieces when cutting single layer.",
+        "aliases": "cut 2, mirrored piece, cut 1 + 1 reversed"
+      },
+      "singleLayer": {
+        "term": "Single layer",
+        "definition": "Cutting through one layer of fabric. More accurate on slippery, printed or plaid fabrics, but you must remember to mirror pieces cut in pairs.",
+        "aliases": "single ply"
+      },
+      "woven": {
+        "term": "Woven fabric",
+        "definition": "Fabric made of threads crossing at right angles, such as cotton poplin or denim. It frays at cut edges and stretches mostly on the bias.",
+        "aliases": "woven"
+      },
+      "knit": {
+        "term": "Knit fabric",
+        "definition": "Fabric made of interlocking loops, such as jersey. It stretches, usually most across the grain, and doesn't fray much.",
+        "aliases": "jersey, stretch fabric"
+      },
+      "rotaryCutter": {
+        "term": "Rotary cutter",
+        "definition": "A round blade on a handle, rolled along the cut line on a cutting mat. Very accurate with a projector, because the fabric doesn't need to be lifted.",
+        "aliases": "rotary blade"
+      },
+      "patternWeights": {
+        "term": "Pattern weights",
+        "definition": "Small heavy objects that hold fabric still while you cut. With a projector they replace pins.",
+        "aliases": "weights"
+      },
+      "tailorsTack": {
+        "term": "Tailor's tack",
+        "definition": "A loose loop of thread through both layers of fabric that marks a dot without leaving ink.",
+        "aliases": "tailor tack, thread tracing"
+      },
+      "markingTools": {
+        "term": "Marking tools",
+        "definition": "Chalk, washable or heat-erasable pens, and tracing wheels used to transfer marks. Test them on a scrap first.",
+        "aliases": "chalk, fabric marker, marking pen"
+      },
+      "calibration": {
+        "term": "Calibration",
+        "definition": "Matching the projected image to the real size of your mat, so lines are projected at true scale. Done by dragging the grid corners onto the mat's markings.",
+        "aliases": "calibrate"
+      },
+      "trueScale": {
+        "term": "True scale",
+        "definition": "Projected at exactly the size printed. Check it by measuring a known distance, such as the grid or a test square, with a tape measure.",
+        "aliases": "test square, actual size, 100%"
+      }
+    }
   }
 }
