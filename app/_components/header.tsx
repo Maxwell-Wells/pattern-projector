@@ -53,7 +53,12 @@ import { ModalTitle } from "./modal/modal-title";
 import { ModalText } from "./modal/modal-text";
 import { ModalActions } from "./modal/modal-actions";
 import { Button } from "./buttons/button";
-import { useTransformerContext } from "@/_hooks/use-transform-context";
+import {
+  useHistoryContext,
+  useTransformerContext,
+} from "@/_hooks/use-transform-context";
+import UndoIcon from "@/_icons/undo-icon";
+import RedoIcon from "@/_icons/redo-icon";
 import { DropdownIconButton } from "./buttons/dropdown-icon-button";
 import MarkAndMeasureIcon from "@/_icons/mark-and-measure-icon";
 import FlippedPatternIcon from "@/_icons/flipped-pattern-icon";
@@ -152,6 +157,7 @@ export default function Header({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
   const transformer = useTransformerContext();
+  const history = useHistoryContext();
   const t = useTranslations("Header");
 
   const fileInputClassNames = useMemo(() => {
@@ -530,6 +536,16 @@ export default function Header({
             </Tooltip>
           </div>
           <div className={`flex items-center gap-1 ${visible(!isCalibrating)}`}>
+            <Tooltip description={t("undo")}>
+              <IconButton onClick={history.undo} disabled={!history.canUndo}>
+                <UndoIcon ariaLabel={t("undo")} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip description={t("redo")}>
+              <IconButton onClick={history.redo} disabled={!history.canRedo}>
+                <RedoIcon ariaLabel={t("redo")} />
+              </IconButton>
+            </Tooltip>
             <Tooltip description={t("flipHorizontal")}>
               <IconButton
                 onClick={handleFlipHorizontal}
@@ -558,8 +574,7 @@ export default function Header({
               <IconButton
                 disabled={zoomedOut || magnifying}
                 onClick={() => {
-                  transformer.reset();
-                  transformer.recenter(
+                  transformer.resetAndRecenter(
                     getCalibrationCenterPoint(width, height, unitOfMeasure),
                     layoutWidth,
                     layoutHeight,

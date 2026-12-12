@@ -5,6 +5,7 @@ import {
   useEffect,
   SetStateAction,
   Dispatch,
+  useRef,
 } from "react";
 
 import {
@@ -49,7 +50,6 @@ export default function Draggable({
   layoutHeight,
   calibrationCenter,
   menuStates,
-  file,
 }: {
   children: ReactNode;
   perspective: Matrix;
@@ -69,13 +69,15 @@ export default function Draggable({
   layoutHeight: number;
   calibrationCenter: Point;
   menuStates: MenuStates;
-  file: File | null;
 }) {
   const [dragStart, setDragStart] = useState<Point | null>(null);
   const [transformStart, setTransformStart] = useState<Matrix | null>(null);
 
   const transform = useTransformContext();
   const transformer = useTransformerContext();
+  // Each drag gets its own key so the whole drag is one undo step.
+  const panCount = useRef(0);
+  const panKey = useRef("");
 
   const quarterInchPx = CSS_PIXELS_PER_INCH / 4;
   const halfCmPx = CSS_PIXELS_PER_INCH / 2.54 / 2;
@@ -84,7 +86,8 @@ export default function Draggable({
     !isCalibrating,
     unitOfMeasure === IN ? quarterInchPx : halfCmPx,
     (matrix) => {
-      transformer.setLocalTransform(matrix.mmul(transform));
+      // Consecutive nudges within a second are one undo step.
+      transformer.setLocalTransform(matrix.mmul(transform), { key: "nudge" });
     },
   );
 
@@ -113,7 +116,10 @@ export default function Draggable({
       const tx = dest.x - dragStart.x;
       const ty = dest.y - dragStart.y;
       const vec = { x: tx, y: ty };
-      transformer.setLocalTransform(translate(vec).mmul(transformStart));
+      transformer.setLocalTransform(translate(vec).mmul(transformStart), {
+        key: panKey.current,
+        windowMs: Infinity,
+      });
     }
   }
 
@@ -146,6 +152,7 @@ export default function Draggable({
       });
       setZoomedOut(false);
     } else {
+      panKey.current = `pan-${++panCount.current}`;
       setDragStart(pt);
       setTransformStart(transform.clone());
     }
@@ -204,10 +211,6 @@ export default function Draggable({
     calibrationTransform,
     setRestoreTransforms,
   ]);
-
-  useEffect(() => {
-    transformer.setLocalTransform(Matrix.identity(3));
-  }, [file]);
 
   useEffect(() => {
     if (!magnifying && !zoomedOut && restoreTransforms !== null) {

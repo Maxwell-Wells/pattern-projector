@@ -7,9 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y, or the header buttons) for moving, rotating, flipping, centring, pattern scale and line tool changes, including adding and deleting lines
+- Autosave and crash recovery: the last opened file is kept on this device and reopened after a reload, with its position, lines, scale and undo history
+- A small, dismissible "Restored previous session" notice
+
 ### Changed
 
 - YouTube videos are click-to-load (via youtube-nocookie.com) instead of loading on page open, and the Buy Me a Coffee widget script is removed. The donation links remain as plain links; no third-party requests are made until you click.
+
+### Fixed
+
+- Line tool lines are saved per file and restored when the file is reopened (they were lost on reload)
+- The pattern's position and pattern scale are restored when a file is reopened
 
 ### Removed
 

@@ -6,6 +6,7 @@ import Tooltip from "@/_components/tooltip/tooltip";
 import KeyboardArrowRightIcon from "@/_icons/keyboard-arrow-right";
 import DeleteIcon from "@/_icons/delete-icon";
 import {
+  useLinesContext,
   useTransformContext,
   useTransformerContext,
 } from "@/_hooks/use-transform-context";
@@ -20,20 +21,12 @@ import { subtract } from "@/_lib/point";
 import { MenuStates, sideMenuOpen } from "@/_lib/menu-states";
 
 export default function LineMenu({
-  selectedLine,
-  setSelectedLine,
-  lines,
-  setLines,
   handleDeleteLine,
   gridCenter,
   setMeasuring,
   menusHidden,
   menuStates,
 }: {
-  selectedLine: number;
-  setSelectedLine: Dispatch<SetStateAction<number>>;
-  lines: Line[];
-  setLines: Dispatch<SetStateAction<Line[]>>;
   handleDeleteLine: () => void;
   gridCenter: Point;
   setMeasuring: Dispatch<SetStateAction<boolean>>;
@@ -43,6 +36,8 @@ export default function LineMenu({
   const t = useTranslations("MeasureCanvas");
   const transformer = useTransformerContext();
   const transform = useTransformContext();
+  const { lines, selectedLine, setSelectedLine, translateWithLines } =
+    useLinesContext();
 
   const selected = selectedLine >= 0 ? lines[selectedLine] : undefined;
   const matLine = selectedLine >= 0 ? getMatLine(selectedLine) : undefined;
@@ -140,13 +135,11 @@ export default function LineMenu({
         description={t("translate")}
         Icon={ShiftIcon}
         onClick={() => {
-          if (matLine) {
-            transformer.translate(subtract(matLine[1], matLine[0]));
-            if (selected) {
-              const newLines = lines.slice();
-              newLines[selectedLine] = [selected[1], selected[0]];
-              setLines(newLines);
-            }
+          if (matLine && selected) {
+            // Move and flip the line's direction as a single undo step.
+            const newLines = lines.slice();
+            newLines[selectedLine] = [selected[1], selected[0]];
+            translateWithLines(subtract(matLine[1], matLine[0]), newLines);
           }
         }}
       />

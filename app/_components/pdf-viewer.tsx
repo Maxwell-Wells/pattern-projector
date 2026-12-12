@@ -111,7 +111,8 @@ export default function PdfViewer({
       height,
     });
     if (pageCount === 1) {
-      transformer.recenter(gridCenter, width, height);
+      // Only centres a newly opened file; a restored position is kept.
+      transformer.autoCenter(gridCenter, width, height);
     }
   }
 
