@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Companion controller (remote): a second window on the same device or a phone on the same Wi-Fi can drive the projector with large buttons (next/previous line, mark cut, nudge, rotate, flip, recentre, invert, grid, magnify, zoom out) and shows a live, pinch-zoomable picture of the mat. Open it from "Connect remote" in the header. No server is involved: windows talk over BroadcastChannel, phones over a WebRTC data channel paired by QR codes (local network only, host candidates, no STUN). See docs/companion-controller.md.
+- Dependency-free QR code encoder and a versioned, unit-tested remote message protocol
+
+### Changed
+
+- Header rotate/flip/recentre handlers moved into a shared hook used by both the header and the remote
+
 ## [1.3.0] - 2025-06-25
 
 ### Added

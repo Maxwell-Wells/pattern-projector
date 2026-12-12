@@ -131,6 +131,11 @@ export default function RemoteHostProvider({
 
   const [modalOpen, setModalOpen] = useState(false);
   const [controlsEnabled, setControlsEnabled] = useState(true);
+  // Feature detection must wait for the client to match server rendering.
+  const [support, setSupport] = useState({ broadcast: false, phone: false });
+  useEffect(() => {
+    setSupport({ broadcast: broadcastSupported(), phone: webRtcSupported() });
+  }, []);
   const [broadcastPeers, setBroadcastPeers] = useState(0);
   const [phoneStatus, setPhoneStatus] = useState<LinkStatus | "none">("none");
 
@@ -410,8 +415,8 @@ export default function RemoteHostProvider({
       phoneStatus,
       controlsEnabled,
       setControlsEnabled,
-      canBroadcast: broadcastSupported(),
-      canPhone: webRtcSupported(),
+      canBroadcast: support.broadcast,
+      canPhone: support.phone,
       openModal: () => setModalOpen(true),
       closeModal: () => setModalOpen(false),
       pairPhone,
@@ -425,6 +430,7 @@ export default function RemoteHostProvider({
       pairPhone,
       submitAnswer,
       disconnectPhone,
+      support,
     ],
   );
 
