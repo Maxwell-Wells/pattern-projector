@@ -25,8 +25,8 @@ export const MAX_COMMAND_AGE_MS = 3000;
 export const MAX_NUDGE_MM = 50;
 /** Step sizes offered by the remote's nudge control. */
 export const NUDGE_STEPS_MM = [1, 2, 5, 10, 25];
-/** Upper bound for the base64 thumbnail payload (characters). */
-export const MAX_THUMB_CHARS = 400_000;
+/** Upper bound for the base64 thumbnail payload (characters). Kept below the 256 KiB SCTP message limit. */
+export const MAX_THUMB_CHARS = 200_000;
 
 export type Direction = -1 | 0 | 1;
 

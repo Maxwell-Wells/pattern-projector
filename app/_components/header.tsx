@@ -28,12 +28,11 @@ import Rotate90DegreesCWIcon from "@/_icons/rotate-90-degrees-cw-icon";
 import {
   DisplaySettings,
   isDarkTheme,
+  nextTheme,
   strokeColor,
-  themes,
 } from "@/_lib/display-settings";
 import { CM, IN } from "@/_lib/unit";
 import RecenterIcon from "@/_icons/recenter-icon";
-import { getCalibrationCenterPoint } from "@/_lib/geometry";
 import { visible } from "@/_components/theme/css-functions";
 import { IconButton } from "@/_components/buttons/icon-button";
 import { DropdownCheckboxIconButton } from "@/_components/buttons/dropdown-checkbox-icon-button";
@@ -53,7 +52,7 @@ import { ModalTitle } from "./modal/modal-title";
 import { ModalText } from "./modal/modal-text";
 import { ModalActions } from "./modal/modal-actions";
 import { Button } from "./buttons/button";
-import { useTransformerContext } from "@/_hooks/use-transform-context";
+import { useProjectionActions } from "@/_hooks/use-projection-actions";
 import { DropdownIconButton } from "./buttons/dropdown-icon-button";
 import MarkAndMeasureIcon from "@/_icons/mark-and-measure-icon";
 import FlippedPatternIcon from "@/_icons/flipped-pattern-icon";
@@ -151,7 +150,6 @@ export default function Header({
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
-  const transformer = useTransformerContext();
   const t = useTranslations("Header");
 
   const fileInputClassNames = useMemo(() => {
@@ -205,32 +203,17 @@ export default function Header({
     }
   }
 
-  const handleRotate90 = () => {
-    transformer.rotate(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-      90,
-    );
-  };
-
-  const handleFlipHorizontal = () => {
-    transformer.flipHorizontal(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-    );
-  };
-
-  const handleFlipVertical = () => {
-    transformer.flipVertical(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-    );
-  };
-
-  const handleRecenter = () => {
-    transformer.recenter(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-      layoutWidth,
-      layoutHeight,
-    );
-  };
+  const actions = useProjectionActions({
+    width,
+    height,
+    unitOfMeasure,
+    layoutWidth,
+    layoutHeight,
+  });
+  const handleRotate90 = actions.rotate90;
+  const handleFlipHorizontal = actions.flipHorizontal;
+  const handleFlipVertical = actions.flipVertical;
+  const handleRecenter = actions.recenter;
 
   const handleOpenMail = () => {
     setMailOpen(true);
@@ -418,11 +401,9 @@ export default function Header({
             <Tooltip description={t("invertColor")}>
               <IconButton
                 onClick={() => {
-                  const currentIdx = themes().indexOf(displaySettings.theme);
-                  const theme = themes()[(currentIdx + 1) % themes().length];
                   setDisplaySettings({
                     ...displaySettings,
-                    theme,
+                    theme: nextTheme(displaySettings.theme),
                   });
                 }}
               >
@@ -557,14 +538,7 @@ export default function Header({
             <Tooltip description={t("recenter")}>
               <IconButton
                 disabled={zoomedOut || magnifying}
-                onClick={() => {
-                  transformer.reset();
-                  transformer.recenter(
-                    getCalibrationCenterPoint(width, height, unitOfMeasure),
-                    layoutWidth,
-                    layoutHeight,
-                  );
-                }}
+                onClick={actions.resetAndRecenter}
               >
                 <RecenterIcon ariaLabel={t("recenter")} />
               </IconButton>

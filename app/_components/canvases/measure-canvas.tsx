@@ -11,6 +11,7 @@ import { Point } from "@/_lib/point";
 import Matrix, { inverse } from "ml-matrix";
 import React, {
   Dispatch,
+  MutableRefObject,
   SetStateAction,
   useEffect,
   useRef,
@@ -26,6 +27,11 @@ import { useKeyDown } from "@/_hooks/use-key-down";
 import { useKeyUp } from "@/_hooks/use-key-up";
 import { CM } from "@/_lib/unit";
 import { MenuStates } from "@/_lib/menu-states";
+import {
+  LineControls,
+  LineSummary,
+  stepSelection,
+} from "@/_lib/line-controls";
 
 export default function MeasureCanvas({
   perspective,
@@ -40,6 +46,8 @@ export default function MeasureCanvas({
   magnifying,
   menusHidden,
   menuStates,
+  lineControlsRef,
+  onLinesChange,
   children,
 }: {
   perspective: Matrix;
@@ -54,6 +62,10 @@ export default function MeasureCanvas({
   magnifying: boolean;
   menusHidden: boolean;
   menuStates: MenuStates;
+  /** Filled with handles to drive the line tool from elsewhere (remote). */
+  lineControlsRef?: MutableRefObject<LineControls | null>;
+  /** Called when the number of lines or the selected line changes. */
+  onLinesChange?: (summary: LineSummary) => void;
   children: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -205,6 +217,46 @@ export default function MeasureCanvas({
       }
     }
   }
+
+  // Expose the line tool to the remote controller. The handles always read the
+  // latest state through a ref so they stay valid between renders.
+  const latest = useRef({ lines, selectedLine, handleDeleteLine });
+  latest.current = { lines, selectedLine, handleDeleteLine };
+  useEffect(() => {
+    if (!lineControlsRef) return;
+    lineControlsRef.current = {
+      next() {
+        const { lines, selectedLine } = latest.current;
+        if (lines.length === 0) return false;
+        setSelectedLine(stepSelection(selectedLine, lines.length, 1));
+        return true;
+      },
+      prev() {
+        const { lines, selectedLine } = latest.current;
+        if (lines.length === 0) return false;
+        setSelectedLine(stepSelection(selectedLine, lines.length, -1));
+        return true;
+      },
+      cut() {
+        if (latest.current.selectedLine < 0) return false;
+        latest.current.handleDeleteLine();
+        return true;
+      },
+      snapshot() {
+        return {
+          lines: latest.current.lines,
+          selected: latest.current.selectedLine,
+        };
+      },
+    };
+    return () => {
+      lineControlsRef.current = null;
+    };
+  }, [lineControlsRef]);
+
+  useEffect(() => {
+    onLinesChange?.({ count: lines.length, selected: selectedLine });
+  }, [lines, selectedLine, onLinesChange]);
 
   useEffect(() => {
     if (measuring && selectedLine < 0 && lines.length > 0) {

@@ -29,6 +29,7 @@ import {
 } from "@/_hooks/use-transform-context";
 import { MenuStates } from "@/_lib/menu-states";
 import { inverse } from "ml-matrix";
+import { SNAPSHOT_ROOT_ATTR } from "@/_lib/projection-snapshot";
 
 export default function Draggable({
   children,
@@ -247,6 +248,7 @@ export default function Draggable({
       onPointerUp={handleOnEnd}
     >
       <div
+        {...{ [SNAPSHOT_ROOT_ATTR]: "" }}
         className={"absolute"}
         style={{
           transform: `${toMatrix3d(calibrationTransform.mmul(transform))}`,

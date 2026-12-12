@@ -108,7 +108,7 @@ describe("messages", () => {
       false,
     );
     expect(parseMessage(thumbMessage(1, 0, 10, "AAAA")).ok).toBe(false);
-    expect(parseMessage(thumbMessage(1, 10, 10, "A".repeat(500_000))).ok).toBe(
+    expect(parseMessage(thumbMessage(1, 10, 10, "A".repeat(250_000))).ok).toBe(
       false,
     );
   });
