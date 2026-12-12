@@ -276,33 +276,27 @@ export function detectCorners(
   if (n < 3) return [];
   const minAngle = options.minAngle ?? 35;
   const window = options.window ?? 8;
-  const angles = turnAngles(poly, window);
-  // A sharp single-vertex turn on a clean polygon has short neighbours, so
-  // also measure without a window and take the larger.
-  const local = turnAngles(poly, 0);
-  const score = angles.map((a, i) => Math.max(a, local[i] * 0.999));
-  const candidates: number[] = [];
-  for (let i = 0; i < n; i++) if (score[i] >= minAngle) candidates.push(i);
-  // Non-maximum suppression within the window.
+  const score = turnAngles(poly, window);
+  // Arc position of every vertex, for window distances.
+  const pos: number[] = [0];
+  for (let i = 1; i < n; i++)
+    pos.push(pos[i - 1] + distance(poly[i - 1], poly[i]));
+  const total = pos[n - 1] + distance(poly[n - 1], poly[0]);
+  const gap = (i: number, j: number) => {
+    const d = Math.abs(pos[i] - pos[j]);
+    return Math.min(d, total - d);
+  };
+  // Greedy non-maximum suppression: strongest first, nothing within the
+  // window of a kept corner (ties keep the lower index).
+  const order = score
+    .map((v, i) => i)
+    .filter((i) => score[i] >= minAngle)
+    .sort((x, y) => score[y] - score[x] || x - y);
   const keep: number[] = [];
-  for (const i of candidates) {
-    let isMax = true;
-    let acc = 0;
-    for (let k = 1; k < n && isMax; k++) {
-      const j = (i + k) % n;
-      acc += distance(poly[j], poly[(j - 1 + n) % n]);
-      if (acc > window) break;
-      if (score[j] > score[i]) isMax = false;
-    }
-    acc = 0;
-    for (let k = 1; k < n && isMax; k++) {
-      const j = (i - k + n) % n;
-      acc += distance(poly[j], poly[(j + 1) % n]);
-      if (acc > window) break;
-      if (score[j] >= score[i] && j !== i) isMax = false;
-    }
-    if (isMax) keep.push(i);
+  for (const i of order) {
+    if (keep.every((k) => gap(i, k) > window)) keep.push(i);
   }
+  keep.sort((x, y) => x - y);
   return keep;
 }
 
