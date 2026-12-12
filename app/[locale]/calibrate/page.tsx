@@ -76,6 +76,8 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import VoiceControl from "@/_components/voice/voice-control";
+import { LineToolActions } from "@/_components/menus/line-menu";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -159,6 +161,9 @@ export default function Page() {
     Number(patternScale) === 0 ? 1 : Number(patternScale);
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lineActionsRef = useRef<LineToolActions | null>(null);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
 
   const t = useTranslations("Header");
   const g = useTranslations("General");
@@ -221,6 +226,14 @@ export default function Page() {
     }
     const merged = Object.assign({}, currSettings, newSettings);
     localStorage.setItem("canvasSettings", JSON.stringify(merged));
+  }
+
+  // Shared by the header and voice commands: save the new display settings.
+  function handleDisplaySettingsChange(newSettings: DisplaySettings) {
+    setDisplaySettings(newSettings);
+    if (newSettings) {
+      updateLocalSettings(newSettings);
+    }
   }
 
   // CALLBACKS
@@ -627,6 +640,7 @@ export default function Page() {
               magnifying={magnifying}
               menusHidden={menusHidden}
               menuStates={menuStates}
+              lineActionsRef={lineActionsRef}
             >
               <Draggable
                 className={`absolute ${menusHidden && "!cursor-none"} `}
@@ -739,12 +753,7 @@ export default function Page() {
                     updateLocalSettings({ unitOfMeasure: newUnit });
                   }}
                   displaySettings={displaySettings}
-                  setDisplaySettings={(newSettings) => {
-                    setDisplaySettings(newSettings);
-                    if (newSettings) {
-                      updateLocalSettings(newSettings);
-                    }
-                  }}
+                  setDisplaySettings={handleDisplaySettingsChange}
                   layoutWidth={layoutWidth}
                   layoutHeight={layoutHeight}
                   lineThickness={lineThickness}
@@ -779,6 +788,8 @@ export default function Page() {
                   setMailOpen={setMailOpen}
                   invalidCalibration={checkIsConcave(points)}
                   file={file}
+                  onVoiceClick={() => setVoiceOpen(true)}
+                  voiceListening={voiceListening}
                 />
                 {isCalibrating && menuStates.nav && (
                   <TroubleshootingButton
@@ -818,6 +829,24 @@ export default function Page() {
                 className="absolute left-1/2 top-1/2"
               />
             ) : null}
+            <VoiceControl
+              open={voiceOpen}
+              setOpen={setVoiceOpen}
+              onListeningChange={setVoiceListening}
+              isCalibrating={isCalibrating}
+              magnifying={magnifying}
+              setMagnifying={setMagnifying}
+              zoomedOut={zoomedOut}
+              setZoomedOut={setZoomedOut}
+              displaySettings={displaySettings}
+              setDisplaySettings={handleDisplaySettingsChange}
+              unitOfMeasure={unitOfMeasure}
+              width={width}
+              height={height}
+              layoutWidth={layoutWidth}
+              layoutHeight={layoutHeight}
+              lineActionsRef={lineActionsRef}
+            />
           </Transformable>
           <SvgDpiModal
             open={svgDpiPromptOpen && svgDpi !== null}

@@ -39,6 +39,12 @@ export function themes() {
   return [Theme.Light, Theme.Green, Theme.Dark];
 }
 
+/** The theme after this one when pressing the invert button. */
+export function nextTheme(theme: Theme): Theme {
+  const all = themes();
+  return all[(all.indexOf(theme) + 1) % all.length];
+}
+
 export function isDarkTheme(theme: Theme) {
   return [Theme.Dark, Theme.Green].includes(theme);
 }

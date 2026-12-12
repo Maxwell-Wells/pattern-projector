@@ -277,6 +277,7 @@
     "magnify": "Magnify (M)",
     "zoomOut": "Zoom out (Z)",
     "mail": "Mail from Courtney",
+    "voice": "Voice commands",
     "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again."
   },
   "ScaleMenu": {

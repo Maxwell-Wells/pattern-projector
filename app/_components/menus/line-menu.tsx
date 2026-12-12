@@ -11,13 +11,21 @@ import {
 } from "@/_hooks/use-transform-context";
 import { transformLine } from "@/_lib/geometry";
 import { Line } from "@/_lib/interfaces/line";
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, MutableRefObject, SetStateAction, useEffect } from "react";
 import { Point } from "@/_lib/point";
 import FlipHorizontalIcon from "@/_icons/flip-horizontal-icon";
 import KeyboardArrowLeftIcon from "@/_icons/keyboard-arrow-left";
 import ShiftIcon from "@/_icons/shift-icon";
 import { subtract } from "@/_lib/point";
 import { MenuStates, sideMenuOpen } from "@/_lib/menu-states";
+
+/** What the line tool can do, for callers outside the menu (voice commands). Each returns false if there was nothing to do. */
+export interface LineToolActions {
+  previous: () => boolean;
+  next: () => boolean;
+  deleteSelected: () => boolean;
+  flipAlongSelected: () => boolean;
+}
 
 export default function LineMenu({
   selectedLine,
@@ -29,6 +37,7 @@ export default function LineMenu({
   setMeasuring,
   menusHidden,
   menuStates,
+  actionsRef,
 }: {
   selectedLine: number;
   setSelectedLine: Dispatch<SetStateAction<number>>;
@@ -39,6 +48,7 @@ export default function LineMenu({
   setMeasuring: Dispatch<SetStateAction<boolean>>;
   menusHidden: boolean;
   menuStates: MenuStates;
+  actionsRef?: MutableRefObject<LineToolActions | null>;
 }) {
   const t = useTranslations("MeasureCanvas");
   const transformer = useTransformerContext();
@@ -80,6 +90,44 @@ export default function LineMenu({
     { x: gridCenter.x + 1, y: gridCenter.y },
   ];
 
+  function goPrevious(): boolean {
+    if (lines.length === 0) return false;
+    const previous = selectedLine <= 0 ? lines.length - 1 : selectedLine - 1;
+    setSelectedLine(previous);
+    transformer.align(getMatLine(previous), grainLine);
+    return true;
+  }
+
+  function goNext(): boolean {
+    if (lines.length === 0) return false;
+    const next = selectedLine + 1 >= lines.length ? 0 : selectedLine + 1;
+    setSelectedLine(next);
+    transformer.align(getMatLine(next), grainLine);
+    return true;
+  }
+
+  function flipAlongSelected(): boolean {
+    if (!matLine) return false;
+    transformer.flipAlong(matLine);
+    return true;
+  }
+
+  function deleteSelected(): boolean {
+    if (selectedLine < 0) return false;
+    handleDeleteLine();
+    return true;
+  }
+
+  useEffect(() => {
+    if (!actionsRef) return;
+    actionsRef.current = {
+      previous: goPrevious,
+      next: goNext,
+      deleteSelected,
+      flipAlongSelected,
+    };
+  });
+
   return (
     // center menu items horizontally
     <menu
@@ -106,35 +154,17 @@ export default function LineMenu({
       <Action
         description={t("rotateAndCenterPrevious")}
         Icon={KeyboardArrowLeftIcon}
-        onClick={() => {
-          if (lines.length > 0) {
-            const previous =
-              selectedLine <= 0 ? lines.length - 1 : selectedLine - 1;
-            setSelectedLine(previous);
-            transformer.align(getMatLine(previous), grainLine);
-          }
-        }}
+        onClick={goPrevious}
       />
       <Action
         description={t("rotateAndCenterNext")}
         Icon={KeyboardArrowRightIcon}
-        onClick={() => {
-          if (lines.length > 0) {
-            const next =
-              selectedLine + 1 >= lines.length ? 0 : selectedLine + 1;
-            setSelectedLine(next);
-            transformer.align(getMatLine(next), grainLine);
-          }
-        }}
+        onClick={goNext}
       />
       <Action
         description={t("flipAlong")}
         Icon={FlipHorizontalIcon}
-        onClick={() => {
-          if (matLine) {
-            transformer.flipAlong(matLine);
-          }
-        }}
+        onClick={flipAlongSelected}
       />
       <Action
         description={t("translate")}

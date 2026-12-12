@@ -11,6 +11,7 @@ import { Point } from "@/_lib/point";
 import Matrix, { inverse } from "ml-matrix";
 import React, {
   Dispatch,
+  MutableRefObject,
   SetStateAction,
   useEffect,
   useRef,
@@ -21,7 +22,7 @@ import { useTransformContext } from "@/_hooks/use-transform-context";
 import { Line } from "@/_lib/interfaces/line";
 
 import { KeyCode } from "@/_lib/key-code";
-import LineMenu from "@/_components/menus/line-menu";
+import LineMenu, { LineToolActions } from "@/_components/menus/line-menu";
 import { useKeyDown } from "@/_hooks/use-key-down";
 import { useKeyUp } from "@/_hooks/use-key-up";
 import { CM } from "@/_lib/unit";
@@ -40,6 +41,7 @@ export default function MeasureCanvas({
   magnifying,
   menusHidden,
   menuStates,
+  lineActionsRef,
   children,
 }: {
   perspective: Matrix;
@@ -54,6 +56,7 @@ export default function MeasureCanvas({
   magnifying: boolean;
   menusHidden: boolean;
   menuStates: MenuStates;
+  lineActionsRef?: MutableRefObject<LineToolActions | null>;
   children: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -316,6 +319,7 @@ export default function MeasureCanvas({
         setMeasuring={setMeasuring}
         menusHidden={menusHidden}
         menuStates={menuStates}
+        actionsRef={lineActionsRef}
       />
     </div>
   );
