@@ -2,8 +2,10 @@ import { CM } from "@/_lib/unit";
 import Matrix from "ml-matrix";
 import { Point } from "@/_lib/point";
 import {
+  accentColor,
   DisplaySettings,
   fillColor,
+  overlayTextScale,
   strokeColor,
 } from "@/_lib/display-settings";
 import {
@@ -124,13 +126,12 @@ export function drawOverlays(cs: CanvasState) {
   } = cs;
   const { grid, border, paper, flipLines, flippedPattern, disabled } =
     displaySettings.overlay;
-  const { theme } = displaySettings;
 
   if (disabled) {
     return;
   }
 
-  ctx.strokeStyle = strokeColor(theme);
+  ctx.strokeStyle = strokeColor(displaySettings);
   if (zoomedOut) {
     drawMessage(cs, t("zoomedOut"));
     drawViewportOutline(cs);
@@ -141,7 +142,7 @@ export function drawOverlays(cs: CanvasState) {
       drawGrid(cs, 8, [1]);
     }
     if (border) {
-      drawBorder(cs, strokeColor(theme), fillColor(theme));
+      drawBorder(cs, strokeColor(displaySettings), fillColor(displaySettings));
     }
     if (paper) {
       ctx.strokeStyle = "black";
@@ -165,10 +166,11 @@ export function drawOverlays(cs: CanvasState) {
 }
 
 function drawMessage(cs: CanvasState, message: string) {
-  const { ctx, width, perspective } = cs;
+  const { ctx, width, perspective, displaySettings } = cs;
   ctx.save();
-  ctx.fillStyle = "#9333ea";
-  ctx.font = "48px sans-serif";
+  ctx.fillStyle = accentColor(displaySettings, "#9333ea");
+  const fontSize = 48 * overlayTextScale(displaySettings);
+  ctx.font = `${fontSize}px sans-serif`;
   const text = message;
   const textWidth = ctx.measureText(text).width;
   const center = transformPoint(
@@ -185,7 +187,7 @@ function drawMessage(cs: CanvasState, message: string) {
 function drawViewportOutline(cs: CanvasState) {
   const { ctx, calibrationTransform, restoreTransforms } = cs;
   ctx.save();
-  ctx.strokeStyle = "#9333ea";
+  ctx.strokeStyle = accentColor(cs.displaySettings, "#9333ea");
   ctx.lineWidth = 2;
   let corners = transformPoints(
     rectCorners(window.innerWidth, window.innerHeight),
@@ -206,11 +208,14 @@ function drawViewportOutline(cs: CanvasState) {
 export function drawCenterLines(cs: CanvasState) {
   const { width, height, ctx, perspective } = cs;
   ctx.save();
-  ctx.strokeStyle = "red";
+  ctx.strokeStyle = accentColor(cs.displaySettings, "red");
+  // Dash-dot (the drafting convention for centre lines) so flip lines can be
+  // told apart from pattern and grid lines without relying on colour.
+  ctx.setLineDash([16, 6, 3, 6]);
 
   function drawProjectedLine(p1: Point, p2: Point) {
     const line = transformLine([p1, p2], perspective);
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     drawLine(ctx, line);
     ctx.stroke();
   }
@@ -225,7 +230,7 @@ export function drawCenterLines(cs: CanvasState) {
 export function drawPaperSheet(cs: CanvasState) {
   const { ctx, perspective, unitOfMeasure, width, height, displaySettings } =
     cs;
-  const fontSize = 32;
+  const fontSize = 32 * overlayTextScale(displaySettings);
 
   ctx.save();
   ctx.font = `${fontSize}px monospace`;
@@ -245,12 +250,12 @@ export function drawPaperSheet(cs: CanvasState) {
   drawPolygon(ctx, cornersP);
   ctx.setLineDash([4, 2]);
   ctx.lineWidth = 4;
-  ctx.strokeStyle = strokeColor(displaySettings.theme);
+  ctx.strokeStyle = strokeColor(displaySettings);
   ctx.stroke();
 
   const labelWidth = ctx.measureText(text).width;
   ctx.textBaseline = "middle";
-  ctx.fillStyle = strokeColor(displaySettings.theme);
+  ctx.fillStyle = strokeColor(displaySettings);
   const centerP = transformPoint(
     {
       x: width * 0.5,
@@ -330,13 +335,14 @@ export function drawGrid(
     drawLine(ctx, line);
   }
   if (cs.isCalibrating) {
-    ctx.fillStyle = strokeColor(cs.displaySettings.theme);
+    ctx.fillStyle = strokeColor(cs.displaySettings);
     drawDimensionLabels(
       ctx,
       cs.width,
       cs.height,
       cs.perspective,
       cs.unitOfMeasure,
+      overlayTextScale(cs.displaySettings),
     );
   }
   ctx.restore();
@@ -348,9 +354,10 @@ export function drawDimensionLabels(
   height: number,
   perspective: Matrix,
   unitOfMeasure: string,
+  textScale: number = 1,
 ) {
-  const fontSize = 48;
-  const inset = 36;
+  const fontSize = 48 * textScale;
+  const inset = 36 * textScale;
   ctx.font = `${fontSize}px monospace`;
   const widthText = `${width}${unitOfMeasure.toLocaleLowerCase()}`;
   const heightText = `${height}${unitOfMeasure.toLocaleLowerCase()}`;
@@ -380,7 +387,7 @@ export function drawDimensionLabels(
 function drawFlippedPattern(cs: CanvasState) {
   const { ctx } = cs;
   ctx.save();
-  ctx.fillStyle = "red";
+  ctx.fillStyle = accentColor(cs.displaySettings, "red");
   // draw a grid of dots
   const dotSize = 2;
   const spacing = 72;

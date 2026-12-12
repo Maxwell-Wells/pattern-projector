@@ -13,7 +13,11 @@ import {
 } from "@/_lib/geometry";
 import { minIndex, sqrDist, sqrDistToLine } from "@/_lib/geometry";
 import { Point } from "@/_lib/point";
-import { DisplaySettings, strokeColor } from "@/_lib/display-settings";
+import {
+  accentColor,
+  DisplaySettings,
+  strokeColor,
+} from "@/_lib/display-settings";
 import useProgArrowKeyPoints from "@/_hooks/use-prog-arrow-key-points";
 import { useKeyDown } from "@/_hooks/use-key-down";
 import { KeyCode } from "@/_lib/key-code";
@@ -87,7 +91,7 @@ export default function CalibrationCanvas({
           corners,
           hoverCorners,
           unitOfMeasure,
-          strokeColor(displaySettings.theme),
+          strokeColor(displaySettings),
           displaySettings,
           false,
           Matrix.identity(3),
@@ -298,8 +302,8 @@ function drawCalibrationPoints(cs: CanvasState) {
     const oneCorner = corners.size === 1 && corners.has(index);
     const radius = oneCorner ? 20 : 10;
     ctx.strokeStyle = oneCorner
-      ? "rgb(147, 51, 234)"
-      : strokeColor(displaySettings.theme);
+      ? accentColor(displaySettings, "rgb(147, 51, 234)")
+      : strokeColor(displaySettings);
     if (hoverCorners.size === 1 && hoverCorners.has(index)) {
       ctx.setLineDash([4, 4]);
     } else {
@@ -328,7 +332,7 @@ function drawCalibration(cs: CanvasState): void {
     ctx.fill();
   } else {
     ctx.lineWidth = 2;
-    ctx.strokeStyle = strokeColor(cs.displaySettings.theme);
+    ctx.strokeStyle = strokeColor(cs.displaySettings);
     ctx.save();
     for (let i = 0; i < points.length; i++) {
       const j = (i + 1) % points.length;

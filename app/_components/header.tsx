@@ -73,6 +73,7 @@ import MailIcon from "@/_icons/mail-icon";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import { acceptedMimeTypes } from "@/_lib/is-valid-file";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import DisplayStyleMenu from "@/_components/display-style-menu";
 
 export default function Header({
   isCalibrating,
@@ -432,9 +433,9 @@ export default function Header({
                   });
                 }}
               >
-                {isDarkTheme(displaySettings.theme) ? (
+                {isDarkTheme(displaySettings) ? (
                   <InvertColorIcon
-                    fill={strokeColor(displaySettings.theme)}
+                    fill={strokeColor(displaySettings)}
                     ariaLabel={t("invertColor")}
                   />
                 ) : (
@@ -442,6 +443,10 @@ export default function Header({
                 )}
               </IconButton>
             </Tooltip>
+            <DisplayStyleMenu
+              displaySettings={displaySettings}
+              setDisplaySettings={setDisplaySettings}
+            />
             {!isCalibrating && (
               <DropdownCheckboxIconButton
                 description={t("overlayOptions")}
@@ -616,7 +621,7 @@ export default function Header({
             <label
               className={`${visible(
                 !isCalibrating,
-              )} flex gap-2 items-center ${isDarkTheme(displaySettings.theme) ? "bg-black" : "bg-white"} ${fileInputClassNames} ${getButtonStyleClasses(ButtonStyle.OUTLINE)} ${getColorClasses(buttonColor, ButtonStyle.OUTLINE)} !py-1.5 !px-3`}
+              )} flex gap-2 items-center ${isDarkTheme(displaySettings) ? "bg-black" : "bg-white"} ${fileInputClassNames} ${getButtonStyleClasses(ButtonStyle.OUTLINE)} ${getColorClasses(buttonColor, ButtonStyle.OUTLINE)} !py-1.5 !px-3`}
             >
               <input
                 ref={fileInputRef}

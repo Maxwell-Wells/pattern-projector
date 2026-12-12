@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - YouTube videos are click-to-load (via youtube-nocookie.com) instead of loading on page open, and the Buy Me a Coffee widget script is removed. The donation links remain as plain links; no third-party requests are made until you click.
+- Flip lines are dash-dot and unselected line-tool lines are dashed, so they don't rely on colour alone
 
 ### Fixed
 
@@ -25,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - Google Analytics tracking and unused analytics packages (@next/third-parties, @vercel/analytics, @vercel/speed-insights)
+- Display style menu (palette button in the header) with a Custom theme: any line colour (presets or picker), black/dark grey/white/custom background, extra line width centred on the line, optional thin "true line" core, halo and double-line styles for busy prints
+- Built-in style presets (including colour-blind-safe palettes checked for deuteranopia, protanopia and tritanopia, low glare, high visibility and low vision) and saved custom presets
+- Brightness control for every theme, background level (white wash) and an option to also light the fabric outside the pattern
+- Shadow aid: dimmed extensions of straight horizontal/vertical lines past their ends and corners
+- Fabric contrast helper: pick the fabric colour and get the highest-contrast line colours with a preview, optionally checked for a colour-vision deficiency
+- Accessibility: overlay and tool colour choice, larger projected text and larger menus
 
 ## [1.3.0] - 2025-06-25
 

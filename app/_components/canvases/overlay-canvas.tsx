@@ -66,7 +66,7 @@ export default function OverlayCanvas({
           new Set<number>(),
           new Set<number>(),
           unitOfMeasure,
-          strokeColor(displaySettings.theme),
+          strokeColor(displaySettings),
           displaySettings,
           flipped,
           calibrationTransform,
