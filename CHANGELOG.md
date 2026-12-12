@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Multi-projector tiling (CAL-09): cover a long table with several projectors, each in its own browser window. Every window calibrates to a region of a shared table frame, windows sync the pattern (file, position, layers, theme, overlays) over BroadcastChannel, the overlap gets complementary gamma-corrected edge-blend ramps, and a seam-check crosshair grid shows alignment across windows. Opt-in from the new "Multi-projector" header button; single-projector use is unchanged.
+
 ## [1.3.0] - 2025-06-25
 
 ### Added
