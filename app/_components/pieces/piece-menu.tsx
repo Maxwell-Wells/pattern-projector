@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect } from "react";
 import { usePieces } from "@/_hooks/use-pieces";
+import { useOptionalMarking } from "@/_hooks/use-marking";
 import { isEditableTarget, useKeyDown } from "@/_hooks/use-key-down";
 import { KeyCode } from "@/_lib/key-code";
 import { IconButton } from "@/_components/buttons/icon-button";
@@ -40,6 +41,7 @@ export default function PieceMenu({
   isCalibrating: boolean;
 }) {
   const pieces = usePieces();
+  const marking = useOptionalMarking();
   const t = usePiecesT();
   const { selected, state, settings, global, patternScale } = pieces;
   const active = !isCalibrating && !pieces.interactionDisabled;
@@ -118,6 +120,8 @@ export default function PieceMenu({
     [KeyCode.KeyG],
   );
   useKeyDown(() => {
+    // The marking bar handles Escape while a marking tool is active.
+    if (marking?.tool) return;
     if (pieces.tool !== "select") pieces.setTool("select");
     else if (state.focus) pieces.setFocus(false);
     else pieces.select(null);

@@ -33,6 +33,7 @@ import {
   waistRadius,
 } from "@/_lib/pieces";
 import { CM } from "@/_lib/unit";
+import MarkingPanel from "./marking-panel";
 import { materialName, pieceTitle, usePiecesT, PiecesT } from "./piece-text";
 
 const inputClass =
@@ -50,7 +51,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-type Tab = "pieces" | "cutting" | "shape" | "display";
+type Tab = "pieces" | "cutting" | "shape" | "marks" | "display";
 
 export default function PiecesPanel() {
   const pieces = usePieces();
@@ -110,20 +111,23 @@ export default function PiecesPanel() {
         </p>
       )}
       <div className="flex gap-1 border-b border-gray-300 dark:border-gray-700">
-        {(["pieces", "cutting", "shape", "display"] as Tab[]).map((x) => (
-          <button
-            key={x}
-            type="button"
-            className={`px-2 py-1 text-sm ${tab === x ? "border-b-2 border-purple-600 font-bold" : ""}`}
-            onClick={() => setTab(x)}
-          >
-            {t(`tab.${x}`)}
-          </button>
-        ))}
+        {(["pieces", "cutting", "shape", "marks", "display"] as Tab[]).map(
+          (x) => (
+            <button
+              key={x}
+              type="button"
+              className={`px-2 py-1 text-sm ${tab === x ? "border-b-2 border-purple-600 font-bold" : ""}`}
+              onClick={() => setTab(x)}
+            >
+              {t(`tab.${x}`)}
+            </button>
+          ),
+        )}
       </div>
       {tab === "pieces" && <PieceList t={t} />}
       {tab === "cutting" && <CuttingList t={t} />}
       {tab === "shape" && <ShapeForm t={t} onAdded={() => setTab("pieces")} />}
+      {tab === "marks" && <MarkingPanel />}
       {tab === "display" && <DisplaySettingsForm t={t} />}
     </menu>
   );
