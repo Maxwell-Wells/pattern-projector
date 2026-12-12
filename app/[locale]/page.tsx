@@ -48,6 +48,7 @@ import TestKitIcon from "@/_icons/test-kit-icon";
 import LockIcon from "@/_icons/lock-icon";
 import KeyboardIcon from "@/_icons/keyboard-icon";
 import FabricIcon from "@/_icons/fabric-icon";
+import GlossaryPanel from "@/_components/guidance/glossary-panel";
 
 const DynamicInstallButton = dynamic(
   () => import("@/_components/buttons/install-button"),
@@ -518,6 +519,23 @@ export default function Home() {
         </a>
         <p>{t("accessibility.description")}</p>
         <p>{t("accessibility.keyboard")}</p>
+        <a href="#guidance">
+          <h2 id="guidance">{t("guidance.title")} #</h2>
+        </a>
+        <p>{t("guidance.description")}</p>
+        <dl>
+          <dt>{t("guidance.help.title")}</dt>
+          <dd>{t("guidance.help.description")}</dd>
+          <dt>{t("guidance.warnings.title")}</dt>
+          <dd>{t("guidance.warnings.description")}</dd>
+          <dt>{t("guidance.teaching.title")}</dt>
+          <dd>{t("guidance.teaching.description")}</dd>
+        </dl>
+        <a href="#glossary">
+          <h2 id="glossary">{t("glossary.title")} #</h2>
+        </a>
+        <p>{t("glossary.description")}</p>
+        <GlossaryPanel />
 
         <a href="#faq">
           <h2 id="faq">{t("faq.title")} #</h2>

@@ -161,6 +161,7 @@ export default function MeasureCanvas({
   onLineStatus,
   lineMenuContainer,
   lineMenuHidden = false,
+  onSelectedLineChange,
   children,
   warp = null,
 }: {
@@ -186,6 +187,8 @@ export default function MeasureCanvas({
   /** Where to render the line menu, so it comes after the header in tab order. */
   lineMenuContainer?: HTMLElement | null;
   lineMenuHidden?: boolean;
+  /** Reports the selected line in mat space (or null) for contextual warnings. */
+  onSelectedLineChange?: (line: Line | null) => void;
   children: React.ReactNode;
   /**
    * The refined (multi-point) warp, when it applies. Lines are drawn through
@@ -1012,6 +1015,14 @@ export default function MeasureCanvas({
       cut: cutLines.length,
     });
   }, [onLineStatus, selectedLine, lines.length, cutLines.length]);
+
+  useEffect(() => {
+    if (!onSelectedLineChange) return;
+    const patternLine = selectedLine >= 0 ? lines[selectedLine] : undefined;
+    onSelectedLineChange(
+      patternLine ? transformLine(patternLine, transform) : null,
+    );
+  }, [lines, selectedLine, transform, onSelectedLineChange]);
 
   useEffect(() => {
     if (zoomedOut || magnifying) {

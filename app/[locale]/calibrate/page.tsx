@@ -130,6 +130,17 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import { Line } from "@/_lib/interfaces/line";
+import GuidePanel, { GuideTab } from "@/_components/guidance/guide-panel";
+import WarningBadges from "@/_components/guidance/warning-badges";
+import TeachingLayer from "@/_components/guidance/teaching-layer";
+import TeachingToolbar from "@/_components/guidance/teaching-toolbar";
+import { useGuidanceSettings, useGuideProgress } from "@/_hooks/use-guidance";
+import { useTeaching } from "@/_hooks/use-teaching";
+import {
+  CALIBRATION_VERIFIED_KEY,
+  calibrationFingerprint,
+} from "@/_lib/guidance";
 import {
   AccessibilitySettings,
   getDefaultAccessibilitySettings,
@@ -476,6 +487,29 @@ export default function Page() {
   );
   const trueScale = !zoomedOut && !magnifying;
 
+  // Guidance, warnings and teaching mode
+  const guidance = useGuidanceSettings();
+  const guideProgress = useGuideProgress(file?.name);
+  const teaching = useTeaching(file?.name ?? null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [helpTab, setHelpTab] = useState<GuideTab>("guide");
+  const [selectedMatLine, setSelectedMatLine] = useState<Line | null>(null);
+  const [svgDpiAssumed, setSvgDpiAssumed] = useState(false);
+  const [verifiedFingerprint, setVerifiedFingerprint] = useState<string | null>(
+    null,
+  );
+  const currentFingerprint = calibrationFingerprint(
+    points,
+    width,
+    height,
+    unitOfMeasure,
+  );
+  // Verified either through the guide's quick check or the calibration
+  // verification test kit (both reset when the calibration changes).
+  const calibrationVerified =
+    verifiedFingerprint === currentFingerprint ||
+    verificationStatus.state === VerificationState.Verified;
+
   // Verification is stored in localStorage (so an override stays visible),
   // but a verification only counts in the browser session it was made in.
   function setVerification(record: VerificationRecord) {
@@ -689,12 +723,14 @@ export default function Page() {
       return;
     }
     const saved = Number(file && localStorage.getItem(`svgDpi:${file.name}`));
+    setSvgDpiAssumed(!saved && !confident);
     setSvgDpi(saved || dpi);
     setSvgDpiPromptOpen(!saved && !confident);
   }
 
   function handleSvgDpiChange(dpi: number) {
     setSvgDpi(dpi);
+    setSvgDpiAssumed(false);
     setSvgDpiPromptOpen(false);
     if (file) localStorage.setItem(`svgDpi:${file.name}`, String(dpi));
   }
@@ -728,6 +764,7 @@ export default function Page() {
       setPageCount(0);
       setLayers({});
       setSvgDpi(null);
+      setSvgDpiAssumed(false);
       setSvgDpiPromptOpen(false);
       const lineThicknessString = localStorage.getItem(
         `lineThickness:${files[0].name}`,
@@ -917,6 +954,20 @@ export default function Page() {
       });
     }
   });
+
+  // The "calibration verified" flag lasts for this browser session
+  useEffect(() => {
+    setVerifiedFingerprint(sessionStorage.getItem(CALIBRATION_VERIFIED_KEY));
+  }, []);
+
+  function markCalibrationVerified() {
+    sessionStorage.setItem(CALIBRATION_VERIFIED_KEY, currentFingerprint);
+    setVerifiedFingerprint(currentFingerprint);
+    // Also record it in the calibration verification state when allowed.
+    if (canMarkVerified(contextIssues, isCalibrating, trueScale)) {
+      handleMarkVerified();
+    }
+  }
 
   // Set calibration and perspective transforms
   useEffect(() => {
@@ -1560,6 +1611,7 @@ export default function Page() {
                     lineMenuHidden={isCalibrating}
                     lineActionsRef={lineActionsRef}
                     onLineStatus={setLineStatus}
+                    onSelectedLineChange={setSelectedMatLine}
                   >
                     <Draggable
                       className={`absolute ${menusHidden && "!cursor-none"} `}
@@ -1709,6 +1761,51 @@ export default function Page() {
                       />
                     )}
                   </MeasureCanvas>
+                  {!isCalibrating && (
+                    <TeachingLayer
+                      teaching={teaching}
+                      perspective={perspective}
+                      calibrationTransform={calibrationTransform}
+                      displaySettings={displaySettings}
+                    />
+                  )}
+                  {!isCalibrating && (
+                    <WarningBadges
+                      isCalibrating={isCalibrating}
+                      hasFile={file !== null}
+                      calibrationVerified={calibrationVerified}
+                      patternScale={patternScaleFactor}
+                      lineThickness={lineThickness}
+                      selectedMatLine={measuring ? null : selectedMatLine}
+                      svgDpiAssumed={svgDpiAssumed}
+                      svgDpi={svgDpi}
+                      silenced={guidance.settings.silencedWarnings}
+                      silence={guidance.silenceWarning}
+                      gridCenter={workingCenter}
+                      resetScale={() =>
+                        dispatchPatternScaleAction({
+                          type: "set",
+                          scale: "1.00",
+                        })
+                      }
+                      markCalibrationVerified={markCalibrationVerified}
+                      openScaleMenu={() =>
+                        setMenuStates({
+                          ...getDefaultMenuStates(),
+                          scale: true,
+                        })
+                      }
+                    />
+                  )}
+                  {!isCalibrating && (
+                    <div className={visible(!menusHidden)}>
+                      <TeachingToolbar
+                        teaching={teaching}
+                        hasFile={file !== null}
+                        themeColor={strokeColor(displaySettings)}
+                      />
+                    </div>
+                  )}
                   <PatternPicker
                     active={!isCalibrating && pickMode !== null}
                     calibrationTransform={calibrationTransform}
@@ -1859,6 +1956,12 @@ export default function Page() {
                         workingCenter={workingCenter}
                         accessibilityOpen={accessibilityOpen}
                         setAccessibilityOpen={setAccessibilityOpen}
+                        helpOpen={helpOpen}
+                        onToggleHelp={() => setHelpOpen(!helpOpen)}
+                        teachingActive={teaching.active}
+                        onToggleTeaching={() =>
+                          teaching.setActive(!teaching.active)
+                        }
                         onContextOverride={handleContextOverride}
                         statusBadge={
                           <CalibrationStatusBadge
@@ -1993,6 +2096,33 @@ export default function Page() {
                         }
                       />
                     )}
+                    <GuidePanel
+                      open={helpOpen}
+                      setOpen={setHelpOpen}
+                      tab={helpTab}
+                      setTab={setHelpTab}
+                      settings={guidance.settings}
+                      setGuideEnabled={guidance.setGuideEnabled}
+                      unsilenceWarning={guidance.unsilenceWarning}
+                      progress={guideProgress.progress}
+                      goToStep={guideProgress.goTo}
+                      toggleCheck={guideProgress.toggle}
+                      resetProgress={guideProgress.reset}
+                      hasFile={file !== null}
+                      isCalibrating={isCalibrating}
+                      setIsCalibrating={setIsCalibrating}
+                      calibrationVerified={calibrationVerified}
+                      markCalibrationVerified={markCalibrationVerified}
+                      displaySettings={displaySettings}
+                      setDisplaySettings={handleDisplaySettingsChange}
+                      openLayersMenu={() =>
+                        setMenuStates({
+                          ...getDefaultMenuStates(),
+                          layers: true,
+                        })
+                      }
+                      startLineTool={() => setMeasuring(true)}
+                    />
                   </div>
                   {/* The line menu renders here so it follows the header and side
                   menu in tab order */}

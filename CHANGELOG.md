@@ -87,6 +87,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Seated / limited-reach mode: define a reachable band along one edge of the table (for example 60 cm); Center and Reset, line tool align and previous/next line then centre in that band, with an optional faint outline
 - Screen reader announcements for file loading, lines added or deleted, and switching between calibrating and projecting
 - Accessibility audit notes in `docs/accessibility.md`
+- Optional beginner guide in a collapsible side panel (size, fabric, verify calibration, layout, cut, mark, label), which experts can turn off for good
+- Small dismissible warnings for classic mistakes (pattern scale not 1, mirrored pattern, calibration not checked this session, very thick lines, grainline more than 1 degree off, SVG with an assumed DPI), each of which can be silenced
+- Searchable sewing glossary (about 40 terms, with diagrams) on the info page and behind a "?" button in the header
+- Teaching mode: pen and highlighter drawn in pattern space, slides per file saved as a lesson, and a spotlight
 
 ## [1.3.0] - 2025-06-25
 
