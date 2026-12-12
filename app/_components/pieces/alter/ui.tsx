@@ -102,7 +102,9 @@ export function NumberInput({
       value={text}
       onChange={(e) => {
         setText(e.target.value);
-        onChange(e.target.value.trim() === "" ? NaN : parseNumber(e.target.value));
+        onChange(
+          e.target.value.trim() === "" ? NaN : parseNumber(e.target.value),
+        );
       }}
     />
   );

@@ -34,6 +34,8 @@ import {
 } from "@/_lib/pieces";
 import { CM } from "@/_lib/unit";
 import { materialName, pieceTitle, usePiecesT, PiecesT } from "./piece-text";
+import AlterPanel from "./alter/alter-panel";
+import SizingPanel from "./alter/sizing-panel";
 
 const inputClass =
   "p-1.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-2 focus:outline-none focus:ring-blue-300 dark:bg-black dark:border-gray-600 dark:text-white w-full";
@@ -50,7 +52,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-type Tab = "pieces" | "cutting" | "shape" | "display";
+type Tab = "pieces" | "cutting" | "shape" | "display" | "alter" | "sizing";
 
 export default function PiecesPanel() {
   const pieces = usePieces();
@@ -71,7 +73,9 @@ export default function PiecesPanel() {
   const current = tools.find((x) => x.id === tool);
 
   return (
-    <menu className="flex flex-col gap-2 p-2 w-80 max-h-[calc(100vh-4rem)] overflow-y-auto items-stretch bg-white dark:bg-black border-b border-r border-gray-200 dark:border-gray-700 text-sm">
+    <menu
+      className={`flex flex-col gap-2 p-2 ${tab === "alter" || tab === "sizing" ? "w-[26rem]" : "w-80"} max-h-[calc(100vh-4rem)] overflow-y-auto items-stretch bg-white dark:bg-black border-b border-r border-gray-200 dark:border-gray-700 text-sm`}
+    >
       <h2 className="font-bold">{t("title")}</h2>
       <div className="flex flex-wrap gap-1">
         {tools.map((x) => (
@@ -109,8 +113,10 @@ export default function PiecesPanel() {
           </button>
         </p>
       )}
-      <div className="flex gap-1 border-b border-gray-300 dark:border-gray-700">
-        {(["pieces", "cutting", "shape", "display"] as Tab[]).map((x) => (
+      <div className="flex flex-wrap gap-x-1 border-b border-gray-300 dark:border-gray-700">
+        {(
+          ["pieces", "cutting", "shape", "display", "alter", "sizing"] as Tab[]
+        ).map((x) => (
           <button
             key={x}
             type="button"
@@ -125,6 +131,8 @@ export default function PiecesPanel() {
       {tab === "cutting" && <CuttingList t={t} />}
       {tab === "shape" && <ShapeForm t={t} onAdded={() => setTab("pieces")} />}
       {tab === "display" && <DisplaySettingsForm t={t} />}
+      {tab === "alter" && <AlterPanel t={t} />}
+      {tab === "sizing" && <SizingPanel t={t} />}
     </menu>
   );
 }

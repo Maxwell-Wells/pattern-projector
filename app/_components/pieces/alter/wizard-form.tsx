@@ -54,10 +54,7 @@ export default function WizardForm({
   const a = useAlterations();
   const unit = a.unit;
   const wiz = wizardById(wizardId);
-  const kinds = useMemo(
-    () => (wiz ? wiz.steps.map((s) => s.kind) : []),
-    [wiz],
-  );
+  const kinds = useMemo(() => (wiz ? wiz.steps.map((s) => s.kind) : []), [wiz]);
   const session = usePickSession(piece, kinds);
   const [amount, setAmount] = useState<number>(
     initialAmount !== undefined ? ptTo(Math.abs(initialAmount), unit) : NaN,
@@ -102,11 +99,23 @@ export default function WizardForm({
     return applied.ok
       ? { ok: true, op: r.op, snap: applied.snap, notes: applied.notes }
       : { ok: false, error: applied.error };
-  }, [wiz, session.complete, session.picks, amount, negative, opts, unit, piece]);
+  }, [
+    wiz,
+    session.complete,
+    session.picks,
+    amount,
+    negative,
+    opts,
+    unit,
+    piece,
+  ]);
 
   useEffect(() => {
     if (built && built.ok) {
-      alterUi.setPreview({ outline: built.snap.outline, marks: built.snap.marks });
+      alterUi.setPreview({
+        outline: built.snap.outline,
+        marks: built.snap.marks,
+      });
     } else {
       alterUi.setPreview(null);
     }
@@ -117,7 +126,7 @@ export default function WizardForm({
   const err = built && !built.ok ? built.error : null;
 
   function apply() {
-    if (!built || !(built.ok)) return;
+    if (!built || !built.ok) return;
     const r = a.commit(piece, built.op);
     if (!r.ok) {
       setError(r.error);
@@ -161,12 +170,10 @@ export default function WizardForm({
         ))}
       </ol>
       <div className="flex gap-1 flex-wrap">
-        <button
-          type="button"
-          className={buttonClass}
-          onClick={session.restart}
-        >
-          {session.picks.length === 0 ? t("alter.startPicking") : t("alter.repick")}
+        <button type="button" className={buttonClass} onClick={session.restart}>
+          {session.picks.length === 0
+            ? t("alter.startPicking")
+            : t("alter.repick")}
         </button>
         <button
           type="button"
@@ -177,7 +184,11 @@ export default function WizardForm({
           {t("alter.undoPick")}
         </button>
         {session.active && (
-          <button type="button" className={buttonClass} onClick={session.cancel}>
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={session.cancel}
+          >
             {t("alter.cancelPicking")}
           </button>
         )}
@@ -210,9 +221,7 @@ export default function WizardForm({
         <p className="text-xs">
           {t("alter.previewInfo", {
             area: fmt(
-              Math.abs(
-                areaOf(built.snap.outline) - areaOf(piece.outline),
-              ) /
+              Math.abs(areaOf(built.snap.outline) - areaOf(piece.outline)) /
                 (unit === "cm" ? (72 / 2.54) ** 2 : 72 ** 2),
               1,
             ),
@@ -222,11 +231,13 @@ export default function WizardForm({
           })}
         </p>
       )}
-      {built && built.ok && built.notes.map((n) => (
-        <p key={n} className="text-xs font-bold">
-          ⚠ {t(`alter.note.${n}`)}
-        </p>
-      ))}
+      {built &&
+        built.ok &&
+        built.notes.map((n) => (
+          <p key={n} className="text-xs font-bold">
+            ⚠ {t(`alter.note.${n}`)}
+          </p>
+        ))}
       {(err || error) && (
         <p className="text-xs font-bold text-red-700 dark:text-red-400">
           {t(`alter.error.${err ?? error}`)}
@@ -235,7 +246,7 @@ export default function WizardForm({
       <button
         type="button"
         className={primaryClass}
-        disabled={!built || !(built.ok)}
+        disabled={!built || !built.ok}
         onClick={apply}
       >
         {t("alter.apply")}

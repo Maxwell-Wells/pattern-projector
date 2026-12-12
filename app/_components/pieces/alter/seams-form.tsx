@@ -34,12 +34,24 @@ interface Slot {
   backward: boolean;
 }
 
-function WalkTable({ t, walk, unit }: { t: PiecesT; walk: WalkResult; unit: "cm" | "in" }) {
+function WalkTable({
+  t,
+  walk,
+  unit,
+}: {
+  t: PiecesT;
+  walk: WalkResult;
+  unit: "cm" | "in";
+}) {
   const u = (v: number) => fmt(ptTo(v, unit), 2);
   return (
     <div className="text-xs flex flex-col gap-0.5">
       <p>
-        {t("alter.seams.lengths", { a: u(walk.lengthA), b: u(walk.lengthB), unit })}
+        {t("alter.seams.lengths", {
+          a: u(walk.lengthA),
+          b: u(walk.lengthB),
+          unit,
+        })}
       </p>
       <p className="font-bold">
         {statusOk(walk.status) ? "✓ " : "⚠ "}
@@ -83,7 +95,13 @@ function WalkTable({ t, walk, unit }: { t: PiecesT; walk: WalkResult; unit: "cm"
 }
 
 /** Seam walking (EDIT-06). */
-export default function SeamsForm({ t, piece }: { t: PiecesT; piece: Piece | null }) {
+export default function SeamsForm({
+  t,
+  piece,
+}: {
+  t: PiecesT;
+  piece: Piece | null;
+}) {
   const a = useAlterations();
   const { pieces, unit, pairs, setPairs } = a;
   const session = usePickSession(piece, ["edgePoint", "edgePoint"]);
@@ -106,7 +124,10 @@ export default function SeamsForm({ t, piece }: { t: PiecesT; piece: Piece | nul
     const hl: { pieceId: string; chain: Pt[]; color?: string }[] = [];
     const p = pairs.find((x) => x.id === show);
     if (p) {
-      for (const [ref, color] of [[p.a, "#16a34a"], [p.b, "#2563eb"]] as const) {
+      for (const [ref, color] of [
+        [p.a, "#16a34a"],
+        [p.b, "#2563eb"],
+      ] as const) {
         const pc = pieces.pieces.find((x) => x.id === ref.pieceId);
         if (!pc) continue;
         const e = edgeOf(pc, ref);
@@ -119,7 +140,12 @@ export default function SeamsForm({ t, piece }: { t: PiecesT; piece: Piece | nul
 
   const take = (set: (s: Slot) => void) => {
     if (!piece || !session.complete) return;
-    set({ pieceId: piece.id, from: session.picks[0], to: session.picks[1], backward });
+    set({
+      pieceId: piece.id,
+      from: session.picks[0],
+      to: session.picks[1],
+      backward,
+    });
     session.restart();
   };
 
@@ -137,11 +163,23 @@ export default function SeamsForm({ t, piece }: { t: PiecesT; piece: Piece | nul
         label: "seamMarks",
         type: "compound",
         steps: [
-          { id: newId(), label: "m", type: "addMark", mark: { id: from, kind: "point", at: s.from, label: "seam" } },
-          { id: newId(), label: "m", type: "addMark", mark: { id: to, kind: "point", at: s.to, label: "seam" } },
+          {
+            id: newId(),
+            label: "m",
+            type: "addMark",
+            mark: { id: from, kind: "point", at: s.from, label: "seam" },
+          },
+          {
+            id: newId(),
+            label: "m",
+            type: "addMark",
+            mark: { id: to, kind: "point", at: s.to, label: "seam" },
+          },
         ],
       });
-      return r.ok ? { pieceId: pc.id, fromMark: from, toMark: to, backward: s.backward } : null;
+      return r.ok
+        ? { pieceId: pc.id, fromMark: from, toMark: to, backward: s.backward }
+        : null;
     };
     const ra = mk(pa, slotA);
     const rb = mk(pb, slotB);
@@ -153,8 +191,14 @@ export default function SeamsForm({ t, piece }: { t: PiecesT; piece: Piece | nul
       b: rb,
       reverseB: null,
       intent,
-      easeMin: intent === "ease" && Number.isFinite(easeMin) ? ptFrom(easeMin, unit) : undefined,
-      easeMax: intent === "ease" && Number.isFinite(easeMax) ? ptFrom(easeMax, unit) : undefined,
+      easeMin:
+        intent === "ease" && Number.isFinite(easeMin)
+          ? ptFrom(easeMin, unit)
+          : undefined,
+      easeMax:
+        intent === "ease" && Number.isFinite(easeMax)
+          ? ptFrom(easeMax, unit)
+          : undefined,
     };
     setPairs([...pairs, pair]);
     setSlotA(null);
@@ -178,21 +222,51 @@ export default function SeamsForm({ t, piece }: { t: PiecesT; piece: Piece | nul
       ) : (
         <>
           <ol className="list-decimal pl-5 text-xs">
-            <li className={session.picks.length === 0 && session.active ? "font-bold" : ""}>{t("alter.seams.pickStart")}</li>
-            <li className={session.picks.length === 1 && session.active ? "font-bold" : ""}>{t("alter.seams.pickEnd")}</li>
+            <li
+              className={
+                session.picks.length === 0 && session.active ? "font-bold" : ""
+              }
+            >
+              {t("alter.seams.pickStart")}
+            </li>
+            <li
+              className={
+                session.picks.length === 1 && session.active ? "font-bold" : ""
+              }
+            >
+              {t("alter.seams.pickEnd")}
+            </li>
           </ol>
           <label className="flex items-center gap-1 text-xs">
-            <input type="checkbox" checked={backward} onChange={(e) => setBackward(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={backward}
+              onChange={(e) => setBackward(e.target.checked)}
+            />
             {t("alter.seams.otherWay")}
           </label>
           <div className="flex gap-1 flex-wrap">
-            <button type="button" className={buttonClass} onClick={session.restart}>
+            <button
+              type="button"
+              className={buttonClass}
+              onClick={session.restart}
+            >
               {t("alter.startPicking")}
             </button>
-            <button type="button" className={buttonClass} disabled={!session.complete} onClick={() => take(setSlotA)}>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={!session.complete}
+              onClick={() => take(setSlotA)}
+            >
               {t("alter.seams.useAsA")}
             </button>
-            <button type="button" className={buttonClass} disabled={!session.complete} onClick={() => take(setSlotB)}>
+            <button
+              type="button"
+              className={buttonClass}
+              disabled={!session.complete}
+              onClick={() => take(setSlotB)}
+            >
               {t("alter.seams.useAsB")}
             </button>
           </div>
@@ -202,33 +276,71 @@ export default function SeamsForm({ t, piece }: { t: PiecesT; piece: Piece | nul
         A: {slotText(slotA)} · B: {slotText(slotB)}
       </p>
       <Field label={t("alter.seams.name")}>
-        <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
+        <input
+          className={inputClass}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </Field>
       <Field label={t("alter.seams.intent")}>
-        <select className={inputClass} value={intent} onChange={(e) => setIntent(e.target.value as "match" | "ease")}>
+        <select
+          className={inputClass}
+          value={intent}
+          onChange={(e) => setIntent(e.target.value as "match" | "ease")}
+        >
           <option value="match">{t("alter.seams.intentMatch")}</option>
           <option value="ease">{t("alter.seams.intentEase")}</option>
         </select>
       </Field>
       {intent === "ease" && (
         <div className="flex gap-2">
-          <NumberInput label={t("alter.seams.easeMin", { unit })} value={easeMin} onChange={setEaseMin} />
-          <NumberInput label={t("alter.seams.easeMax", { unit })} value={easeMax} onChange={setEaseMax} />
+          <NumberInput
+            label={t("alter.seams.easeMin", { unit })}
+            value={easeMin}
+            onChange={setEaseMin}
+          />
+          <NumberInput
+            label={t("alter.seams.easeMax", { unit })}
+            value={easeMax}
+            onChange={setEaseMax}
+          />
         </div>
       )}
-      {error && <p className="text-xs font-bold text-red-700">{t(`alter.error.${error}`)}</p>}
-      <button type="button" className={primaryClass} disabled={!slotA || !slotB} onClick={create}>
+      {error && (
+        <p className="text-xs font-bold text-red-700">
+          {t(`alter.error.${error}`)}
+        </p>
+      )}
+      <button
+        type="button"
+        className={primaryClass}
+        disabled={!slotA || !slotB}
+        onClick={create}
+      >
         {t("alter.seams.create")}
       </button>
       {results.map(({ pair, res }) => (
-        <div key={pair.id} className="border border-gray-300 dark:border-gray-600 rounded-md p-1.5 flex flex-col gap-1">
+        <div
+          key={pair.id}
+          className="border border-gray-300 dark:border-gray-600 rounded-md p-1.5 flex flex-col gap-1"
+        >
           <div className="flex justify-between gap-1 text-xs font-bold">
             <span>{pair.name}</span>
             <span className="flex gap-2 font-normal">
-              <button type="button" className="underline" onClick={() => setShow(show === pair.id ? null : pair.id)}>
-                {show === pair.id ? t("alter.seams.hide") : t("alter.seams.show")}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => setShow(show === pair.id ? null : pair.id)}
+              >
+                {show === pair.id
+                  ? t("alter.seams.hide")
+                  : t("alter.seams.show")}
               </button>
-              <button type="button" className="underline" onClick={() => setPairs(pairs.filter((x) => x.id !== pair.id))}>
+              <button
+                type="button"
+                className="underline"
+                onClick={() => setPairs(pairs.filter((x) => x.id !== pair.id))}
+              >
                 {t("alter.remove")}
               </button>
             </span>
@@ -236,18 +348,28 @@ export default function SeamsForm({ t, piece }: { t: PiecesT; piece: Piece | nul
           {res.ok ? (
             <WalkTable t={t} walk={res.walk} unit={unit} />
           ) : (
-            <p className="text-xs font-bold text-red-700">{t(`alter.error.${res.error}`)}</p>
+            <p className="text-xs font-bold text-red-700">
+              {t(`alter.error.${res.error}`)}
+            </p>
           )}
           <label className="text-xs flex items-center gap-1">
             {t("alter.seams.direction")}
             <select
               className="text-xs bg-transparent border border-gray-400 rounded"
-              value={pair.reverseB === null ? "auto" : pair.reverseB ? "rev" : "same"}
+              value={
+                pair.reverseB === null ? "auto" : pair.reverseB ? "rev" : "same"
+              }
               onChange={(e) =>
                 setPairs(
                   pairs.map((x) =>
                     x.id === pair.id
-                      ? { ...x, reverseB: e.target.value === "auto" ? null : e.target.value === "rev" }
+                      ? {
+                          ...x,
+                          reverseB:
+                            e.target.value === "auto"
+                              ? null
+                              : e.target.value === "rev",
+                        }
                       : x,
                   ),
                 )

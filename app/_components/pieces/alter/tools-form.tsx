@@ -75,8 +75,16 @@ const TOOLS: ToolDef[] = [
     ],
     label: true,
   },
-  { id: "rotateDart", steps: [{ id: "newDart", kind: "edgePoint" }], needsDart: true },
-  { id: "closeDart", steps: [{ id: "release", kind: "edgePoint" }], needsDart: true },
+  {
+    id: "rotateDart",
+    steps: [{ id: "newDart", kind: "edgePoint" }],
+    needsDart: true,
+  },
+  {
+    id: "closeDart",
+    steps: [{ id: "release", kind: "edgePoint" }],
+    needsDart: true,
+  },
   { id: "dartGathers", steps: [], amount: true, needsDart: true },
   { id: "notch", steps: [{ id: "notchAt", kind: "edgePoint" }], label: true },
   { id: "markPoint", steps: [{ id: "markAt", kind: "point" }], label: true },
@@ -125,7 +133,10 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
     alterUi.reset();
   }, [toolId]);
 
-  const op = useMemo((): { op: AlterOp; snap: Snapshot; notes: string[] } | { error: string } | null => {
+  const op = useMemo(():
+    | { op: AlterOp; snap: Snapshot; notes: string[] }
+    | { error: string }
+    | null => {
     const p = session.picks;
     if (def.steps.length > 0 && !session.complete) return null;
     const amt = ptFrom(amount, unit) * (negative ? -1 : 1);
@@ -134,32 +145,108 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
     switch (toolId) {
       case "slash":
         if (!(amount > 0)) return null;
-        built = { ...base, label: "slash", type: "slash", s: p[0], h: p[1], side: p[2], amount: amt, mark: markKind === "none" ? null : markKind };
+        built = {
+          ...base,
+          label: "slash",
+          type: "slash",
+          s: p[0],
+          h: p[1],
+          side: p[2],
+          amount: amt,
+          mark: markKind === "none" ? null : markKind,
+        };
         break;
       case "pivot":
         if (!(amount > 0)) return null;
-        built = { ...base, label: "pivot", type: "slash", s: p[0], h: p[1], side: p[2], measure: p[3], amount: amt, mark: markKind === "none" ? null : markKind, markApex: p[3] };
+        built = {
+          ...base,
+          label: "pivot",
+          type: "slash",
+          s: p[0],
+          h: p[1],
+          side: p[2],
+          measure: p[3],
+          amount: amt,
+          mark: markKind === "none" ? null : markKind,
+          markApex: p[3],
+        };
         break;
       case "addDart":
-        built = { ...base, label: "addDart", type: "addMark", mark: { id: newId(), kind: "dart", apex: p[0], a: p[1], b: p[2], label: label || undefined } };
+        built = {
+          ...base,
+          label: "addDart",
+          type: "addMark",
+          mark: {
+            id: newId(),
+            kind: "dart",
+            apex: p[0],
+            a: p[1],
+            b: p[2],
+            label: label || undefined,
+          },
+        };
         break;
       case "rotateDart":
       case "closeDart":
         if (!dartId) return null;
-        built = { ...base, label: toolId, type: "dartMove", dartId, to: p[0], keep: toolId === "rotateDart" ? "dart" : "gap" };
+        built = {
+          ...base,
+          label: toolId,
+          type: "dartMove",
+          dartId,
+          to: p[0],
+          keep: toolId === "rotateDart" ? "dart" : "gap",
+        };
         break;
       case "dartGathers":
         if (!dartId || !(amount > 0)) return null;
-        built = { ...base, label: "dartGathers", type: "dartToGathers", dartId, margin: ptFrom(amount, unit) };
+        built = {
+          ...base,
+          label: "dartGathers",
+          type: "dartToGathers",
+          dartId,
+          margin: ptFrom(amount, unit),
+        };
         break;
       case "notch":
-        built = { ...base, label: "notch", type: "addMark", mark: { id: newId(), kind: "notch", at: p[0], label: label || undefined } };
+        built = {
+          ...base,
+          label: "notch",
+          type: "addMark",
+          mark: {
+            id: newId(),
+            kind: "notch",
+            at: p[0],
+            label: label || undefined,
+          },
+        };
         break;
       case "markPoint":
-        built = { ...base, label: "markPoint", type: "addMark", mark: { id: newId(), kind: "point", at: p[0], label: label || undefined } };
+        built = {
+          ...base,
+          label: "markPoint",
+          type: "addMark",
+          mark: {
+            id: newId(),
+            kind: "point",
+            at: p[0],
+            label: label || undefined,
+          },
+        };
         break;
       case "markLine":
-        built = { ...base, label: "markLine", type: "addMark", mark: { id: newId(), kind: "line", a: p[0], b: p[1], label: label || undefined } };
+        built = {
+          ...base,
+          label: "markLine",
+          type: "addMark",
+          mark: {
+            id: newId(),
+            kind: "line",
+            a: p[0],
+            b: p[1],
+            label: label || undefined,
+          },
+        };
         break;
       case "removeMark":
         if (!markId) return null;
@@ -168,8 +255,23 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
     }
     if (!built) return null;
     const r = applyOp(snapshotOf(piece), built);
-    return r.ok ? { op: built, snap: r.snap, notes: r.notes } : { error: r.error };
-  }, [toolId, session.picks, session.complete, amount, negative, unit, label, markKind, dartId, markId, piece, def.steps.length]);
+    return r.ok
+      ? { op: built, snap: r.snap, notes: r.notes }
+      : { error: r.error };
+  }, [
+    toolId,
+    session.picks,
+    session.complete,
+    amount,
+    negative,
+    unit,
+    label,
+    markKind,
+    dartId,
+    markId,
+    piece,
+    def.steps.length,
+  ]);
 
   useEffect(() => {
     if (op && "snap" in op && op.snap.outline !== piece.outline) {
@@ -207,21 +309,43 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
         <>
           <ol className="list-decimal pl-5 text-xs">
             {def.steps.map((s, i) => (
-              <li key={s.id} className={session.picks.length === i && session.active ? "font-bold" : ""}>
+              <li
+                key={s.id}
+                className={
+                  session.picks.length === i && session.active
+                    ? "font-bold"
+                    : ""
+                }
+              >
                 {t(`alter.pick.${s.id}`)}
                 {i < session.picks.length ? " ✓" : ""}
               </li>
             ))}
           </ol>
           <div className="flex gap-1 flex-wrap">
-            <button type="button" className={buttonClass} onClick={session.restart}>
-              {session.picks.length === 0 ? t("alter.startPicking") : t("alter.repick")}
+            <button
+              type="button"
+              className={buttonClass}
+              onClick={session.restart}
+            >
+              {session.picks.length === 0
+                ? t("alter.startPicking")
+                : t("alter.repick")}
             </button>
-            <button type="button" className={buttonClass} onClick={session.undoPick} disabled={session.picks.length === 0}>
+            <button
+              type="button"
+              className={buttonClass}
+              onClick={session.undoPick}
+              disabled={session.picks.length === 0}
+            >
               {t("alter.undoPick")}
             </button>
             {session.active && (
-              <button type="button" className={buttonClass} onClick={session.cancel}>
+              <button
+                type="button"
+                className={buttonClass}
+                onClick={session.cancel}
+              >
                 {t("alter.cancelPicking")}
               </button>
             )}
@@ -230,8 +354,14 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
       )}
       {def.needsDart && (
         <Field label={t("alter.tools.whichDart")}>
-          <select className={inputClass} value={dartId} onChange={(e) => setDartId(e.target.value)}>
-            {darts.length === 0 && <option value="">{t("alter.tools.noDarts")}</option>}
+          <select
+            className={inputClass}
+            value={dartId}
+            onChange={(e) => setDartId(e.target.value)}
+          >
+            {darts.length === 0 && (
+              <option value="">{t("alter.tools.noDarts")}</option>
+            )}
             {darts.map((d) => (
               <option key={d.id} value={d.id}>
                 {markName(t, d)}
@@ -249,7 +379,11 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
           />
           {(def.id === "slash" || def.id === "pivot") && (
             <label className="flex items-center gap-1 text-xs whitespace-nowrap pb-2">
-              <input type="checkbox" checked={negative} onChange={(e) => setNegative(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={negative}
+                onChange={(e) => setNegative(e.target.checked)}
+              />
               {t("alter.overlap")}
             </label>
           )}
@@ -257,7 +391,13 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
       )}
       {(def.id === "slash" || def.id === "pivot") && !negative && (
         <Field label={t("alter.tools.gapMark")}>
-          <select className={inputClass} value={markKind} onChange={(e) => setMarkKind(e.target.value as "dart" | "gap" | "none")}>
+          <select
+            className={inputClass}
+            value={markKind}
+            onChange={(e) =>
+              setMarkKind(e.target.value as "dart" | "gap" | "none")
+            }
+          >
             <option value="gap">{t("alter.mark.gap")}</option>
             <option value="dart">{t("alter.mark.dart")}</option>
             <option value="none">{t("alter.tools.noMark")}</option>
@@ -266,13 +406,23 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
       )}
       {def.label && (
         <Field label={t("alter.tools.label")}>
-          <input className={inputClass} value={label} onChange={(e) => setLabel(e.target.value)} />
+          <input
+            className={inputClass}
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+          />
         </Field>
       )}
       {def.id === "removeMark" && (
         <Field label={t("alter.tools.whichMark")}>
-          <select className={inputClass} value={markId} onChange={(e) => setMarkId(e.target.value)}>
-            {marks.length === 0 && <option value="">{t("alter.tools.noMarks")}</option>}
+          <select
+            className={inputClass}
+            value={markId}
+            onChange={(e) => setMarkId(e.target.value)}
+          >
+            {marks.length === 0 && (
+              <option value="">{t("alter.tools.noMarks")}</option>
+            )}
             {marks.map((m) => (
               <option key={m.id} value={m.id}>
                 {markName(t, m)}
@@ -281,15 +431,24 @@ export default function ToolsForm({ t, piece }: { t: PiecesT; piece: Piece }) {
           </select>
         </Field>
       )}
-      {op && "notes" in op && op.notes.map((n) => (
-        <p key={n} className="text-xs font-bold">⚠ {t(`alter.note.${n}`)}</p>
-      ))}
+      {op &&
+        "notes" in op &&
+        op.notes.map((n) => (
+          <p key={n} className="text-xs font-bold">
+            ⚠ {t(`alter.note.${n}`)}
+          </p>
+        ))}
       {((op && "error" in op) || error) && (
         <p className="text-xs font-bold text-red-700 dark:text-red-400">
           {t(`alter.error.${op && "error" in op ? op.error : error}`)}
         </p>
       )}
-      <button type="button" className={primaryClass} disabled={!op || !("op" in op)} onClick={apply}>
+      <button
+        type="button"
+        className={primaryClass}
+        disabled={!op || !("op" in op)}
+        onClick={apply}
+      >
         {t("alter.apply")}
       </button>
       {summary && <SummaryView t={t} summary={summary} unit={unit} />}

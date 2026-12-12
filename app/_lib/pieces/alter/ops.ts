@@ -83,10 +83,6 @@ function rotAbout(h: Pt, rad: number): Affine {
   );
 }
 
-function isIdentity(m: Affine): boolean {
-  return m.every((v, i) => Math.abs(v - IDENTITY[i]) < 1e-12);
-}
-
 /** Apply a per-point mapper to everything that is not the outline. */
 function mapExtras(snap: Snapshot, f: (p: Pt) => Pt) {
   return {

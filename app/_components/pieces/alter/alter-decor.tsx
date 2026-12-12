@@ -39,20 +39,16 @@ export function MarksDecor({
   matrix,
   stroke,
   fill,
-  ppi,
 }: {
   piece: Piece;
   matrix: Affine;
   stroke: string;
   fill: string;
-  ppi: number;
 }) {
   const marks = piece.marks ?? [];
   if (marks.length === 0) return null;
   const tm = (p: Pt) => apply(matrix, p);
   const el: ReactNode[] = [];
-  const tick = 0.5 * ppi; // 5 mm... scaled: layout px per cm below
-  void tick;
   marks.forEach((m: Mark) => {
     const key = m.id;
     switch (m.kind) {
@@ -63,8 +59,22 @@ export function MarksDecor({
         const b = tm({ x: m.at.x + n.x * len, y: m.at.y + n.y * len });
         el.push(
           <g key={key}>
-            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={fill} strokeWidth={8} />
-            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={stroke} strokeWidth={4} />
+            <line
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              stroke={fill}
+              strokeWidth={8}
+            />
+            <line
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              stroke={stroke}
+              strokeWidth={4}
+            />
           </g>,
         );
         break;
@@ -73,7 +83,14 @@ export function MarksDecor({
         const a = tm(m.at);
         el.push(
           <g key={key}>
-            <circle cx={a.x} cy={a.y} r={6} fill={fill} stroke={stroke} strokeWidth={2} />
+            <circle
+              cx={a.x}
+              cy={a.y}
+              r={6}
+              fill={fill}
+              stroke={stroke}
+              strokeWidth={2}
+            />
             <circle cx={a.x} cy={a.y} r={2} fill={stroke} />
           </g>,
         );
@@ -83,7 +100,16 @@ export function MarksDecor({
         const a = tm(m.a);
         const b = tm(m.b);
         el.push(
-          <line key={key} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={stroke} strokeWidth={2} strokeDasharray="12 5 2 5" />,
+          <line
+            key={key}
+            x1={a.x}
+            y1={a.y}
+            x2={b.x}
+            y2={b.y}
+            stroke={stroke}
+            strokeWidth={2}
+            strokeDasharray="12 5 2 5"
+          />,
         );
         break;
       }
@@ -114,7 +140,9 @@ export function MarksDecor({
         el.push(
           <polyline
             key={key}
-            points={applyAll(matrix, chain).map((p) => `${p.x},${p.y}`).join(" ")}
+            points={applyAll(matrix, chain)
+              .map((p) => `${p.x},${p.y}`)
+              .join(" ")}
             fill="none"
             stroke={stroke}
             strokeWidth={7}
@@ -170,8 +198,22 @@ export function AlterDecor({
       const a = apply(matrix, p);
       parts.push(
         <g key={`pick${i}`}>
-          <circle cx={a.x} cy={a.y} r={9} fill={PICK_COLOR} stroke="#fff" strokeWidth={2} />
-          <text x={a.x} y={a.y + 4} textAnchor="middle" fontSize={12} fontWeight="bold" fill="#fff">
+          <circle
+            cx={a.x}
+            cy={a.y}
+            r={9}
+            fill={PICK_COLOR}
+            stroke="#fff"
+            strokeWidth={2}
+          />
+          <text
+            x={a.x}
+            y={a.y + 4}
+            textAnchor="middle"
+            fontSize={12}
+            fontWeight="bold"
+            fill="#fff"
+          >
             {i + 1}
           </text>
         </g>,
@@ -197,7 +239,9 @@ export function AlterDecor({
       parts.push(
         <polyline
           key={`hl${i}`}
-          points={applyAll(matrix, h.chain).map((p) => `${p.x},${p.y}`).join(" ")}
+          points={applyAll(matrix, h.chain)
+            .map((p) => `${p.x},${p.y}`)
+            .join(" ")}
           fill="none"
           stroke={h.color ?? PREVIEW_COLOR}
           strokeWidth={7}

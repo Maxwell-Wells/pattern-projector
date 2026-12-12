@@ -45,7 +45,9 @@ import { AlterDecor, MarksDecor } from "./alter/alter-decor";
 /** Raster pieces show the printed page; altered or derived ones are drawn as vectors. */
 function usesRaster(piece: Piece): boolean {
   return (
-    piece.source.kind === "raster" && !piece.derived && !isGeometryAltered(piece)
+    piece.source.kind === "raster" &&
+    !piece.derived &&
+    !isGeometryAltered(piece)
   );
 }
 
@@ -207,6 +209,12 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
     const pieceMirrored = isMirrored(compose(global, matrix));
     const warnings: string[] = [];
     if (!piece.grainline) warnings.push(t("noGrainline"));
+    if (piece.reviewFlags && piece.reviewFlags.length > 0) {
+      warnings.push(t("alter.needsReview"));
+    }
+    if (piece.derived?.kind === "proportional") {
+      warnings.push(t("alter.approxWarning"));
+    }
     if (
       piece.source.kind === "raster" &&
       piece.source.layoutSignature !== layoutSignature
@@ -246,13 +254,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
             strokeWidth={2}
           />
         )}
-        <MarksDecor
-          piece={piece}
-          matrix={matrix}
-          stroke={stroke}
-          fill={fill}
-          ppi={ppi}
-        />
+        <MarksDecor piece={piece} matrix={matrix} stroke={stroke} fill={fill} />
         {isCurrent && <AlterDecor piece={piece} matrix={matrix} />}
         {isCurrent && (
           <path

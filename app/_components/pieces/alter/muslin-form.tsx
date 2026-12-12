@@ -62,7 +62,10 @@ export default function MuslinForm({ t, piece }: { t: PiecesT; piece: Piece }) {
   const [amount, setAmount] = useState(NaN);
   const [length, setLength] = useState(NaN);
   const kinds: PickKind[] = useMemo(
-    () => (kind === "local" ? ["edgePoint"] : ["edgePoint", kind === "edge" ? "edgePoint" : "point"]),
+    () =>
+      kind === "local"
+        ? ["edgePoint"]
+        : ["edgePoint", kind === "edge" ? "edgePoint" : "point"],
     [kind],
   );
   const session = usePickSession(piece, kinds);
@@ -90,7 +93,10 @@ export default function MuslinForm({ t, piece }: { t: PiecesT; piece: Piece }) {
   );
   useEffect(() => {
     if (result && result.ok) {
-      alterUi.setPreview({ outline: result.final.outline, marks: result.final.marks });
+      alterUi.setPreview({
+        outline: result.final.outline,
+        marks: result.final.marks,
+      });
     } else alterUi.setPreview(null);
     return () => alterUi.setPreview(null);
   }, [result]);
@@ -123,7 +129,11 @@ export default function MuslinForm({ t, piece }: { t: PiecesT; piece: Piece }) {
       <p className={hintClass}>{t("alter.muslin.help")}</p>
       <div className="flex gap-2">
         <Field label={t("alter.muslin.what")}>
-          <select className={inputClass} value={mode} onChange={(e) => setMode(e.target.value as "pinch" | "add")}>
+          <select
+            className={inputClass}
+            value={mode}
+            onChange={(e) => setMode(e.target.value as "pinch" | "add")}
+          >
             <option value="pinch">{t("alter.muslin.pinch")}</option>
             <option value="add">{t("alter.muslin.add")}</option>
           </select>
@@ -144,13 +154,26 @@ export default function MuslinForm({ t, piece }: { t: PiecesT; piece: Piece }) {
         </Field>
       </div>
       <p className={hintClass}>{t(`alter.muslin.kindHelp.${kind}`)}</p>
-      <NumberInput label={t("alter.amount", { unit })} value={amount} onChange={setAmount} />
+      <NumberInput
+        label={t("alter.amount", { unit })}
+        value={amount}
+        onChange={setAmount}
+      />
       {kind === "local" && (
-        <NumberInput label={t("alter.muslin.fade", { unit })} value={length} onChange={setLength} />
+        <NumberInput
+          label={t("alter.muslin.fade", { unit })}
+          value={length}
+          onChange={setLength}
+        />
       )}
       <ol className="list-decimal pl-5 text-xs">
         {kinds.map((_, i) => (
-          <li key={i} className={session.picks.length === i && session.active ? "font-bold" : ""}>
+          <li
+            key={i}
+            className={
+              session.picks.length === i && session.active ? "font-bold" : ""
+            }
+          >
             {t(`alter.muslin.pick.${kind}.${i}`)}
             {i < session.picks.length ? " ✓" : ""}
           </li>
@@ -158,7 +181,9 @@ export default function MuslinForm({ t, piece }: { t: PiecesT; piece: Piece }) {
       </ol>
       <div className="flex gap-1 flex-wrap">
         <button type="button" className={buttonClass} onClick={session.restart}>
-          {session.picks.length === 0 ? t("alter.startPicking") : t("alter.repick")}
+          {session.picks.length === 0
+            ? t("alter.startPicking")
+            : t("alter.repick")}
         </button>
         <button
           type="button"
@@ -178,7 +203,11 @@ export default function MuslinForm({ t, piece }: { t: PiecesT; piece: Piece }) {
           {entries.map((e) => (
             <li key={e.id} className="flex justify-between gap-1">
               <span>{describe(e)}</span>
-              <button type="button" className="underline" onClick={() => setEntries(entries.filter((x) => x.id !== e.id))}>
+              <button
+                type="button"
+                className="underline"
+                onClick={() => setEntries(entries.filter((x) => x.id !== e.id))}
+              >
                 {t("alter.remove")}
               </button>
             </li>
@@ -187,11 +216,23 @@ export default function MuslinForm({ t, piece }: { t: PiecesT; piece: Piece }) {
       )}
       {result && !result.ok && (
         <p className="text-xs font-bold text-red-700 dark:text-red-400">
-          {t("alter.muslin.failed", { n: ((result as { index?: number }).index ?? 0) + 1 })} {t(`alter.error.${result.error}`)}
+          {t("alter.muslin.failed", {
+            n: ((result as { index?: number }).index ?? 0) + 1,
+          })}{" "}
+          {t(`alter.error.${result.error}`)}
         </p>
       )}
-      {error && <p className="text-xs font-bold text-red-700">{t(`alter.error.${error}`)}</p>}
-      <button type="button" className={primaryClass} disabled={!result || !result.ok} onClick={convert}>
+      {error && (
+        <p className="text-xs font-bold text-red-700">
+          {t(`alter.error.${error}`)}
+        </p>
+      )}
+      <button
+        type="button"
+        className={primaryClass}
+        disabled={!result || !result.ok}
+        onClick={convert}
+      >
         {t("alter.muslin.convert")}
       </button>
       {summary && <SummaryView t={t} summary={summary} unit={unit} />}

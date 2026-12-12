@@ -58,7 +58,9 @@ export function SummaryView({
       {summary.flagged.length > 0 && (
         <p className="font-bold">
           {t("alter.flaggedPieces", {
-            names: summary.flagged.map((f) => f.name || t("untitled")).join(", "),
+            names: summary.flagged
+              .map((f) => f.name || t("untitled"))
+              .join(", "),
           })}
         </p>
       )}
