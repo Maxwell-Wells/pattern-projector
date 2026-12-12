@@ -33,6 +33,7 @@ import {
   waistRadius,
 } from "@/_lib/pieces";
 import { CM } from "@/_lib/unit";
+import MarkingPanel from "./marking-panel";
 import { materialName, pieceTitle, usePiecesT, PiecesT } from "./piece-text";
 import { AllowancePanel, DerivePanel, TruingPanel } from "./seam-panel";
 import AlterPanel from "./alter/alter-panel";
@@ -60,6 +61,7 @@ type Tab =
   | "allowance"
   | "derive"
   | "true"
+  | "marks"
   | "alter"
   | "sizing"
   | "display";
@@ -70,6 +72,7 @@ const TABS: Tab[] = [
   "allowance",
   "derive",
   "true",
+  "marks",
   "alter",
   "sizing",
   "display",
@@ -152,6 +155,7 @@ export default function PiecesPanel() {
       {tab === "allowance" && <AllowancePanel t={t} />}
       {tab === "derive" && <DerivePanel t={t} />}
       {tab === "true" && <TruingPanel t={t} />}
+      {tab === "marks" && <MarkingPanel />}
       {tab === "display" && <DisplaySettingsForm t={t} />}
       {tab === "alter" && <AlterPanel t={t} />}
       {tab === "sizing" && <SizingPanel t={t} />}

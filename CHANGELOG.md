@@ -88,6 +88,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pre-flight check listing specific problems (missing pieces, two left sleeves, half a back, overlaps, flaws, nap, fold, matching, materials without fabric), each acceptable knowingly
 - Yardage estimate per fabric width from a real layout, stash check for remnants with the pieces that don't fit, quilting unit generators (HST, QST, flying geese, strips and sub-cuts), zero-waste leftover view that turns leftovers into pieces, saved layouts per fabric width, and the designer's cutting diagram as an underlay
 - Project layout: the layout at true scale on the table, one table-length section at a time (, and . to change section), with live dragging of pieces over the fabric, tap-to-mark flaws, and shrinkage compensation always shown while active
+- Markings per piece (notch single/double/triple snapped to the outline, dot, drill hole, dart, pleat/tuck, buttonhole, pocket, placement line, fold line, text), added with a small toolbar in the pieces panel (Marks tab), stored with the piece (storage version 2, older data is migrated)
+- Marking mode (Shift+M): cut pieces and the selected piece show only their markings, large and high-contrast with the outline kept faint; symbol size is adjustable while positions and line lengths stay exact
+- Wrong-side marking: flip a piece (W) to mirror its markings and outline for marking the back
+- Per-piece marking checklist with a highlighted current mark (K tick and next, J previous), progress saved
+- Marking method tips by fabric and mark type (snip, outward triangle, tailor's tack, chalk, heat-erase pen, thread trace, awl) and notch style setting (snip, outward triangle, pattern style); snips are limited to half the seam allowance
+- Right-side placement view that projects only pockets, buttonholes and placement lines
 
 ### Changed
 

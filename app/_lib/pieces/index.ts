@@ -26,3 +26,4 @@ export * from "./alter/grade";
 export * from "./alter/blend";
 export * from "./alter/sizing";
 export { applyOp, replay, snapToOutline } from "./alter/ops";
+export * from "./markings";

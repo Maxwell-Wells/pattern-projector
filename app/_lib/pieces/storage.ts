@@ -23,8 +23,9 @@ import {
 } from "./model";
 import { sanitizeSeamSpec } from "./seam";
 import { sanitizeDerived, sanitizeMarks } from "./derive";
+import { sanitizeMarkings } from "./markings";
 
-export const PIECES_STORAGE_VERSION = 1;
+export const PIECES_STORAGE_VERSION = 2;
 
 export interface PiecesDoc {
   version: typeof PIECES_STORAGE_VERSION;
@@ -59,8 +60,47 @@ export function serializeDoc(doc: PiecesDoc): string {
 /**
  * Migrations from older versions: MIGRATIONS[n] upgrades a version-n object
  * to version n+1. Add an entry here whenever PIECES_STORAGE_VERSION changes.
+ *
+ * Schema history (one version number for every feature):
+ * - v1: piece model; seam allowance, alterations and layout added optional
+ *   fields without bumping (they are sanitized as optional extensions).
+ *   The alterations feature stored blend/grade/proportional provenance in
+ *   `derived`, which seam allowance uses for derived-piece links.
+ * - v2: markings, checklist progress and the wrong-side flag (marking);
+ *   alteration provenance moves from `derived` to `generated`.
  */
-const MIGRATIONS: Record<number, (raw: any) => any> = {};
+const ALTERATION_KINDS = ["blend", "grade", "proportional"];
+
+function migratePieceV1(p: any): any {
+  if (!p || typeof p !== "object") return p;
+  const out: any = {
+    ...p,
+    markings: Array.isArray(p.markings) ? p.markings : [],
+    markingsDone: Array.isArray(p.markingsDone) ? p.markingsDone : [],
+    wrongSide: !!p.wrongSide,
+  };
+  const d = p.derived;
+  if (
+    d &&
+    typeof d === "object" &&
+    typeof d.sourceId !== "string" &&
+    ALTERATION_KINDS.includes(d.kind)
+  ) {
+    if (!out.generated) out.generated = d;
+    delete out.derived;
+  }
+  return out;
+}
+
+const MIGRATIONS: Record<number, (raw: any) => any> = {
+  1: (raw) => ({
+    ...raw,
+    version: 2,
+    pieces: Array.isArray(raw.pieces)
+      ? raw.pieces.map(migratePieceV1)
+      : raw.pieces,
+  }),
+};
 
 export function parseDoc(json: string | null, fileName: string): PiecesDoc {
   if (!json) return emptyDoc(fileName);
@@ -199,6 +239,25 @@ function sanitizeCut(v: any): CutRequirement | null {
   };
 }
 
+function sanitizeMarkingState(
+  v: any,
+): Pick<Piece, "markings" | "markingsDone" | "wrongSide"> {
+  const markings = sanitizeMarkings(v.markings);
+  const ids = new Set(markings.map((m) => m.id));
+  const done: string[] = Array.isArray(v.markingsDone)
+    ? v.markingsDone.filter(
+        (x: unknown): x is string => typeof x === "string" && ids.has(x),
+      )
+    : [];
+  // Only keep the optional fields when they carry information.
+  const out: Pick<Piece, "markings" | "markingsDone" | "wrongSide"> = {};
+  if (markings.length) out.markings = markings;
+  const keep = Array.from(new Set(done));
+  if (keep.length) out.markingsDone = keep;
+  if (v.wrongSide) out.wrongSide = true;
+  return out;
+}
+
 export function sanitizePiece(v: any): Piece | null {
   if (!v || typeof v !== "object" || typeof v.id !== "string") return null;
   const outline = pts(v.outline);
@@ -252,6 +311,7 @@ export function sanitizePiece(v: any): Piece | null {
     grainline: line(v.grainline),
     nap: oneOf(v.nap, Object.values(Nap), Nap.Any),
     notes: str(v.notes),
+    ...sanitizeMarkingState(v),
     createdAt: num(v.createdAt, 0),
     ...optionalExtensions(v),
   };
@@ -284,7 +344,8 @@ function optionalExtensions(v: any): Partial<Piece> {
   const flags = sanitizeFlags(v.reviewFlags);
   if (flags.length) out.reviewFlags = flags;
   const generated =
-    sanitizeGenerated(v.generated) ?? (derived ? undefined : sanitizeGenerated(v.derived));
+    sanitizeGenerated(v.generated) ??
+    (derived ? undefined : sanitizeGenerated(v.derived));
   if (generated) out.generated = generated;
   return out;
 }

@@ -8,6 +8,8 @@
  */
 import { CSSProperties, ReactNode, useEffect, useMemo, useRef } from "react";
 import { usePieces } from "@/_hooks/use-pieces";
+import { useOptionalMarking } from "@/_hooks/use-marking";
+import MarkingSymbols from "./marking-symbols";
 import {
   Affine,
   applyAll,
@@ -30,6 +32,8 @@ import {
   isPieceFullyCut,
   labelPlacement,
   pieceMatrix,
+  viewPiece,
+  visibleInView,
 } from "@/_lib/pieces";
 import { captureLayout, captureResolution } from "@/_lib/pieces/dom-capture";
 import {
@@ -195,11 +199,14 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
   } = usePieces();
   const t = usePiecesT();
   const seams = useOptionalSeams();
+  const marking = useOptionalMarking();
   const stroke = strokeColor(theme);
   const fill = fillColor(theme);
   const ppi = CSS_PIXELS_PER_INCH;
 
   const globalMirrored = isMirrored(global);
+  // Layout px per millimetre on the table (symbols keep their real size).
+  const pxPerMm = CSS_PIXELS_PER_INCH / 25.4 / (scaleOf(global) || 1);
   let uprightLinear: Affine = [1, 0, 0, 1, 0, 0];
   try {
     uprightLinear = unitLinear(invert(global));
@@ -210,27 +217,42 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
       const isCurrent = piece.id === state.selectedId;
       if (state.focus && !isCurrent && settings.focusOthers === "hide")
         return null;
-      return { piece, matrix: pieceMatrix(piece, patternScale), isCurrent };
+      // Marking mode (MARK-01): cut pieces and the selected piece show only
+      // their markings; wrong-side marking mirrors them (MARK-02).
+      const marks = !!marking?.active && (isCurrent || isPieceFullyCut(piece));
+      return {
+        piece: marks ? viewPiece(piece, marking.wrongSideActive(piece)) : piece,
+        matrix: pieceMatrix(piece, patternScale),
+        isCurrent,
+        marks,
+      };
     })
     .filter(
-      (x): x is { piece: Piece; matrix: Affine; isCurrent: boolean } =>
-        x !== null,
+      (
+        x,
+      ): x is {
+        piece: Piece;
+        matrix: Affine;
+        isCurrent: boolean;
+        marks: boolean;
+      } => x !== null,
     );
 
-  const opacityOf = (piece: Piece, isCurrent: boolean) => {
+  const opacityOf = (piece: Piece, isCurrent: boolean, marks = false) => {
     let o = 1;
+    if (marks) return state.focus && !isCurrent ? 0.15 : 1;
     if (state.focus && !isCurrent) o *= 0.15;
     if (isPieceFullyCut(piece)) o *= settings.cutStyle === "ghost" ? 0.3 : 0.6;
     return o;
   };
 
   const svgParts: ReactNode[] = [];
-  for (const { piece, matrix, isCurrent } of items) {
+  for (const { piece, matrix, isCurrent, marks } of items) {
     const outline = applyAll(matrix, piece.outline);
     const holes = (piece.holes ?? []).map((h) => applyAll(matrix, h));
     const d = toPathData(outline, holes);
-    const opacity = opacityOf(piece, isCurrent);
-    const cut = isPieceFullyCut(piece);
+    const opacity = opacityOf(piece, isCurrent, marks);
+    const cut = isPieceFullyCut(piece) && !marks;
     const grain = grainDecoration(
       piece,
       matrix,
@@ -258,9 +280,10 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
       const st = derivedStatus(piece, pieces, patternScale);
       if (st !== "ok") warnings.push(t(`seam.derivedStatus.${st}`));
     }
-    const lines = settings.showLabels
-      ? [...labelLines(t, piece, pieceMirrored)]
-      : [];
+    const lines =
+      settings.showLabels && !marks
+        ? [...labelLines(t, piece, pieceMirrored)]
+        : [];
     const allLines = [...lines, ...warnings.map((w) => `⚠ ${w}`)];
     const fontSize = fitFontSize(
       allLines,
@@ -282,7 +305,31 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
         {cut && settings.cutStyle === "hatch" && (
           <path d={d} fill="url(#pieces-hatch)" fillRule="evenodd" />
         )}
-        {!usesRaster(piece) && !seams?.geometry.get(piece.id) && (
+        {marks && (
+          <path
+            d={d}
+            fill="none"
+            fillRule="evenodd"
+            stroke={stroke}
+            strokeWidth={2}
+            opacity={0.35}
+          />
+        )}
+        {marks && marking && (
+          <MarkingSymbols
+            piece={piece}
+            matrix={matrix}
+            uprightLinear={uprightLinear}
+            stroke={stroke}
+            fill={fill}
+            settings={marking.settings}
+            pxPerMm={pxPerMm}
+            currentId={isCurrent ? marking.current?.id ?? null : null}
+            visible={(m) => visibleInView(m, marking.view)}
+            highlightColor={SELECT_COLOR}
+          />
+        )}
+        {!usesRaster(piece) && !seams?.geometry.get(piece.id) && !marks && (
           <path
             d={d}
             fill="none"
@@ -427,13 +474,43 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
     );
   }
 
+  // Points of the marking being added.
+  const selectedItem = items.find((x) => x.isCurrent);
+  if (marking && marking.draft.length > 0 && selectedItem) {
+    const flipped = marking.wrongSideActive(
+      state.doc.pieces.find((p) => p.id === selectedItem.piece.id) ??
+        selectedItem.piece,
+    );
+    const ax = selectedItem.piece.anchor.x;
+    const pts = marking.draft.map(
+      (q) =>
+        applyAll(selectedItem.matrix, [
+          flipped ? { x: 2 * ax - q.x, y: q.y } : q,
+        ])[0],
+    );
+    svgParts.push(
+      <g key="mark-draft">
+        <polyline
+          points={pts.map((q) => `${q.x},${q.y}`).join(" ")}
+          fill="none"
+          stroke={SELECT_COLOR}
+          strokeWidth={3}
+          strokeDasharray="8 4"
+        />
+        {pts.map((q, i) => (
+          <circle key={i} cx={q.x} cy={q.y} r={6} fill={SELECT_COLOR} />
+        ))}
+      </g>,
+    );
+  }
+
   return (
     <div
       className="absolute left-0 top-0 pointer-events-none"
       style={{ width: 0, height: 0 }}
     >
       {items
-        .filter(({ piece }) => usesRaster(piece))
+        .filter(({ piece, marks }) => usesRaster(piece) && !marks)
         .map(({ piece, matrix, isCurrent }) => (
           <RasterPiece
             key={piece.id}

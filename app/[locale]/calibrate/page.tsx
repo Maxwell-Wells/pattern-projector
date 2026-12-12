@@ -142,6 +142,7 @@ import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
 import { PiecesProvider } from "@/_hooks/use-pieces";
+import MarkingBar from "@/_components/pieces/marking-bar";
 import PieceSource from "@/_components/pieces/piece-source";
 import PiecesLayer from "@/_components/pieces/pieces-layer";
 import PiecesInteraction from "@/_components/pieces/pieces-interaction";
@@ -2244,6 +2245,9 @@ export default function Page() {
                           )}
                         </div>
 
+                        {!isCalibrating && file !== null && (
+                          <MarkingBar menusHidden={menusHidden} />
+                        )}
                         {!isCalibrating && file !== null && (
                           <PieceMenu
                             menusHidden={menusHidden}

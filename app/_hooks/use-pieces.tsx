@@ -61,6 +61,7 @@ import {
   serializeDoc,
   stepPiece,
 } from "@/_lib/pieces";
+import { MarkingProvider } from "@/_hooks/use-marking";
 import { Line } from "@/_lib/interfaces/line";
 import { Point } from "@/_lib/point";
 import { SeamProvider } from "@/_hooks/use-seams";
@@ -462,7 +463,9 @@ export function PiecesProvider({
 
   return (
     <PiecesContext.Provider value={api}>
-      <SeamProvider>{children}</SeamProvider>
+      <SeamProvider>
+        <MarkingProvider>{children}</MarkingProvider>
+      </SeamProvider>
     </PiecesContext.Provider>
   );
 }

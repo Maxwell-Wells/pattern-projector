@@ -86,10 +86,10 @@ Notes:
 
 ## Persistence
 
-- **Pieces per file.** `localStorage["pieces:${fileName}"]` holds `PiecesDoc { version: 1, fileName, pieces (in cutting order), currentId, updatedAt }`. It is saved at most 250 ms after every change and flushed on `pagehide`/`beforeunload` and unmount. Save failures (quota) are shown in the panel.
+- **Pieces per file.** `localStorage["pieces:${fileName}"]` holds `PiecesDoc { version: 2, fileName, pieces (in cutting order), currentId, updatedAt }`. It is saved at most 250 ms after every change and flushed on `pagehide`/`beforeunload` and unmount. Save failures (quota) are shown in the panel.
 - **Display settings (global).** `localStorage["pieceDisplaySettings"]` (see `PieceDisplaySettings`).
 - **Parsing.** `parseDoc` is defensive: invalid pieces are dropped one by one, unknown enum values fall back to defaults, and corrupt JSON gives an empty doc rather than an exception.
-- **Versioning.** To change the schema, bump `PIECES_STORAGE_VERSION` and add `MIGRATIONS[oldVersion] = raw => upgraded` in `storage.ts`. Data written by a newer version is read as far as it is understood.
+- **Versioning.** To change the schema, bump `PIECES_STORAGE_VERSION` and add `MIGRATIONS[oldVersion] = raw => upgraded` in `storage.ts`. Data written by a newer version is read as far as it is understood. Version history: v1 = piece model (seam allowance, alterations and layout added optional fields without a bump); v2 = markings (`markings`, `markingsDone`, `wrongSide`), and alteration provenance moved from `derived` to `generated` (`derived` is the seam-allowance derived-piece link). Migration tests live in `storage.spec.ts`.
 - **Rasters.** These are never stored. They are re-captured from the rendered page.
 
 ## Creating pieces (IMP-10)

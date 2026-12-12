@@ -10,6 +10,7 @@ import { ReactNode, useCallback, useRef } from "react";
 import Matrix, { inverse } from "ml-matrix";
 import { usePieces } from "@/_hooks/use-pieces";
 import { alterUi } from "@/_hooks/use-alter-ui";
+import { useOptionalMarking } from "@/_hooks/use-marking";
 import { useTransformContext } from "@/_hooks/use-transform-context";
 import { transformPoint } from "@/_lib/geometry";
 import { Point } from "@/_lib/point";
@@ -67,6 +68,7 @@ export default function PiecesInteraction({
 }) {
   const pieces = usePieces();
   const seamPointer = useSeamPointer();
+  const marking = useOptionalMarking();
   const transform = useTransformContext();
   const drag = useRef<{
     id: string;
@@ -247,6 +249,18 @@ export default function PiecesInteraction({
     const client = { x: e.clientX, y: e.clientY };
     const p = clientToLayout(client);
 
+    // Marking tools (MARK-01): clicks place points on the selected piece.
+    if (marking?.tool && tool === "select") {
+      e.stopPropagation();
+      e.preventDefault();
+      if (!selected) {
+        pieces.setMessage("selectFirst");
+        return;
+      }
+      marking.addPoint(p);
+      return;
+    }
+
     // Seam tools and truing handles (EDIT-01/10) come first.
     const q = clientToLayout({ x: client.x + 10, y: client.y });
     const perClient = Math.hypot(q.x - p.x, q.y - p.y) / 10;
@@ -409,7 +423,8 @@ export default function PiecesInteraction({
       onPointerMoveCapture={handlePointerMove}
       onPointerUpCapture={handlePointerUp}
       className={
-        (tool !== "select" || seamPointer.active) && !interactionDisabled
+        (tool !== "select" || seamPointer.active || marking?.tool) &&
+        !interactionDisabled
           ? "cursor-crosshair"
           : ""
       }

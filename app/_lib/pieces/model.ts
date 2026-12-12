@@ -14,6 +14,7 @@ import type {
   Mark,
   ReviewFlag,
 } from "./alter/types";
+import type { Marking } from "./markings";
 
 /** A point in pattern points (pt). */
 export interface Pt {
@@ -178,6 +179,12 @@ export interface Piece {
    * see storage.ts.
    */
   generated?: DerivedInfo;
+  /** Markings in piece-local pt (MARK-01..06). See markings.ts. */
+  markings?: Marking[];
+  /** Ids of the markings ticked off in the checklist (MARK-03). */
+  markingsDone?: string[];
+  /** The piece was turned over for wrong-side marking (MARK-02). */
+  wrongSide?: boolean;
 
   /** Creation time, ms since epoch. */
   createdAt: number;
