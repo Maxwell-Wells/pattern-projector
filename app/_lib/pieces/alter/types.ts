@@ -39,6 +39,8 @@ export interface WizardTag {
   amount: number;
   /** Optional second amount (e.g. taper), pt. */
   amount2?: number;
+  /** Wizard options chosen (flip, taper, ...), reused by recipes. */
+  opts?: Record<string, number | boolean>;
 }
 
 interface OpBase {
@@ -118,7 +120,9 @@ export interface ReviewFlag {
   id: string;
   fromPieceId: string;
   fromName: string;
-  message: string;
+  /** What happened; the UI turns this into text. */
+  kind: "seam" | "link";
+  data: Record<string, string | number>;
   at: number;
 }
 

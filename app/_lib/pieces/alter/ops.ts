@@ -44,6 +44,7 @@ import {
   walk,
 } from "./chord";
 import { AlterOp, Mark, Snapshot } from "./types";
+import { boundaryMover } from "./warp";
 
 export interface OpResult {
   snap: Snapshot;
@@ -378,14 +379,7 @@ function applyReshape(
     disp[i] = mul(dirV, amt);
   }
   const outline = dense.map((p, i) => add(p, disp[i]));
-  const mover = (p: Pt) => {
-    const q = nearestBoundary(dense, p);
-    const d1 = disp[q.edge];
-    const d2 = disp[(q.edge + 1) % n];
-    const dv = lerp(d1, d2, q.t);
-    const k = 1 / (1 + (q.d / REACH_PT) ** 2);
-    return add(p, mul(dv, k));
-  };
+  const mover = boundaryMover(dense, disp, REACH_PT);
   return finish(snap, outline, mover, []);
 }
 
