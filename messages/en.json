@@ -195,9 +195,9 @@
     "ok": "OK"
   },
   "Mail": {
-      "title": "You've got mail",
-      "donate": "Donate"
-    },
+    "title": "You've got mail",
+    "donate": "Donate"
+  },
   "Troubleshooting": {
     "notMatching": "Lines not matching your mat?",
     "title": "Calibration Troubleshooting",
@@ -337,5 +337,115 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "Voice": {
+    "title": "Voice commands",
+    "open": "Voice commands",
+    "intro": "Control the projector hands-free by speaking short commands. Voice control is optional and off by default.",
+    "enable": "Turn on voice commands",
+    "startListening": "Start listening",
+    "stopListening": "Stop listening",
+    "listening": "Listening",
+    "listeningHint": "Listening for commands. Say stop listening to stop.",
+    "listeningWake": "Listening for {wakeWord}",
+    "starting": "Starting microphone",
+    "unsupportedTitle": "Voice commands are not available",
+    "unsupported": "This browser does not support speech recognition. Chrome, Edge and Safari do. The rest of Pattern Projector works as usual.",
+    "privacyTitle": "Where does my voice go?",
+    "privacyLocal": "Voice commands are recognised on this device when your browser can do so (Chrome 139 and newer can). Audio then stays on this device.",
+    "privacyChrome": "Chrome and Edge, without on-device recognition: audio is sent to Google or Microsoft servers for recognition.",
+    "privacySafari": "Safari: audio may be processed by Apple, on the device or on Apple servers, depending on your settings.",
+    "privacyFirefox": "Firefox does not support speech recognition.",
+    "privacyApp": "Pattern Projector itself never records, stores or uploads audio.",
+    "localSupported": "This browser can recognise speech on this device.",
+    "localUnsupported": "This browser cannot confirm on-device recognition. It may send audio to a cloud service.",
+    "allowCloud": "Allow cloud recognition if on-device recognition is not available",
+    "cloudRefused": "On-device recognition is not available in this browser. Turn on cloud recognition in the voice settings to use voice commands, knowing that audio is then sent to the browser vendor.",
+    "languageNotInstalled": "The on-device speech model for this language is not installed. Turn on cloud recognition, or try again later.",
+    "useWakeWord": "Only listen after a wake word",
+    "wakeWord": "Wake word",
+    "wakeWordHint": "Say the wake word before a command, for example projector next. Helps in a noisy room.",
+    "beep": "Beep when a command is recognised",
+    "minConfidence": "Minimum confidence",
+    "minConfidenceHint": "Higher is stricter. Commands that move the pattern always need a clear match.",
+    "language": "Command language",
+    "languageApp": "Page language",
+    "languageEn": "English",
+    "commandsTitle": "Commands",
+    "commandsHelp": "next, previous, mark cut, nudge left 2, rotate, flip horizontal, flip vertical, flip along line, center, invert, lines white, lines green, lines black, grid on, grid off, magnify, zoom out, stop listening",
+    "errorPermission": "Microphone access was denied. Allow the microphone for this site to use voice commands.",
+    "errorNetwork": "The speech recognition service could not be reached.",
+    "errorNoMic": "No microphone was found.",
+    "errorOther": "Voice recognition stopped: {error}",
+    "close": "Close",
+    "heard": "Heard: {text}",
+    "did": {
+      "next": "Next",
+      "previous": "Previous",
+      "markCut": "Marked cut: line deleted",
+      "nudge": "Nudged {direction} {steps}",
+      "rotate": "Rotated 90 degrees",
+      "flipHorizontal": "Flipped horizontally",
+      "flipVertical": "Flipped vertically",
+      "flipAlongLine": "Flipped along line",
+      "recenter": "Centered",
+      "invert": "Colors inverted",
+      "linesWhite": "White lines",
+      "linesGreen": "Green lines",
+      "linesBlack": "Black lines",
+      "gridOn": "Grid on",
+      "gridOff": "Grid off",
+      "magnifyOn": "Magnify on",
+      "magnifyOff": "Magnify off",
+      "zoomOutOn": "Zoom out on",
+      "zoomOutOff": "Zoom out off",
+      "stopListening": "Stopped listening"
+    },
+    "direction": {
+      "left": "left",
+      "right": "right",
+      "up": "up",
+      "down": "down"
+    },
+    "no": {
+      "ambiguous": "Not sure what you meant by {text}. Nothing was moved.",
+      "invalidAmount": "Nudge amount must be 1 to 20. Nothing was moved.",
+      "lowConfidence": "Did not catch that: {text}",
+      "calibrating": "Not available while calibrating",
+      "zoomed": "Turn off magnify and zoom out first",
+      "noLines": "Draw a line with the line tool first",
+      "noMatch": "Unknown command: {text}"
+    },
+    "wakeHeard": "Listening for a command",
+    "vocabulary": {
+      "phrases": {
+        "next": "next|next piece|next line",
+        "previous": "previous|previous piece|back|go back",
+        "markCut": "mark cut|mark as cut|done",
+        "rotate": "rotate|rotate ninety|rotate 90",
+        "flipHorizontal": "flip horizontal|flip horizontally",
+        "flipVertical": "flip vertical|flip vertically",
+        "flipAlongLine": "flip along line|flip along the line",
+        "recenter": "center|centre|recenter|recentre",
+        "invert": "invert|invert colors|invert colours",
+        "linesWhite": "lines white|white lines",
+        "linesGreen": "lines green|green lines",
+        "linesBlack": "lines black|black lines",
+        "gridOn": "grid on|show grid",
+        "gridOff": "grid off|hide grid",
+        "magnify": "magnify|magnifier",
+        "zoomOut": "zoom out",
+        "stopListening": "stop listening|stop voice"
+      },
+      "nudgeVerbs": "nudge|move",
+      "directions": {
+        "left": "left",
+        "right": "right",
+        "up": "up",
+        "down": "down"
+      },
+      "numberWords": "zero|one,won|two,to,too|three|four,for|five|six|seven|eight,ate|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty",
+      "fillers": "please|the"
+    }
   }
 }
