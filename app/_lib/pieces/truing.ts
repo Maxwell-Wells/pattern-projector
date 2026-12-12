@@ -140,3 +140,140 @@ export function smoothAcross(
   }
   return { a: cur.slice(0, j + 1), b: cur.slice(j) };
 }
+
+// ---------------------------------------------------------------------------
+// View model for the UI
+// ---------------------------------------------------------------------------
+
+export interface TruingHandle {
+  pieceId: string;
+  /** Vertex index in the piece's original outline. */
+  vertex: number;
+  /** Position in layout px. */
+  at: Pt;
+}
+
+export interface TruingView {
+  /** Piece-local → layout px for A (its real position) and B (aligned). */
+  aMatrix: Affine;
+  bMatrix: Affine;
+  /** Curves across the joint in layout px: `a` arrives, `b` leaves. */
+  aCurve: Pt[];
+  bCurve: Pt[];
+  aCurveVertices: (number | null)[];
+  bCurveVertices: (number | null)[];
+  /** Kink at the joint in degrees (0 = smooth). */
+  kink: number | null;
+  /** Seam lengths (true pt) of the two matched edges. */
+  aLength: number;
+  bLength: number;
+  handles: TruingHandle[];
+  mirrored: boolean;
+}
+
+/**
+ * Everything the truing view draws. `seamEdges`/`working`/`corners` come
+ * from each piece's seam geometry (piece-local), `lengths` in true pt,
+ * `layoutPerTruePt` converts true pt to layout px.
+ */
+export function truingView(args: {
+  a: { id: string; matrix: Affine; geometry: TruingGeometry };
+  b: { id: string; matrix: Affine; geometry: TruingGeometry };
+  aEdge: number;
+  bEdge: number;
+  jointA: "start" | "end";
+  alternate: boolean;
+  window: number;
+}): TruingView | null {
+  const { a, b } = args;
+  const ga = a.geometry;
+  const gb = b.geometry;
+  const na = ga.seamEdges.length;
+  const nb = gb.seamEdges.length;
+  if (!ga.seamEdges[args.aEdge] || !gb.seamEdges[args.bEdge]) return null;
+  const aEdgeL = ga.seamEdges[args.aEdge].map((p) => apply(a.matrix, p));
+  const bEdgeL = gb.seamEdges[args.bEdge].map((p) => apply(b.matrix, p));
+  const centroidOf = (pts: Pt[], m: Affine) => {
+    let x = 0;
+    let y = 0;
+    for (const p of pts) {
+      x += p.x;
+      y += p.y;
+    }
+    return apply(m, { x: x / pts.length, y: y / pts.length });
+  };
+  const al = alignAtSeam({
+    aEdge: aEdgeL,
+    aCentroid: centroidOf(ga.seam, a.matrix),
+    bEdge: bEdgeL,
+    bCentroid: centroidOf(gb.seam, b.matrix),
+    jointA: args.jointA,
+    alternate: args.alternate,
+  });
+  if (!al) return null;
+  const bMatrix = compose(al.transform, b.matrix);
+  // Neighbouring curves at the joint, piece-local.
+  const aNeighbour =
+    args.jointA === "start"
+      ? ga.seamEdges[(args.aEdge - 1 + na) % na]
+      : [...ga.seamEdges[(args.aEdge + 1) % na]].reverse();
+  const bNeighbour =
+    al.jointB === "start"
+      ? [...gb.seamEdges[(args.bEdge - 1 + nb) % nb]].reverse()
+      : gb.seamEdges[(args.bEdge + 1) % nb];
+  const vertexOf = (g: TruingGeometry, p: Pt): number | null => {
+    let best = -1;
+    let bd = Infinity;
+    g.outline.forEach((q, i) => {
+      const w = g.working[i];
+      const d = Math.hypot(w.x - p.x, w.y - p.y);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+      void q;
+    });
+    return bd < 0.5 ? best : null;
+  };
+  const aCurve = aNeighbour.map((p) => apply(a.matrix, p));
+  const bCurve = bNeighbour.map((p) => apply(bMatrix, p));
+  const aCurveVertices = aNeighbour.map((p) => vertexOf(ga, p));
+  const bCurveVertices = bNeighbour.map((p) => vertexOf(gb, p));
+  const handles: TruingHandle[] = [];
+  let acc = 0;
+  for (let i = aCurve.length - 1; i >= 0; i--) {
+    if (i < aCurve.length - 1) acc += len(sub(aCurve[i + 1], aCurve[i]));
+    if (acc > args.window) break;
+    const v = aCurveVertices[i];
+    if (v !== null) handles.push({ pieceId: a.id, vertex: v, at: aCurve[i] });
+  }
+  acc = 0;
+  for (let i = 1; i < bCurve.length; i++) {
+    acc += len(sub(bCurve[i], bCurve[i - 1]));
+    if (acc > args.window) break;
+    const v = bCurveVertices[i];
+    if (v !== null) handles.push({ pieceId: b.id, vertex: v, at: bCurve[i] });
+  }
+  return {
+    aMatrix: a.matrix,
+    bMatrix,
+    aCurve,
+    bCurve,
+    aCurveVertices,
+    bCurveVertices,
+    kink: kinkAngle(aCurve, bCurve, args.window / 6),
+    aLength: ga.lengths[args.aEdge] ?? 0,
+    bLength: gb.lengths[args.bEdge] ?? 0,
+    handles,
+    mirrored: al.mirrored,
+  };
+}
+
+/** The parts of a SeamGeometry the truing view needs. */
+export interface TruingGeometry {
+  outline: Pt[];
+  working: Pt[];
+  seam: Pt[];
+  seamEdges: Pt[][];
+  lengths: number[];
+}

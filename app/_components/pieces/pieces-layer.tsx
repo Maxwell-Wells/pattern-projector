@@ -39,6 +39,9 @@ import {
 } from "@/_lib/display-settings";
 import { CSS_PIXELS_PER_INCH, PDF_TO_CSS_UNITS } from "@/_lib/pixels-per-inch";
 import { labelLines, usePiecesT } from "./piece-text";
+import { useOptionalSeams } from "@/_hooks/use-seams";
+import SeamOverlay from "./seam-overlay";
+import { Pt, derivedStatus } from "@/_lib/pieces";
 
 const SELECT_COLOR = "#9333ea";
 const MAX_PIECE_CANVAS_AREA = 4_000_000;
@@ -57,10 +60,13 @@ function RasterPiece({
   piece,
   matrix,
   style,
+  trim,
 }: {
   piece: Piece;
   matrix: Affine;
   style: CSSProperties;
+  /** Also clip to this outline (piece-local), e.g. a cut line inside the piece. */
+  trim?: Pt[] | null;
 }) {
   const { sourceRef, renderVersion, patternScale } = usePieces();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -79,6 +85,10 @@ function RasterPiece({
         ),
       ),
     [clip, piece.holes, box],
+  );
+  const trimPath = useMemo(
+    () => (trim ? toPathData(applyAll(translation(-box.x, -box.y), trim)) : null),
+    [trim, box],
   );
 
   useEffect(() => {
@@ -120,7 +130,8 @@ function RasterPiece({
     };
   }, [sourceRef, renderVersion, patternScale, box]);
 
-  return (
+  const transform = toCssMatrix(compose(matrix, translation(box.x, box.y)));
+  const canvas = (
     <canvas
       ref={canvasRef}
       style={{
@@ -130,12 +141,32 @@ function RasterPiece({
         width: `${box.width}px`,
         height: `${box.height}px`,
         transformOrigin: "0 0",
-        transform: toCssMatrix(compose(matrix, translation(box.x, box.y))),
+        transform: trimPath ? undefined : transform,
         clipPath: `path(evenodd, "${clipPath}")`,
         background: "#fff",
-        ...style,
+        ...(trimPath ? {} : style),
       }}
     />
+  );
+  if (!trimPath) return canvas;
+  // Nested clips give the intersection of the piece and the cut line, so a
+  // removed allowance isn't shown and nothing outside the piece appears.
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: `${box.width}px`,
+        height: `${box.height}px`,
+        transformOrigin: "0 0",
+        transform,
+        clipPath: `path(evenodd, "${trimPath}")`,
+        ...style,
+      }}
+    >
+      {canvas}
+    </div>
   );
 }
 
@@ -151,6 +182,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
     layoutSignature,
   } = usePieces();
   const t = usePiecesT();
+  const seams = useOptionalSeams();
   const stroke = strokeColor(theme);
   const fill = fillColor(theme);
   const ppi = CSS_PIXELS_PER_INCH;
@@ -204,6 +236,10 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
     ) {
       warnings.push(t("layoutChanged"));
     }
+    if (piece.derived) {
+      const st = derivedStatus(piece, pieces, patternScale);
+      if (st !== "ok") warnings.push(t(`seam.derivedStatus.${st}`));
+    }
     const lines = settings.showLabels
       ? [...labelLines(t, piece, pieceMirrored)]
       : [];
@@ -228,7 +264,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
         {cut && settings.cutStyle === "hatch" && (
           <path d={d} fill="url(#pieces-hatch)" fillRule="evenodd" />
         )}
-        {piece.source.kind === "shape" && (
+        {piece.source.kind !== "raster" && !seams?.geometry.get(piece.id) && (
           <path
             d={d}
             fill="none"
@@ -387,6 +423,11 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
               filter: themeFilter(theme),
               opacity: opacityOf(piece, isCurrent),
             }}
+            trim={
+              seams?.display.trimRaster
+                ? (seams.geometry.get(piece.id)?.cut ?? null)
+                : null
+            }
           />
         ))}
       <svg
@@ -414,6 +455,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
             />
           </pattern>
         </defs>
+        {seams && <SeamOverlay stroke={stroke} fill={fill} />}
         {svgParts}
       </svg>
     </div>
