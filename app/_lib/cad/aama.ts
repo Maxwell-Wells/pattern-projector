@@ -41,14 +41,17 @@ export function isAamaLayer(layer: string): boolean {
 }
 
 /** Annotation keys that ParsedPiece exposes as fields. */
-const PIECE_KEYS: Record<string, "name" | "size" | "quantity" | "category" | "material"> = {
+const PIECE_KEYS: Record<
+  string,
+  "name" | "size" | "quantity" | "category" | "material"
+> = {
   "piece name": "name",
-  "piece": "name",
-  "size": "size",
-  "quantity": "quantity",
-  "qty": "quantity",
-  "category": "category",
-  "material": "material",
+  piece: "name",
+  size: "size",
+  quantity: "quantity",
+  qty: "quantity",
+  category: "category",
+  material: "material",
 };
 
 /** Keys that AAMA annotation text uses. Other "Key: value" text is not an annotation. */

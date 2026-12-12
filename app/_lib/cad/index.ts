@@ -18,11 +18,12 @@ export function isCadFileName(name: string): boolean {
 }
 
 /** Units the user can choose for a DXF that doesn't state them. */
-export const DXF_UNIT_CHOICES: { id: "mm" | "cm" | "in"; mmPerUnit: number }[] = [
-  { id: "mm", mmPerUnit: 1 },
-  { id: "cm", mmPerUnit: 10 },
-  { id: "in", mmPerUnit: 25.4 },
-];
+export const DXF_UNIT_CHOICES: { id: "mm" | "cm" | "in"; mmPerUnit: number }[] =
+  [
+    { id: "mm", mmPerUnit: 1 },
+    { id: "cm", mmPerUnit: 10 },
+    { id: "in", mmPerUnit: 25.4 },
+  ];
 
 /** Parses CAD text by its content (and the file name when it's ambiguous). */
 export function parseCad(

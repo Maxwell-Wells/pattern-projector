@@ -195,9 +195,9 @@
     "ok": "OK"
   },
   "Mail": {
-      "title": "You've got mail",
-      "donate": "Donate"
-    },
+    "title": "You've got mail",
+    "donate": "Donate"
+  },
   "Troubleshooting": {
     "notMatching": "Lines not matching your mat?",
     "title": "Calibration Troubleshooting",
@@ -337,5 +337,54 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "CadMenu": {
+    "title": "CAD file",
+    "format": {
+      "dxf": "DXF",
+      "aama": "AAMA/ASTM DXF",
+      "hpgl": "HPGL"
+    },
+    "pieceCount": "{count, plural, one {# piece} other {# pieces}}",
+    "unitsTitle": "DXF units",
+    "unitsDescription": "{name} doesn't say what units it was drawn in. Which units should it use?",
+    "unitsHint": "The file's $MEASUREMENT setting hints at the highlighted choice, but it isn't a reliable statement of units.",
+    "changeLater": "You can change this later in the CAD file panel.",
+    "cancel": "Cancel",
+    "unit": {
+      "mm": "mm",
+      "cm": "cm",
+      "in": "inch"
+    },
+    "unitsUsed": "Units: {units}",
+    "hpglUnits": "{value} plotter units per mm",
+    "customUnit": "{mm} mm per unit",
+    "source": {
+      "insunits": "Stated by the file ($INSUNITS).",
+      "aama": "Stated by the file (AAMA Units annotation).",
+      "user": "Chosen by you. The file doesn't state its units.",
+      "hpgl-default": "Assumed: the HPGL standard of 40 plotter units per mm. Change it below if the drawing is the wrong size.",
+      "hpgl-user": "Set by you."
+    },
+    "changeUnits": "Change units:",
+    "plotterUnitsPerMm": "Units per mm",
+    "apply": "Apply",
+    "size": "Drawing size: {width} × {height} mm",
+    "pieceName": "Piece",
+    "pieceSize": "Size",
+    "pieceQuantity": "Qty",
+    "empty": "Nothing drawable was found in this file.",
+    "unreadable": "This file could not be read as DXF or HPGL.",
+    "warning": {
+      "splineApproximated": "Splines are drawn as approximated curves.",
+      "meshSkipped": "3D meshes were skipped.",
+      "entitySkipped": "Skipped unsupported {type} entities.",
+      "blockMissing": "A block named {name} is used but not defined.",
+      "blockTooDeep": "Block {name} is nested too deeply and was skipped.",
+      "blocksNotInserted": "The file has pieces but no inserts, so pieces are shown where they are drawn.",
+      "hpglScaleIgnored": "HPGL scaling (SC) was ignored.",
+      "hpglLabelSkipped": "HPGL text labels were skipped.",
+      "hpglCommandSkipped": "Skipped unsupported HPGL command {command}."
+    }
   }
 }

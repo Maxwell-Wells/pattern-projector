@@ -64,16 +64,17 @@ function transformShape(s: CadShape, m: Matrix): CadShape {
       return {
         ...s,
         start: apply(m, s.start),
-        segments: s.segments.map((seg): PathSegment =>
-          seg.type === "line"
-            ? { type: "line", to: apply(m, seg.to) }
-            : {
-                type: "arc",
-                to: apply(m, seg.to),
-                r: seg.r * scale,
-                largeArc: seg.largeArc,
-                ccw: flips ? !seg.ccw : seg.ccw,
-              },
+        segments: s.segments.map(
+          (seg): PathSegment =>
+            seg.type === "line"
+              ? { type: "line", to: apply(m, seg.to) }
+              : {
+                  type: "arc",
+                  to: apply(m, seg.to),
+                  r: seg.r * scale,
+                  largeArc: seg.largeArc,
+                  ccw: flips ? !seg.ccw : seg.ccw,
+                },
         ),
       };
     case "circle":
@@ -131,8 +132,11 @@ export function flattenPath(path: PathShape): Vec[] {
       if (sweep === 0 && seg.largeArc) sweep = 2 * Math.PI;
       const steps = Math.max(2, Math.ceil((sweep * 180) / Math.PI / 3));
       for (let i = 1; i < steps; i++) {
-        const a = a1 + (seg.ccw ? 1 : -1) * (sweep * i) / steps;
-        out.push({ x: c.x + seg.r * Math.cos(a), y: c.y + seg.r * Math.sin(a) });
+        const a = a1 + ((seg.ccw ? 1 : -1) * (sweep * i)) / steps;
+        out.push({
+          x: c.x + seg.r * Math.cos(a),
+          y: c.y + seg.r * Math.sin(a),
+        });
       }
       a2 = 0;
     }
@@ -145,12 +149,6 @@ export function flattenPath(path: PathShape): Vec[] {
     if (first.x !== last.x || first.y !== last.y) out.push(first);
   }
   return out;
-}
-
-/** What the SVG is made of, after INSERTs are expanded. */
-interface Placed {
-  shapes: CadShape[];
-  piecesUsed: boolean;
 }
 
 const MAX_DEPTH = 8;
@@ -212,7 +210,8 @@ function expand(
       const idx = pieceIndex.get(block.name);
       if (idx === undefined) continue;
       any = true;
-      for (const s of block.shapes) out.push({ ...s, pieceIndex: idx, instance: 0 });
+      for (const s of block.shapes)
+        out.push({ ...s, pieceIndex: idx, instance: 0 });
     }
     if (any) warn("blocksNotInserted");
   }
@@ -290,7 +289,10 @@ function pointInPolygon(p: Vec, poly: Vec[]): boolean {
 }
 
 /** Nearest point on a polyline, and the unit tangent there. */
-function nearestOnPolyline(p: Vec, poly: Vec[]): { at: Vec; tangent: Vec; dist: number } | null {
+function nearestOnPolyline(
+  p: Vec,
+  poly: Vec[],
+): { at: Vec; tangent: Vec; dist: number } | null {
   let best: { at: Vec; tangent: Vec; dist: number } | null = null;
   for (let i = 1; i < poly.length; i++) {
     const a = poly[i - 1];
@@ -299,7 +301,10 @@ function nearestOnPolyline(p: Vec, poly: Vec[]): { at: Vec; tangent: Vec; dist: 
     const dy = b.y - a.y;
     const len2 = dx * dx + dy * dy;
     if (len2 === 0) continue;
-    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+    const t = Math.max(
+      0,
+      Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2),
+    );
     const at = { x: a.x + dx * t, y: a.y + dy * t };
     const dist = Math.hypot(p.x - at.x, p.y - at.y);
     if (!best || dist < best.dist) {
@@ -445,7 +450,10 @@ export function buildCadDrawing(
           attrs = stroke(0.35);
           break;
         case CadCategory.Internal:
-          attrs = stroke(0.25, aamaCategory(s.layer) === CadCategory.Mirror ? "6 2 1 2" : "4 1.5");
+          attrs = stroke(
+            0.25,
+            aamaCategory(s.layer) === CadCategory.Mirror ? "6 2 1 2" : "4 1.5",
+          );
           break;
         default:
           attrs = stroke(0.3);
@@ -471,7 +479,11 @@ export function buildCadDrawing(
       }
     } else if (s.kind === "circle") {
       const c = P(s.center);
-      add(real, gid, `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${f(s.r)}" ${stroke(0.3)}/>`);
+      add(
+        real,
+        gid,
+        `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${f(s.r)}" ${stroke(0.3)}/>`,
+      );
       if (cat === CadCategory.DrillHole) {
         add(real, gid, crosshair(c, s.r));
       }
@@ -487,7 +499,11 @@ export function buildCadDrawing(
             crosshair(c, DRILL_RADIUS_MM),
         );
       } else if (s.layer.startsWith("Pen ")) {
-        add(real, gid, `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="0.2" fill="#000"/>`);
+        add(
+          real,
+          gid,
+          `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="0.2" fill="#000"/>`,
+        );
       } else {
         add(real, gid, crosshair(c, 1));
       }
@@ -587,7 +603,9 @@ function buildPieces(
   P: (v: Vec) => Vec,
 ): ParsedPiece[] {
   return parsed.pieces.map((piece, index) => {
-    const mine = shapes.filter((s) => s.pieceIndex === index && (s.instance ?? 0) === 0);
+    const mine = shapes.filter(
+      (s) => s.pieceIndex === index && (s.instance ?? 0) === 0,
+    );
     let boundary: Vec[] | null = null;
     let grainline: [Vec, Vec] | null = null;
     const notches: Vec[] = [];

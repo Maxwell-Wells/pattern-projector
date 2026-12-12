@@ -47,7 +47,10 @@ function numbers(params: string): number[] {
     .filter((n) => Number.isFinite(n));
 }
 
-export function parseHpgl(text: string, options: HpglOptions = {}): CadParseResult {
+export function parseHpgl(
+  text: string,
+  options: HpglOptions = {},
+): CadParseResult {
   const unitsPerMm =
     options.unitsPerMm && options.unitsPerMm > 0
       ? options.unitsPerMm
@@ -67,7 +70,8 @@ export function parseHpgl(text: string, options: HpglOptions = {}): CadParseResu
   let down = false;
   let relative = false;
   let pos: Vec = { x: 0, y: 0 };
-  let current: { start: Vec; segments: PathSegment[]; pen: number } | null = null;
+  let current: { start: Vec; segments: PathSegment[]; pen: number } | null =
+    null;
 
   const flush = () => {
     if (current && current.segments.length > 0) {
@@ -143,7 +147,8 @@ export function parseHpgl(text: string, options: HpglOptions = {}): CadParseResu
         break;
       case "CI": {
         const r = numbers(params)[0];
-        if (r > 0) shapes.push({ kind: "circle", layer: `Pen ${pen}`, center: pos, r });
+        if (r > 0)
+          shapes.push({ kind: "circle", layer: `Pen ${pen}`, center: pos, r });
         break;
       }
       case "DF":

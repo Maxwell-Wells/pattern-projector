@@ -22,6 +22,17 @@ import {
   getPerspectiveTransformFromPoints,
 } from "@/_lib/geometry";
 import isValidFile from "@/_lib/is-valid-file";
+import {
+  CadDrawing,
+  CadParseResult,
+  CadUnits,
+  buildCadDrawing,
+  isCadFileName,
+  parseCad,
+  userUnits,
+} from "@/_lib/cad";
+import CadInfoPanel from "@/_components/cad-info-panel";
+import CadUnitsModal from "@/_components/cad-units-modal";
 import removeNonDigits from "@/_lib/remove-non-digits";
 import {
   DisplaySettings,
@@ -122,6 +133,21 @@ export default function Page() {
   const [lineThickness, setLineThickness] = useState<number>(0);
   const [svgDpi, setSvgDpi] = useState<number | null>(null);
   const [svgDpiPromptOpen, setSvgDpiPromptOpen] = useState(false);
+  // Imported CAD file (DXF, HPGL): drawn as an SVG at true size. `cadSource`
+  // keeps what is needed to redraw it when the user changes the units.
+  const [cadSource, setCadSource] = useState<{
+    fileName: string;
+    parsed: CadParseResult;
+    drawing: CadDrawing;
+  } | null>(null);
+  // A DXF that doesn't state its units, waiting for the user to choose.
+  const [cadUnitsPrompt, setCadUnitsPrompt] = useState<{
+    fileName: string;
+    parsed: CadParseResult;
+  } | null>(null);
+  const [cadError, setCadError] = useState<"empty" | "unreadable" | null>(
+    null,
+  );
   const [measuring, setMeasuring] = useState<boolean>(false);
   const [magnifying, setMagnifying] = useState<boolean>(false);
   const [zoomedOut, setZoomedOut] = useState<boolean>(false);
@@ -162,6 +188,7 @@ export default function Page() {
 
   const t = useTranslations("Header");
   const g = useTranslations("General");
+  const cm = useTranslations("CadMenu");
 
   const IDLE_TIMEOUT = 8000;
 
@@ -300,12 +327,100 @@ export default function Page() {
     if (file) localStorage.setItem(`svgDpi:${file.name}`, String(dpi));
   }
 
-  // Set new file; reset file based state; and if available, load file based state from localStorage
+  // CAD import: parse the file, draw it as an SVG at true size, and open that.
+  async function loadCadFile(original: File): Promise<void> {
+    setCadError(null);
+    let parsed: CadParseResult;
+    try {
+      const text = await original.text();
+      const saved = Number(localStorage.getItem(`cadUnits:${original.name}`));
+      parsed = parseCad(
+        original.name,
+        text,
+        saved > 0 ? { unitsPerMm: 1 / saved } : {},
+      );
+      if (saved > 0 && parsed.format !== "hpgl" && !parsed.units) {
+        showCad(original.name, parsed, userUnits(saved));
+        return;
+      }
+    } catch (e) {
+      setCadError("unreadable");
+      return;
+    }
+    if (parsed.units === null) {
+      setCadUnitsPrompt({ fileName: original.name, parsed });
+      return;
+    }
+    showCad(original.name, parsed, parsed.units);
+  }
+
+  function showCad(
+    fileName: string,
+    parsed: CadParseResult,
+    units: CadUnits,
+    keepState = false,
+  ): void {
+    const drawing = buildCadDrawing(parsed, units);
+    if (!drawing.svg.includes("<g ")) {
+      setCadError("empty");
+      return;
+    }
+    setCadUnitsPrompt(null);
+    setCadSource({ fileName, parsed, drawing });
+    const svgFile = new File([drawing.svg], `${fileName}.svg`, {
+      type: "image/svg+xml",
+    });
+    if (keepState) {
+      setFile(svgFile);
+      setFileLoadStatus(LoadStatusEnum.LOADING);
+    } else {
+      openFile(svgFile, true);
+    }
+  }
+
+  function handleCadUnitsChange(mmPerUnit: number): void {
+    if (!cadSource) return;
+    const { fileName, parsed } = cadSource;
+    localStorage.setItem(`cadUnits:${fileName}`, String(mmPerUnit));
+    if (parsed.format === "hpgl") {
+      showCad(fileName, parsed, { mmPerUnit, source: "hpgl-user" }, true);
+    } else {
+      showCad(fileName, parsed, userUnits(mmPerUnit), true);
+    }
+  }
+
   function handleFileChange(e: ChangeEvent<HTMLInputElement>): void {
     const { files } = e.target;
 
     if (files && files[0] && isValidFile(files[0])) {
-      setFile(files[0]);
+      if (isCadFileName(files[0].name)) {
+        void loadCadFile(files[0]);
+      } else {
+        openFile(files[0]);
+      }
+    }
+
+    // If the user calibrated in full screen, try to go back into full screen after opening the file: some browsers pop users out of full screen when selecting a file
+    const expectedContext = localStorage.getItem("calibrationContext");
+    if (expectedContext !== null) {
+      const expected = JSON.parse(expectedContext) as CalibrationContext;
+      try {
+        if (expected.fullScreen) {
+          fullScreenHandle.enter();
+        }
+      } catch (e) {}
+    }
+  }
+
+  // Set new file; reset file based state; and if available, load file based state from localStorage
+  function openFile(picked: File, fromCad = false): void {
+    {
+      if (!fromCad) {
+        setCadSource(null);
+        setCadUnitsPrompt(null);
+        setCadError(null);
+      }
+      setFile(picked);
       setFileLoadStatus(LoadStatusEnum.LOADING);
       setRestoreTransforms(null);
       setZoomedOut(false);
@@ -317,7 +432,7 @@ export default function Page() {
       setSvgDpi(null);
       setSvgDpiPromptOpen(false);
       const lineThicknessString = localStorage.getItem(
-        `lineThickness:${files[0].name}`,
+        `lineThickness:${picked.name}`,
       );
       if (lineThicknessString !== null) {
         setLineThickness(Number(lineThicknessString));
@@ -325,7 +440,7 @@ export default function Page() {
         setLineThickness(0);
       }
 
-      const key = `stitchSettings:${files[0].name ?? "default"}`;
+      const key = `stitchSettings:${picked.name ?? "default"}`;
       const stitchSettingsString = localStorage.getItem(key);
       if (stitchSettingsString !== null) {
         const stitchSettings = JSON.parse(stitchSettingsString);
@@ -349,17 +464,6 @@ export default function Page() {
       }
 
       calibrationCallback();
-    }
-
-    // If the user calibrated in full screen, try to go back into full screen after opening the file: some browsers pop users out of full screen when selecting a file
-    const expectedContext = localStorage.getItem("calibrationContext");
-    if (expectedContext !== null) {
-      const expected = JSON.parse(expectedContext) as CalibrationContext;
-      try {
-        if (expected.fullScreen) {
-          fullScreenHandle.enter();
-        }
-      } catch (e) {}
     }
   }
 
@@ -417,7 +521,11 @@ export default function Page() {
           for (const handle of launchParams.files) {
             if (handle.kind == "file") {
               const file = await (handle as FileSystemFileHandle).getFile();
-              setFile(file);
+              if (isCadFileName(file.name)) {
+                void loadCadFile(file);
+              } else {
+                setFile(file);
+              }
               return;
             }
           }
@@ -819,6 +927,47 @@ export default function Page() {
               />
             ) : null}
           </Transformable>
+          {cadSource && !isCalibrating && (
+            <CadInfoPanel
+              className={`absolute bottom-2 left-2 ${visible(!menusHidden)}`}
+              drawing={cadSource.drawing}
+              fileName={cadSource.fileName}
+              onUnitsChange={handleCadUnitsChange}
+            />
+          )}
+          {cadError && (
+            <div
+              role="alert"
+              className="absolute bottom-2 left-2 px-3 py-1.5 text-sm bg-white dark:bg-black text-black dark:text-white border border-red-600 rounded"
+            >
+              {cm(cadError as "empty" | "unreadable")}
+              <button
+                type="button"
+                className="ml-3 underline"
+                onClick={() => setCadError(null)}
+              >
+                OK
+              </button>
+            </div>
+          )}
+          <CadUnitsModal
+            open={cadUnitsPrompt !== null}
+            fileName={cadUnitsPrompt?.fileName ?? ""}
+            suggestedMmPerUnit={cadUnitsPrompt?.parsed.suggestedMmPerUnit ?? null}
+            onChoose={(mmPerUnit) => {
+              if (!cadUnitsPrompt) return;
+              localStorage.setItem(
+                `cadUnits:${cadUnitsPrompt.fileName}`,
+                String(mmPerUnit),
+              );
+              showCad(
+                cadUnitsPrompt.fileName,
+                cadUnitsPrompt.parsed,
+                userUnits(mmPerUnit),
+              );
+            }}
+            onCancel={() => setCadUnitsPrompt(null)}
+          />
           <SvgDpiModal
             open={svgDpiPromptOpen && svgDpi !== null}
             suggestedDpi={svgDpi ?? 96}

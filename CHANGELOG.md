@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Open DXF (including AAMA/ASTM D6673 pattern DXF) and HPGL/PLT files. They are drawn at true size as SVG with layers (cut line, sew line, grainline, notches, drill holes, internal, text). A CAD file panel lists the pieces (name, size, quantity) and shows which units were used. If a DXF doesn't state its units you are asked; HPGL assumes 40 plotter units per mm and can be changed.
+- `.dxf`, `.plt`, `.hpgl` and `.hpg` files can be opened from the file picker and the installed app
+
 ## [1.3.0] - 2025-06-25
 
 ### Added

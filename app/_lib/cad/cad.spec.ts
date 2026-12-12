@@ -98,7 +98,9 @@ describe("buildCadDrawing", () => {
   });
 
   it("draws the notch as a tick into the piece", () => {
-    const notchGroup = drawing.svg.match(/id="layer-notches"[^>]*>(.*?)<\/g>/s)![1];
+    const notchGroup = drawing.svg.match(
+      /id="layer-notches"[^>]*>(.*?)<\/g>/s,
+    )![1];
     // Notch on the left edge of FRONT, pointing right (into the piece), 5 mm long.
     const x = drawing.pieces[0].bounds!.x;
     expect(notchGroup).toContain(`M${x} `);

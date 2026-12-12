@@ -64,7 +64,8 @@ function readSections(groups: Group[]): Map<string, Entity[]> {
     if (g.code === 0) {
       const type = g.value.trim().toUpperCase();
       if (type === "SECTION") {
-        const name = groups[i + 1]?.code === 2 ? groups[i + 1].value.trim() : "";
+        const name =
+          groups[i + 1]?.code === 2 ? groups[i + 1].value.trim() : "";
         current = [];
         sections.set(name.toUpperCase(), current);
         i += 1;
@@ -250,7 +251,10 @@ const H_ALIGN: Record<number, TextShape["hAlign"]> = {
 function textShape(e: Entity, layer: string): TextShape | null {
   const raw = str(e, 1);
   if (raw === null || raw.trim() === "") return null;
-  const text = e.type === "MTEXT" ? mtextLines(extra(e) + raw) : [raw.replace(/%%[dD]/g, "°")];
+  const text =
+    e.type === "MTEXT"
+      ? mtextLines(extra(e) + raw)
+      : [raw.replace(/%%[dD]/g, "°")];
   let at: Vec = { x: num(e, 10), y: num(e, 20) };
   let hAlign: TextShape["hAlign"] = "start";
   let vAlign: TextShape["vAlign"] = "baseline";
@@ -258,16 +262,27 @@ function textShape(e: Entity, layer: string): TextShape | null {
   if (e.type === "MTEXT") {
     const attach = num(e, 71, 1);
     hAlign = (["start", "middle", "end"] as const)[(attach - 1) % 3];
-    vAlign = (["top", "middle", "bottom"] as const)[Math.floor((attach - 1) / 3)];
-    if (e.groups.some((g) => g.code === 11) && !e.groups.some((g) => g.code === 50)) {
+    vAlign = (["top", "middle", "bottom"] as const)[
+      Math.floor((attach - 1) / 3)
+    ];
+    if (
+      e.groups.some((g) => g.code === 11) &&
+      !e.groups.some((g) => g.code === 50)
+    ) {
       rotation = (Math.atan2(num(e, 21), num(e, 11)) * 180) / Math.PI;
     }
   } else {
     const h = num(e, 72);
     const v = num(e, 73);
     hAlign = H_ALIGN[h] ?? "start";
-    vAlign = (["baseline", "bottom", "middle", "top"] as const)[v] ?? "baseline";
-    if ((h !== 0 || v !== 0) && h !== 3 && h !== 5 && e.groups.some((g) => g.code === 11)) {
+    vAlign =
+      (["baseline", "bottom", "middle", "top"] as const)[v] ?? "baseline";
+    if (
+      (h !== 0 || v !== 0) &&
+      h !== 3 &&
+      h !== 5 &&
+      e.groups.some((g) => g.code === 11)
+    ) {
       at = { x: num(e, 11), y: num(e, 21) };
     }
   }
@@ -308,7 +323,10 @@ export interface Insert {
   layer: string;
 }
 
-function readEntities(entities: Entity[], warn: (key: string, v?: Record<string, string | number>) => void): ReadResult {
+function readEntities(
+  entities: Entity[],
+  warn: (key: string, v?: Record<string, string | number>) => void,
+): ReadResult {
   const shapes: CadShape[] = [];
   const inserts: Insert[] = [];
   let count = 0;
@@ -350,7 +368,10 @@ function readEntities(entities: Entity[], warn: (key: string, v?: Record<string,
           const v = entities[i];
           // Skip spline-frame control vertices (16) and mesh faces (128).
           if ((num(v, 70) & 16) === 0 && (num(v, 70) & 128) === 0) {
-            verts.push({ p: { x: num(v, 10), y: num(v, 20) }, bulge: num(v, 42) });
+            verts.push({
+              p: { x: num(v, 10), y: num(v, 20) },
+              bulge: num(v, 42),
+            });
           }
         }
         if (i + 1 < entities.length && entities[i + 1].type === "SEQEND") i++;
@@ -364,7 +385,13 @@ function readEntities(entities: Entity[], warn: (key: string, v?: Record<string,
       }
       case "ARC":
         shapes.push(
-          arcShape(layer, { x: num(e, 10), y: num(e, 20) }, num(e, 40), num(e, 50), num(e, 51)),
+          arcShape(
+            layer,
+            { x: num(e, 10), y: num(e, 20) },
+            num(e, 40),
+            num(e, 50),
+            num(e, 51),
+          ),
         );
         break;
       case "CIRCLE":
@@ -393,25 +420,39 @@ function readEntities(entities: Entity[], warn: (key: string, v?: Record<string,
             y: c.y + major.y * u + major.x * v,
           });
         }
-        const path = pathFromVertices(layer, pts.map((p) => ({ p, bulge: 0 })), false);
+        const path = pathFromVertices(
+          layer,
+          pts.map((p) => ({ p, bulge: 0 })),
+          false,
+        );
         if (path) shapes.push(path);
         break;
       }
       case "SPLINE": {
         const degree = num(e, 71, 3);
-        const knots = e.groups.filter((g) => g.code === 40).map((g) => parseFloat(g.value));
+        const knots = e.groups
+          .filter((g) => g.code === 40)
+          .map((g) => parseFloat(g.value));
         const fit = points(e, 11, 21);
         const ctrl = points(e, 10, 20);
         let pts = fit.length >= 2 ? fit : splinePoints(degree, knots, ctrl);
         if (pts.length < 2) pts = ctrl;
         if ((num(e, 70) & 1) === 1 && pts.length > 2) pts = [...pts, pts[0]];
-        const path = pathFromVertices(layer, pts.map((p) => ({ p, bulge: 0 })), false);
+        const path = pathFromVertices(
+          layer,
+          pts.map((p) => ({ p, bulge: 0 })),
+          false,
+        );
         if (path) shapes.push(path);
         warn("splineApproximated");
         break;
       }
       case "POINT":
-        shapes.push({ kind: "point", layer, at: { x: num(e, 10), y: num(e, 20) } });
+        shapes.push({
+          kind: "point",
+          layer,
+          at: { x: num(e, 10), y: num(e, 20) },
+        });
         break;
       case "TEXT":
       case "MTEXT": {
@@ -575,18 +616,26 @@ export function parseDxf(text: string): DxfDocument {
   if (insunits !== undefined && INSUNITS_MM[insunits]) {
     units = { mmPerUnit: INSUNITS_MM[insunits], source: "insunits" };
   } else {
-    const key = Object.keys(annotations).find((k) => k.toLowerCase() === "units");
+    const key = Object.keys(annotations).find(
+      (k) => k.toLowerCase() === "units",
+    );
     const mm = key ? aamaUnitsMm(annotations[key]) : null;
     if (mm !== null) units = { mmPerUnit: mm, source: "aama" };
   }
   const measurement = header.get("$MEASUREMENT");
   const suggestedMmPerUnit =
-    units !== null ? null : measurement === 0 ? 25.4 : measurement === 1 ? 1 : null;
+    units !== null
+      ? null
+      : measurement === 0
+        ? 25.4
+        : measurement === 1
+          ? 1
+          : null;
 
   const isAama =
     pieces.length > 0 ||
-    [...blocks.flatMap((b) => b.shapes), ...top.shapes].some((s) =>
-      /^\d+$/.test(s.layer) && aamaCategory(s.layer) !== "other",
+    [...blocks.flatMap((b) => b.shapes), ...top.shapes].some(
+      (s) => /^\d+$/.test(s.layer) && aamaCategory(s.layer) !== "other",
     );
 
   return {
