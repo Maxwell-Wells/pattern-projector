@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Large on-fabric labels, emphasised full-length grainline with nap arrows and a distinct fold-line pattern; the grainline can't be hidden
 - Focus mode (F) with next/previous piece in cutting order (PageDown/N, PageUp/B) that brings the piece to the centre with its grain aligned
 - Shortcuts for the selected piece: X mark cut, U undo cut, [ ] rotate, Shift+H/Shift+V flip, G align grain, arrow keys nudge, Escape deselect
+- Seam allowances per edge: edges split at corners, edge kinds (seam, hem, fold, none), project and piece defaults (5/8", 1 cm, 1.5 cm, 6 mm and more), add an allowance to a net pattern or remove an existing one, mitred or extended-and-squared corners, hems folded back to follow the side seams, dart caps; the original outline is always kept
+- Cut line and seam line projected in different line styles (solid, dashed, dotted), with cut only, seam only or both, and an option to trim the page to the cut line
+- Derived pieces linked to their source and flagged when it changes: lining (shorter hem, pleat, facing area removed), facing along selected edges, interfacing, canvas and chest piece without allowances
+- Simple design changes: lengthen or shorten at the hem, patch pocket with placement mark, inseam pocket bag with notches
+- Truing: show two pieces aligned at a shared seam with the angle across the seam and both seam lengths, smooth or drag points; adjustments only change the projected lines
+- Tailoring: roll line with break point and optional pad-stitching guide lines, roll tape strip
 
 ### Fixed
 
