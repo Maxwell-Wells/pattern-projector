@@ -22,6 +22,7 @@ import LayersIcon from "@/_icons/layers-icon";
 import FlexWrapIcon from "@/_icons/flex-wrap-icon";
 import MarkAndMeasureIcon from "@/_icons/mark-and-measure-icon";
 import PiecesIcon from "@/_icons/pieces-icon";
+import ModesIcon from "@/_icons/modes-icon";
 import DeleteIcon from "@/_icons/delete-icon";
 import RotateToHorizontalIcon from "@/_icons/rotate-to-horizontal";
 import KeyboardArrowLeftIcon from "@/_icons/keyboard-arrow-left";
@@ -309,6 +310,13 @@ export default function Home() {
             title={t("project.pieces.title")}
           >
             {t("project.pieces.description")}
+          </Definition>
+
+          <Definition
+            icon={<ModesIcon ariaLabel="" />}
+            title={t("project.modes.title")}
+          >
+            {t("project.modes.description")}
           </Definition>
         </dl>
 

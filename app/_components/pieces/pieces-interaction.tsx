@@ -34,6 +34,8 @@ import {
   simplifyPolygon,
 } from "@/_lib/pieces/geometry";
 import { captureLayout, captureResolution } from "@/_lib/pieces/dom-capture";
+import { useNicheCapture } from "@/_components/niche/niche-interaction";
+import { useOptionalNiche } from "@/_hooks/use-niche";
 
 const CLOSE_RADIUS = 16; // client px
 const LASSO_STEP = 6; // client px between freehand points
@@ -64,6 +66,8 @@ export default function PiecesInteraction({
   children: ReactNode;
 }) {
   const pieces = usePieces();
+  const niche = useOptionalNiche();
+  const nicheCapture = useNicheCapture(calibrationTransform);
   const transform = useTransformContext();
   const drag = useRef<{
     id: string;
@@ -241,6 +245,7 @@ export default function PiecesInteraction({
 
   function handlePointerDown(e: React.PointerEvent) {
     if (interactionDisabled || e.button > 0) return;
+    if (nicheCapture(e)) return;
     const client = { x: e.clientX, y: e.clientY };
     const p = clientToLayout(client);
 
@@ -293,9 +298,10 @@ export default function PiecesInteraction({
       p,
       patternScale,
       (piece) =>
-        state.focus &&
-        settings.focusOthers === "hide" &&
-        piece.id !== state.selectedId,
+        (state.focus &&
+          settings.focusOthers === "hide" &&
+          piece.id !== state.selectedId) ||
+        (niche !== null && !niche.isVisible(piece)),
     );
     if (hit) {
       e.stopPropagation();
@@ -376,7 +382,10 @@ export default function PiecesInteraction({
       onPointerMoveCapture={handlePointerMove}
       onPointerUpCapture={handlePointerUp}
       className={
-        tool !== "select" && !interactionDisabled ? "cursor-crosshair" : ""
+        (tool !== "select" || (niche && niche.tool !== "none")) &&
+        !interactionDisabled
+          ? "cursor-crosshair"
+          : ""
       }
     >
       {children}

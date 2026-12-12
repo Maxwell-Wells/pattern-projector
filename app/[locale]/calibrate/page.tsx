@@ -76,11 +76,12 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
-import { PiecesProvider } from "@/_hooks/use-pieces";
 import PieceSource from "@/_components/pieces/piece-source";
 import PiecesLayer from "@/_components/pieces/pieces-layer";
 import PiecesInteraction from "@/_components/pieces/pieces-interaction";
 import PieceMenu from "@/_components/pieces/piece-menu";
+import { PiecesNicheProvider } from "@/_hooks/use-niche";
+import NicheLayer from "@/_components/niche/niche-layer";
 import { layoutSignature } from "@/_lib/pieces";
 
 const defaultStitchSettings = {
@@ -639,7 +640,7 @@ export default function Page() {
           )}
 
           <Transformable fileName={file?.name ?? "default"}>
-            <PiecesProvider
+            <PiecesNicheProvider
               fileName={file?.name ?? "default"}
               patternScale={patternScaleFactor}
               layoutSignature={pieceLayoutSignature}
@@ -737,6 +738,7 @@ export default function Page() {
                       )}
                     </PieceSource>
                     <PiecesLayer theme={displaySettings.theme} />
+                    <NicheLayer theme={displaySettings.theme} />
                   </Draggable>
                 </PiecesInteraction>
                 <OverlayCanvas
@@ -869,7 +871,7 @@ export default function Page() {
                   className="absolute left-1/2 top-1/2"
                 />
               ) : null}
-            </PiecesProvider>
+            </PiecesNicheProvider>
           </Transformable>
           <SvgDpiModal
             open={svgDpiPromptOpen && svgDpi !== null}

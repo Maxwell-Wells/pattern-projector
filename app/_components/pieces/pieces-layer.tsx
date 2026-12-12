@@ -39,6 +39,7 @@ import {
 } from "@/_lib/display-settings";
 import { CSS_PIXELS_PER_INCH, PDF_TO_CSS_UNITS } from "@/_lib/pixels-per-inch";
 import { labelLines, usePiecesT } from "./piece-text";
+import { useOptionalNiche } from "@/_hooks/use-niche";
 
 const SELECT_COLOR = "#9333ea";
 const MAX_PIECE_CANVAS_AREA = 4_000_000;
@@ -151,6 +152,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
     layoutSignature,
   } = usePieces();
   const t = usePiecesT();
+  const niche = useOptionalNiche();
   const stroke = strokeColor(theme);
   const fill = fillColor(theme);
   const ppi = CSS_PIXELS_PER_INCH;
@@ -166,6 +168,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
       const isCurrent = piece.id === state.selectedId;
       if (state.focus && !isCurrent && settings.focusOthers === "hide")
         return null;
+      if (niche && !niche.isVisible(piece)) return null;
       return { piece, matrix: pieceMatrix(piece, patternScale), isCurrent };
     })
     .filter(
