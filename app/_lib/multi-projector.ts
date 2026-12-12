@@ -252,7 +252,7 @@ function unitFactor(from: string, to: string): number {
 
 export function roundTo(n: number, digits: number): number {
   const f = 10 ** digits;
-  return Math.round(n * f) / f;
+  return Math.round(n * f) / f + 0; // + 0 turns -0 into 0
 }
 
 // REGION GEOMETRY
@@ -312,7 +312,8 @@ export function regionGaps(
       // Only report neighbours: they share a span along the other axis.
       const shareY =
         Math.min(a.y + a.height, b.y + b.height) > Math.max(a.y, b.y);
-      const shareX = Math.min(a.x + a.width, b.x + b.width) > Math.max(a.x, b.x);
+      const shareX =
+        Math.min(a.x + a.width, b.x + b.width) > Math.max(a.x, b.x);
       if ((shareY && dy === 0) || (shareX && dx === 0)) {
         result.push({ a: profiles[i].id, b: profiles[j].id, gap: dx + dy });
       }
@@ -655,5 +656,8 @@ export function calibrationContextKey(): string {
 
 function browserScopedKey(base: string): string {
   if (typeof window === "undefined") return base;
-  return scopedKey(base, currentWindowScope(window.localStorage, window.location.search));
+  return scopedKey(
+    base,
+    currentWindowScope(window.localStorage, window.location.search),
+  );
 }

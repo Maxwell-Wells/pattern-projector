@@ -197,7 +197,8 @@ export class SyncEndpoint {
     if (!isSyncMessage(data) || data.from === this.windowId) return;
     switch (data.type) {
       case "hello":
-        if (this.isController) this.handlers.onHello?.(data.from, data.profileId);
+        if (this.isController)
+          this.handlers.onHello?.(data.from, data.profileId);
         break;
       case "need-file":
         if (this.isController) this.handlers.onNeedFile?.(data.fileId);
