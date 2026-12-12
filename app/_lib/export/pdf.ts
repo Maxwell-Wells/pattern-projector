@@ -36,7 +36,6 @@ import { getFormXObjectForPage, initDoc, toggleLayers } from "../pdfstitcher";
 import { Pt, PtRect, geometry } from "../pieces";
 import {
   ExportModel,
-  ExportPiece,
   FOOTER_LINE_PT,
   PT_PER_MM,
   TEST_SQUARE_MM,

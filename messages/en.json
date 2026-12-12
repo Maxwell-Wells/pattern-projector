@@ -517,5 +517,48 @@
       "detectGap": "Auto-detect gap tolerance (pt)",
       "grainNote": "The grainline is always shown on every piece and can't be hidden."
     }
+  },
+  "Export": {
+    "title": "Export",
+    "show": "Export pieces",
+    "hide": "Hide export",
+    "intro": "Export your pieces, with their names, sizes, grainlines, folds and labels, as currently arranged. Distances stay true to scale.",
+    "noPieces": "Create at least one piece first.",
+    "scaleWarning": "Pattern scale is {scale}%: pieces cut from the pattern are exported at that scale. This is noted in the file footer.",
+    "options": "Options",
+    "testSquares": "Add 10 cm and 4\" test squares (true-scale PDF and image)",
+    "vector": "Keep the pattern as vector (PDF source only); otherwise a 300 dpi raster",
+    "rasterOnly": "Pattern pieces are embedded as a 300 dpi raster (this file isn't a PDF)",
+    "paper": "Paper",
+    "orientation": "Orientation",
+    "auto": "Automatic",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "margin": "Margin (mm)",
+    "overlap": "Overlap (mm)",
+    "skipBlank": "Skip pages with no piece on them",
+    "credit": "Credit",
+    "noCopyright": "No copyright text was found on the source page. The footer credits {file}.",
+    "creditKept": "The designer's copyright text and the source file name are always kept in the export.",
+    "extraCredit": "Extra note for the footer (optional)",
+    "pdf": "True-scale PDF (projector file)",
+    "pdfHelp": "One large page at 100%, with test squares.",
+    "tiled": "Tiled PDF (Letter / A4)",
+    "tiledHelp": "Page map, test squares, labelled pages A1, A2…, alignment marks. Print at 100%.",
+    "svg": "SVG (mm)",
+    "svgHelp": "Real units. Layers: outline, grainline, labels, markings.",
+    "dxf": "DXF (AAMA layers)",
+    "dxfHelp": "Layer 1 outlines, 7 grainline, piece blocks with name, size and quantity.",
+    "png": "Layout image (PNG)",
+    "pngHelp": "For sharing, not for printing at scale.",
+    "working": "Working…",
+    "tiledDone": "Tiled PDF ready: {pages} pages to print, plus the page map and test squares.",
+    "personal": "Exports are personal copies for your own use. Respect the pattern designer's licence; don't redistribute purchased patterns.",
+    "error": {
+      "noSource": "The pattern page isn't rendered yet. Try again in a moment.",
+      "tooLarge": "The layout is larger than a PDF page can be (200 in). Use SVG or the tiled PDF.",
+      "encrypted": "This PDF is password protected and can't be exported with its pattern.",
+      "failed": "Export failed: {message}"
+    }
   }
 }
