@@ -7,6 +7,7 @@ export interface MenuStates {
   scale: boolean;
   fabric: boolean;
   guides: boolean;
+  sizes: boolean;
 }
 
 export enum SideMenuType {
@@ -15,6 +16,7 @@ export enum SideMenuType {
   scale = "scale",
   fabric = "fabric",
   guides = "guides",
+  sizes = "sizes",
 }
 
 export function toggleSideMenuStates(
@@ -35,6 +37,7 @@ export function getDefaultMenuStates(): MenuStates {
     scale: false,
     fabric: false,
     guides: false,
+    sizes: false,
   };
 }
 

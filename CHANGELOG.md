@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Verification resets when the calibration points or the display context change
 - Errors no longer open a modal over the projection while projecting
 - Arrow keys now nudge by the configured step instead of an accelerating quarter inch/half cm
+- The “×scale” label on the projection shows up to 4 decimals
 
 ### Fixed
 
@@ -62,6 +63,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Re-registration after moving the fabric: mark 2 or more reference marks, then drag the crosshairs onto them; a least squares rotation and translation (never scaling) is applied and the residual is shown
 - Reference guides menu: selvage line parallel to a table edge, centre fold line, ruler along an edge and custom lines, shown with the new "Reference guides" overlay option
 - Optional minimap overlay showing the whole layout, the table, the projected area and completed sections
+- Sizes and line styles menu: lists the stroke styles (colour, dash, width) in a PDF or SVG with counts, and lets each style and layer be shown, ghosted or hidden, so sizes on a single layer can be separated
+- “My size”: draws the chosen layer or line style bold in a highlight colour and ghosts the other sizes, with a ghost-level slider; remembered per file
+- Click a line on the pattern to choose it as my size, or to show/hide every line of its style
+- Scale check on import: finds a labelled test square, reports “Test square: 10.00 cm ✓ true scale” or the error, and offers an explicit correction factor (never applied automatically); a manual two-corner check is available when no square is found
 
 ## [1.3.0] - 2025-06-25
 

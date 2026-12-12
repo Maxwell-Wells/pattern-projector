@@ -1,5 +1,5 @@
 import StepperInput from "@/_components/stepper-input";
-import { Dispatch } from "react";
+import { Dispatch, ReactNode } from "react";
 import removeNonDigits from "@/_lib/remove-non-digits";
 import { useTranslations } from "next-intl";
 import { PatternScaleAction } from "@/_reducers/patternScaleReducer";
@@ -12,12 +12,14 @@ export default function ScaleMenu({
   dispatchPatternScaleAction,
   svgDpi,
   setSvgDpi,
+  children,
 }: {
   patternScale: string;
   dispatchPatternScaleAction: Dispatch<PatternScaleAction>;
   /** Only set for SVGs whose size has no units */
   svgDpi: number | null;
   setSvgDpi: (dpi: number) => void;
+  children?: ReactNode;
 }) {
   const t = useTranslations("ScaleMenu");
 
@@ -58,6 +60,7 @@ export default function ScaleMenu({
           />
         </div>
       )}
+      {children}
     </menu>
   );
 }

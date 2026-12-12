@@ -22,6 +22,8 @@ import FabricIcon from "@/_icons/fabric-icon";
 import StraightenIcon from "@/_icons/straighten-icon";
 import FabricMenu from "@/_components/fabric/fabric-menu";
 import GuidesMenu from "@/_components/fabric/guides-menu";
+import SizeIsolationIcon from "@/_icons/size-isolation-icon";
+import { ReactNode } from "react";
 
 export default function SideMenu({
   menuStates,
@@ -36,6 +38,8 @@ export default function SideMenu({
   dispatchPatternScaleAction,
   svgDpi,
   setSvgDpi,
+  scaleCheckPanel,
+  sizeMenu,
 }: {
   menuStates: MenuStates;
   setMenuStates: Dispatch<SetStateAction<MenuStates>>;
@@ -49,7 +53,12 @@ export default function SideMenu({
   dispatchPatternScaleAction: Dispatch<PatternScaleAction>;
   svgDpi: number | null;
   setSvgDpi: (dpi: number) => void;
+  /** Scale check (IMP-05), shown in the scale menu. */
+  scaleCheckPanel?: ReactNode;
+  /** "My size" and line styles panel (SIZE-01, IMP-03). */
+  sizeMenu?: ReactNode;
 }) {
+  const sz = useTranslations("SizeMenu");
   const sc = useTranslations("ScaleMenu");
   const h = useTranslations("Header");
   const l = useTranslations("LayerMenu");
@@ -100,6 +109,23 @@ export default function SideMenu({
             }
           >
             <TuneIcon ariaLabel={menuStates.scale ? sc("hide") : sc("show")} />
+          </IconButton>
+        </Tooltip>
+
+        <Tooltip
+          description={menuStates.sizes ? sz("hideMenu") : sz("showMenu")}
+        >
+          <IconButton
+            active={menuStates.sizes}
+            onClick={() =>
+              setMenuStates(
+                toggleSideMenuStates(menuStates, SideMenuType.sizes),
+              )
+            }
+          >
+            <SizeIsolationIcon
+              ariaLabel={menuStates.sizes ? sz("hideMenu") : sz("showMenu")}
+            />
           </IconButton>
         </Tooltip>
 
@@ -172,10 +198,13 @@ export default function SideMenu({
           dispatchPatternScaleAction={dispatchPatternScaleAction}
           svgDpi={svgDpi}
           setSvgDpi={setSvgDpi}
-        />
+        >
+          {scaleCheckPanel}
+        </ScaleMenu>
       )}
       {menuStates.fabric && <FabricMenu />}
       {menuStates.guides && <GuidesMenu />}
+      {menuStates.sizes && sizeMenu}
       {menuStates.layers && (
         <LayerMenu dispatchLayerAction={dispatchLayersAction} layers={layers} />
       )}

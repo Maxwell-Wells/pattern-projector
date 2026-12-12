@@ -95,7 +95,7 @@
       },
       "scale": {
         "title": "Show or hide the scale menu",
-        "description": "Change size of the pattern by entering a multiplier: between 0-1 will make the pattern smaller and greater than 1 will make the pattern larger."
+        "description": "Change size of the pattern by entering a multiplier: between 0-1 will make the pattern smaller and greater than 1 will make the pattern larger. When a pattern opens, the scale menu also checks its test square and reports whether the file is true scale. If no test square is found, enter its size and click two opposite corners (Esc cancels). A correction factor is only applied when you choose it, and it is always shown on the projection."
       },
       "measure": {
         "title": "Line tool (L)",
@@ -136,6 +136,10 @@
       "guides": {
         "title": "Show or hide the guides menu",
         "description": "Set up persistent reference guides on the table: a selvage line parallel to a table edge, a centre fold line, a ruler along an edge and custom lines. Show them with 'Reference guides' in the overlay options. The minimap overview is also turned on in the overlay options."
+      },
+      "sizes": {
+        "title": "Sizes and line styles",
+        "description": "Show, ghost or hide each layer and each line style (colour, dash and width), so sizes drawn on one layer can be separated. Choose “my size” to draw it bold in a highlight colour with the other sizes ghosted; the ghost level is a slider. Pick a line on the pattern to choose its style, or click lines to show/hide their style (Esc stops). Settings are remembered per file."
       }
     },
     "tools": "Tools",
@@ -1138,5 +1142,56 @@
     "bottomLeft": "Bottom left",
     "bottomRight": "Bottom right",
     "visible": "Show"
+  },
+  "SizeMenu": {
+    "title": "Sizes and line styles",
+    "showMenu": "Show sizes and line styles",
+    "hideMenu": "Hide sizes and line styles",
+    "mySize": "My size",
+    "mySizeNone": "None. Choose a layer or line style below, or pick a line on the pattern.",
+    "mySizeChoose": "Make {name} my size",
+    "clear": "Clear",
+    "ghostLevel": "Other sizes: {level}",
+    "hidden": "hidden",
+    "highlightColor": "Highlight colour for my size",
+    "layers": "Layers",
+    "lineStyles": "Line styles ({count})",
+    "noLineStyles": "No stroked lines found.",
+    "visibility": "Visibility",
+    "show": "Show",
+    "ghost": "Ghost",
+    "hide": "Hide",
+    "pickMySize": "Pick my size line",
+    "pickToggle": "Click lines to show/hide",
+    "pickMySizeHelp": "Click a line of your size on the pattern. Esc cancels.",
+    "pickToggleHelp": "Click lines on the pattern to hide or show every line with the same style. Click the button again or press Esc when done.",
+    "hiddenWarning": "Hidden styles may include grainlines, notches or other markings. Check before cutting.",
+    "reset": "Show all line styles",
+    "solid": "solid",
+    "dashed": "dashed",
+    "dotted": "dotted",
+    "dashDot": "dash-dot",
+    "patternColor": "pattern"
+  },
+  "ScaleCheck": {
+    "title": "Scale check",
+    "checking": "Looking for a test square…",
+    "notFound": "No test square found. Measure it manually below.",
+    "result": "Test square: {measured}",
+    "trueScale": "✓ true scale",
+    "mismatch": "✗ should be {nominal} ({error}). This file is not true scale.",
+    "details": "Width {width}, height {height}, error {error}",
+    "sourceText": "Found on page {page}; size read from its label.",
+    "sourceStandard": "Found on page {page}; the label gives no size, so a standard size was assumed. Check it.",
+    "sourceManual": "Measured by clicking corners.",
+    "correctionHelp": "Not applied. Fix the print or export settings if you can; or apply this factor. It is shown on the projection.",
+    "applyCorrection": "Apply scale ×{factor}",
+    "applied": "Correction ×{factor} applied.",
+    "manualTitle": "Measure manually: test square size",
+    "manualSize": "Test square size",
+    "manualUnit": "Unit",
+    "clickCorners": "Click 2 corners",
+    "cancel": "Cancel",
+    "manualHelp": "Click two opposite corners of the test square on the pattern ({clicked}/2). Esc cancels."
   }
 }
