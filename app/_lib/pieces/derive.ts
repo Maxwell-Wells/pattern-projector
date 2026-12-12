@@ -33,6 +33,8 @@ import {
   pointAtLength,
   polylineLength,
   slicePolyline,
+  NOISE,
+  removeSpikes,
   splitByPath,
   splitEdges,
   sub,
@@ -300,7 +302,8 @@ export function facingSplit(
   if (rest.length < 3 || area(rest) < 1) return null;
   // The facing's inner edge: the part of the rest that left the boundary.
   const ring = [...poly, poly[0]];
-  const tol = 0.5;
+  // Zero-width edges were simplified by up to NOISE: allow for it.
+  const tol = 2 * NOISE;
   // Segments of the rest that are not on the outline.
   const m = rest.length;
   const off = rest.map((p, i) => {
@@ -334,7 +337,7 @@ export function facingSplit(
   );
   const mid = pointAtLength(runLine, polylineLength(runLine) / 2);
   const onBoundary = (q: Pt[]) => distToPolyline(mid, [...q, q[0]]);
-  const [a, c] = sides;
+  const [a, c] = sides.map((q) => removeSpikes(q));
   const band = onBoundary(a) <= onBoundary(c) ? a : c;
   if (area(band) < 1) return null;
   return { band, rest: band === a ? c : a };
@@ -667,7 +670,7 @@ export function computeDerived(
 
 /**
  * A new derived piece next to its source (offset to the right by the
- * source's width plus a gap), inheriting grainline and fold where the
+ * source's width plus a gap, once more for each piece already derived), inheriting grainline and fold where the
  * geometry is the source's.
  */
 export function createDerivedPiece(args: {
@@ -693,7 +696,19 @@ export function createDerivedPiece(args: {
   const anchor = own
     ? { x: b.x + b.width / 2, y: b.y + b.height / 2 }
     : { x: source.anchor.x * k, y: source.anchor.y * k };
-  const gap = 36;
+  // Room for both pieces' allowances plus half an inch.
+  const allowanceRoom =
+    2 *
+    Math.max(
+      0,
+      ...(geometry.seam?.edges ?? []).map((e) => e.allowance ?? 0),
+      42.5,
+    );
+  const gap = 36 + allowanceRoom;
+  const siblings = args.pieces.filter(
+    (p) =>
+      p.derived?.sourceId === source.id && p.derived.kind !== "patchPocket",
+  ).length;
   const placement = own
     ? {
         x: source.placement.x + (srcB.width / 2 + b.width / 2 + gap) / s,
@@ -703,7 +718,8 @@ export function createDerivedPiece(args: {
       }
     : {
         ...source.placement,
-        x: source.placement.x + (srcB.width + gap) / s,
+        // Beside the source, after the pieces already derived from it.
+        x: source.placement.x + ((srcB.width + gap) * (1 + siblings)) / s,
       };
   const scaleLine = (l: PtLine | null): PtLine | null =>
     l ? [scalePts([l[0]], k)[0], scalePts([l[1]], k)[0]] : null;

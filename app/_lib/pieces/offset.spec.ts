@@ -12,6 +12,7 @@ import {
   rayPolygonHit,
   reflectPoint,
   removeLoops,
+  removeSpikes,
   segmentIntersection,
   splitByPath,
   splitEdges,
@@ -654,6 +655,22 @@ describe("splitting and clipping", () => {
     const o = signedArea(square) > 0 ? 1 : -1;
     const r = removeLoops(eight, o);
     expect(hasSelfIntersection(r)).toBe(false);
+  });
+
+  it("removes zero-width spikes", () => {
+    const sq: Pt[] = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+      { x: 10, y: 30 },
+      { x: 10, y: 20 },
+      { x: 10, y: 10 },
+      { x: 0, y: 10 },
+    ];
+    const r = removeSpikes(sq);
+    expect(r.length).toBe(4);
+    expect(Math.abs(signedArea(r))).toBeCloseTo(100, 9);
+    expect(Math.max(...r.map((p) => p.y))).toBe(10);
   });
 
   it("uniform offset helper", () => {

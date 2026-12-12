@@ -689,6 +689,45 @@ function findSelfIntersection(
 }
 
 /**
+ * Remove zero-width spikes from a closed polygon: runs where the boundary
+ * goes out and comes straight back along itself (a cut along an edge).
+ */
+export function removeSpikes(poly: Pt[], tol = 1e-6): Pt[] {
+  const reverses = (a: Pt, b: Pt, c: Pt) => {
+    const u = sub(b, a);
+    const v = sub(c, b);
+    const lu = len(u);
+    const lv = len(v);
+    if (lu < tol || lv < tol) return true;
+    // Straight back (within ~0.5°).
+    return dot(u, v) / (lu * lv) < -0.99996;
+  };
+  let pts = poly.slice();
+  for (let pass = 0; pass < 3; pass++) {
+    const st: Pt[] = [];
+    for (const p of pts) {
+      st.push(p);
+      while (
+        st.length >= 3 &&
+        reverses(st[st.length - 3], st[st.length - 2], p)
+      ) {
+        st.splice(st.length - 2, 1);
+      }
+      if (st.length >= 2 && distance(st[st.length - 2], p) < tol) st.pop();
+    }
+    // Rotate so the wrap-around joint is checked on the next pass.
+    const h = Math.floor(st.length / 2);
+    const next = [...st.slice(h), ...st.slice(0, h)];
+    if (next.length === pts.length) {
+      pts = next;
+      break;
+    }
+    pts = next;
+  }
+  return pts.length >= 3 ? pts : [];
+}
+
+/**
  * Remove self-intersection loops from an offset polygon. Loops wound the
  * wrong way (the "swallowtails" of offsets around tight curves and concave
  * corners) are dropped; if the polygon splits into several correctly wound
