@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/_components/buttons/button";
+import { CamButton as Button } from "./camera-button";
 import { CameraSession, captureDark, captureDot } from "./camera-session";
 import { PreviewState } from "./camera-preview";
 import { dotGrid } from "@/_lib/camera/dots";

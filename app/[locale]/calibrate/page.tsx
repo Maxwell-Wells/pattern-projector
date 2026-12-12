@@ -76,6 +76,9 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import CameraTools from "@/_components/camera/camera-tools";
+import { LineColourName, lineColourFilter } from "@/_lib/camera/contrast";
+import { loadLineColour } from "@/_lib/camera/storage";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -127,6 +130,8 @@ export default function Page() {
   const [zoomedOut, setZoomedOut] = useState<boolean>(false);
   const [menusHidden, setMenusHidden] = useState<boolean>(false);
   const [isIdle, setIsIdle] = useState(false);
+  // DISP-03: line colour chosen from the camera's fabric sample (only applied to the Dark theme)
+  const [lineColour, setLineColour] = useState<LineColourName | null>(null);
   const [menuStates, setMenuStates] = useState<MenuStates>(
     getDefaultMenuStates(),
   );
@@ -171,7 +176,10 @@ export default function Page() {
 
   // Set erosions when not magnifying so the user can see text/lines more clearly when magnifying
   function filter(magnifying: boolean, lineThickness: number, theme: Theme) {
-    const t = themeFilter(theme);
+    const t =
+      lineColour && theme === Theme.Dark
+        ? lineColourFilter(lineColour)
+        : themeFilter(theme);
     const thicken = erosionFilter(magnifying ? 0 : lineThickness);
     if (thicken == "none") {
       return t;
@@ -441,6 +449,7 @@ export default function Page() {
 
   // Load data from localStorage
   useEffect(() => {
+    setLineColour(loadLineColour());
     const localPoints = localStorage.getItem("points");
     if (localPoints !== null) {
       dispatch({ type: "set", points: JSON.parse(localPoints) });
@@ -811,6 +820,22 @@ export default function Page() {
             >
               <ExpandMoreIcon ariaLabel={t("menuShow")} />
             </IconButton>
+            <CameraTools
+              points={points}
+              dispatch={dispatch}
+              width={width}
+              height={height}
+              unitOfMeasure={unitOfMeasure}
+              displaySettings={displaySettings}
+              setDisplaySettings={(newSettings) => {
+                setDisplaySettings(newSettings);
+                updateLocalSettings(newSettings);
+              }}
+              lineColour={lineColour}
+              setLineColour={setLineColour}
+              isIdle={isIdle}
+              menusHidden={menusHidden}
+            />
             {!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING ? (
               <LoadingSpinner
                 height={100}
