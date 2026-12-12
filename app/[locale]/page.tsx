@@ -27,6 +27,7 @@ import UndoIcon from "@/_icons/undo-icon";
 import CheckIcon from "@/_icons/check-icon";
 import PiecesIcon from "@/_icons/pieces-icon";
 import FabricLayoutIcon from "@/_icons/fabric-layout-icon";
+import FolderIcon from "@/_icons/folder-icon";
 import DeleteIcon from "@/_icons/delete-icon";
 import RotateToHorizontalIcon from "@/_icons/rotate-to-horizontal";
 import KeyboardArrowLeftIcon from "@/_icons/keyboard-arrow-left";
@@ -71,6 +72,7 @@ export default function Home() {
 
         <menu className="flex items-center gap-2">
           <DynamicInstallButton />
+          <Button href="/projects">{t("projects")}</Button>
           <Button
             href="/calibrate"
             style={ButtonStyle.FILLED}
@@ -399,6 +401,13 @@ export default function Home() {
             title={t("project.layout.title")}
           >
             {t("project.layout.description")}
+          </Definition>
+
+          <Definition
+            icon={<FolderIcon ariaLabel="" />}
+            title={t("project.projects.title")}
+          >
+            {t("project.projects.description")}
           </Definition>
         </dl>
 

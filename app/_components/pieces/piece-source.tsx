@@ -17,6 +17,8 @@ export default function PieceSource({ children }: { children: ReactNode }) {
     const creating = pieces.tool === "polygon" || pieces.tool === "autodetect";
     const mode = creating ? "show" : pieces.settings.sourcePage;
     opacity = mode === "show" ? 1 : mode === "faint" ? 0.25 : 0;
+    // Single-piece re-cut: only the copy is projected, never the full page.
+    if (pieces.pieces.some((p) => p.recutOf)) opacity = 0;
   }
   // The fabric layout projection shows only the laid-out pieces.
   if (layout?.projecting) opacity = 0;

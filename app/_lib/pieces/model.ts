@@ -166,6 +166,8 @@ export interface Piece {
   grainline: PtLine | null;
   nap: Nap;
   notes: string;
+  /** Set on a temporary single-piece re-cut copy (AFT-03); id of the source piece. */
+  recutOf?: string;
 
   /** Notches, darts and other markings that move with the geometry. */
   marks?: Mark[];

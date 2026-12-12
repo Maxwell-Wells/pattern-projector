@@ -28,6 +28,8 @@ import PiecesIcon from "@/_icons/pieces-icon";
 import PiecesPanel from "@/_components/pieces/pieces-panel";
 import FabricLayoutIcon from "@/_icons/fabric-layout-icon";
 import LayoutPanel from "@/_components/layout/layout-panel";
+import ProjectPanel from "@/_components/projects/project-panel";
+import FolderIcon from "@/_icons/folder-icon";
 
 export default function SideMenu({
   menuStates,
@@ -70,6 +72,7 @@ export default function SideMenu({
   const gm = useTranslations("GuidesMenu");
   const pc = useTranslations("Pieces");
   const lt = useTranslations("Layout");
+  const pj = useTranslations("Projects");
 
   const numberOfLayers = Object.entries(layers).length;
   const disableStitchMenu =
@@ -121,6 +124,11 @@ export default function SideMenu({
       menu: SideMenuType.pieces,
       label: menuStates.pieces ? pc("hide") : pc("show"),
       icon: <PiecesIcon ariaLabel="" />,
+    },
+    {
+      menu: SideMenuType.project,
+      label: menuStates.project ? pj("hide") : pj("show"),
+      icon: <FolderIcon ariaLabel="" />,
     },
     {
       menu: SideMenuType.scale,
@@ -189,6 +197,7 @@ export default function SideMenu({
       {menuStates.sizes && sizeMenu}
       {menuStates.pieces && <PiecesPanel />}
       {menuStates.layout && <LayoutPanel />}
+      {menuStates.project && <ProjectPanel />}
       {menuStates.layers && (
         <LayerMenu dispatchLayerAction={dispatchLayersAction} layers={layers} />
       )}

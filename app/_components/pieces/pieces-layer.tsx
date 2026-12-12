@@ -48,6 +48,8 @@ import { useOptionalSeams } from "@/_hooks/use-seams";
 import SeamOverlay from "./seam-overlay";
 import { Pt, derivedStatus } from "@/_lib/pieces";
 import { AlterDecor, MarksDecor } from "./alter/alter-decor";
+import ChalkLabel from "@/_components/projects/chalk-label";
+import RecutBlock from "@/_components/projects/recut-block";
 
 /** Raster pieces show the printed page; altered or derived ones are drawn as vectors. */
 function usesRaster(piece: Piece): boolean {
@@ -212,11 +214,14 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
     uprightLinear = unitLinear(invert(global));
   } catch {}
 
+  const recutActive = pieces.some((p) => p.recutOf);
   const items = pieces
     .map((piece) => {
       const isCurrent = piece.id === state.selectedId;
       if (state.focus && !isCurrent && settings.focusOthers === "hide")
         return null;
+      // Single-piece re-cut (AFT-03): show only the re-cut copy.
+      if (recutActive && !piece.recutOf) return null;
       // Marking mode (MARK-01): cut pieces and the selected piece show only
       // their markings; wrong-side marking mirrors them (MARK-02).
       const marks = !!marking?.active && (isCurrent || isPieceFullyCut(piece));
@@ -422,6 +427,13 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
             ))}
           </g>
         )}
+        <ChalkLabel
+          piece={piece}
+          global={global}
+          patternScale={patternScale}
+          stroke={stroke}
+          fill={fill}
+        />
         {allLines.length > 0 && (
           <g transform={`matrix(${lt.join(",")})`}>
             <text
@@ -553,6 +565,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
           </pattern>
         </defs>
         {seams && <SeamOverlay stroke={stroke} fill={fill} />}
+        <RecutBlock stroke={stroke} />
         {svgParts}
       </svg>
     </div>

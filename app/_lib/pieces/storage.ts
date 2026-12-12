@@ -312,6 +312,7 @@ export function sanitizePiece(v: any): Piece | null {
     nap: oneOf(v.nap, Object.values(Nap), Nap.Any),
     notes: str(v.notes),
     ...sanitizeMarkingState(v),
+    ...(typeof v.recutOf === "string" ? { recutOf: v.recutOf } : {}),
     createdAt: num(v.createdAt, 0),
     ...optionalExtensions(v),
   };
