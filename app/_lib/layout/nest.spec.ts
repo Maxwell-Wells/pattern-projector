@@ -116,3 +116,29 @@ describe("auto-nesting (LAY-04)", () => {
     expect(Math.min(d, 10 * CM - d)).toBeLessThan(0.5);
   });
 });
+
+import { snapToMatch } from "./plan";
+describe("snapToMatch", () => {
+  it("moves a dropped piece onto the matching phase", () => {
+    const f = fabric({ repeatV: 10 * CM });
+    const a = rectPiece(20, 30, { id: "a", quantity: 2 });
+    const options = {
+      a: {
+        grain: "lengthwise" as const,
+        allowNapFlip: false,
+        hidden: false,
+        alignToBorder: false,
+        matchPoints: [{ id: "m", x: 0, y: 0, label: "cf", axis: "length" as const }],
+      },
+    };
+    const ctx = planContext([a], options, f, 1, defaultLayoutSettings());
+    const inst = syncInstances(newMaterialLayout("shell"), [a], f).map((i, k) => ({
+      ...i,
+      placed: true,
+      x: k === 0 ? 20 * CM : 53 * CM,
+      y: 20 * CM,
+    }));
+    const out = snapToMatch(ctx, inst, inst[1].id);
+    expect(out[1].x).toBeCloseTo(50 * CM);
+  });
+});

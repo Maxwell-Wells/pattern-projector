@@ -15,7 +15,12 @@ import {
   snapToBorder,
   snapToFold,
 } from "./instances";
-import { MatchPointRef, matchPointsOnCanvas } from "./matching";
+import {
+  MatchPointRef,
+  hasRepeat,
+  matchPointsOnCanvas,
+  matchSnapDelta,
+} from "./matching";
 import {
   FabricProfile,
   LayoutInstance,
@@ -91,9 +96,7 @@ export function orientationVariants(
   if (!piece) return [];
   const opts = optionsFor(ctx.options, piece.id);
   const tol = Math.max(0, ctx.settings.grainTolerance);
-  const flips = napLocked(piece, ctx.fabric, opts)
-    ? [inst.flip180 && opts.allowNapFlip ? true : false]
-    : [false, true];
+  const flips = napLocked(piece, ctx.fabric, opts) ? [false] : [false, true];
   // A manual rotation beyond the tolerance is an explicit override: keep it.
   const rots =
     Math.abs(inst.extraRotation) > tol + 1e-9
@@ -302,4 +305,33 @@ export function updateLayout(
   instances: LayoutInstance[],
 ): MaterialLayout {
   return { ...layout, instances };
+}
+
+/**
+ * LAY-05: move an instance by the smallest amount that puts its first match
+ * point on the same phase of the repeat as the other placed pieces.
+ */
+export function snapToMatch(
+  ctx: PlanContext,
+  instances: LayoutInstance[],
+  id: string,
+): LayoutInstance[] {
+  if (!hasRepeat(ctx.fabric)) return instances;
+  const inst = instances.find((i) => i.id === id);
+  if (!inst || !inst.placed) return instances;
+  const g = geometryOf(ctx, inst);
+  if (!g) return instances;
+  const own = matchRefsOf(ctx, inst, g);
+  if (own.length === 0) return instances;
+  const others: MatchPointRef[] = [];
+  for (const o of instances) {
+    if (o.id === id || !o.placed) continue;
+    const og = geometryOf(ctx, o);
+    if (og) others.push(...matchRefsOf(ctx, o, og));
+  }
+  const d = matchSnapDelta(own, others, ctx.fabric);
+  if (d.x === 0 && d.y === 0) return instances;
+  return instances.map((i) =>
+    i.id === id ? moveInstance(ctx, i, i.x + d.x, i.y + d.y) : i,
+  );
 }
