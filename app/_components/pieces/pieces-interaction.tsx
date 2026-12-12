@@ -34,6 +34,7 @@ import {
   simplifyPolygon,
 } from "@/_lib/pieces/geometry";
 import { captureLayout, captureResolution } from "@/_lib/pieces/dom-capture";
+import { useSeamPointer } from "./seam-interaction";
 
 const CLOSE_RADIUS = 16; // client px
 const LASSO_STEP = 6; // client px between freehand points
@@ -64,6 +65,7 @@ export default function PiecesInteraction({
   children: ReactNode;
 }) {
   const pieces = usePieces();
+  const seamPointer = useSeamPointer();
   const transform = useTransformContext();
   const drag = useRef<{
     id: string;
@@ -244,6 +246,16 @@ export default function PiecesInteraction({
     const client = { x: e.clientX, y: e.clientY };
     const p = clientToLayout(client);
 
+    // Seam tools and truing handles (EDIT-01/10) come first.
+    const q = clientToLayout({ x: client.x + 10, y: client.y });
+    const perClient = Math.hypot(q.x - p.x, q.y - p.y) / 10;
+    if (seamPointer.down(p, perClient, e.shiftKey)) {
+      e.stopPropagation();
+      e.preventDefault();
+      (e.target as Element).setPointerCapture?.(e.pointerId);
+      return;
+    }
+
     if (tool === "polygon") {
       e.stopPropagation();
       e.preventDefault();
@@ -313,6 +325,10 @@ export default function PiecesInteraction({
   }
 
   function handlePointerMove(e: React.PointerEvent) {
+    if (seamPointer.move(clientToLayout({ x: e.clientX, y: e.clientY }))) {
+      e.stopPropagation();
+      return;
+    }
     if (tool === "polygon" && lasso.current.pressing) {
       e.stopPropagation();
       if (e.buttons === 0) {
@@ -355,6 +371,10 @@ export default function PiecesInteraction({
   }
 
   function handlePointerUp(e: React.PointerEvent) {
+    if (seamPointer.up()) {
+      e.stopPropagation();
+      return;
+    }
     if (tool === "polygon" && lasso.current.pressing) {
       e.stopPropagation();
       lasso.current.pressing = false;
@@ -376,7 +396,9 @@ export default function PiecesInteraction({
       onPointerMoveCapture={handlePointerMove}
       onPointerUpCapture={handlePointerUp}
       className={
-        tool !== "select" && !interactionDisabled ? "cursor-crosshair" : ""
+        (tool !== "select" || seamPointer.active) && !interactionDisabled
+          ? "cursor-crosshair"
+          : ""
       }
     >
       {children}

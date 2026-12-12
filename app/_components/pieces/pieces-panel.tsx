@@ -34,6 +34,7 @@ import {
 } from "@/_lib/pieces";
 import { CM } from "@/_lib/unit";
 import { materialName, pieceTitle, usePiecesT, PiecesT } from "./piece-text";
+import { AllowancePanel, DerivePanel, TruingPanel } from "./seam-panel";
 
 const inputClass =
   "p-1.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-2 focus:outline-none focus:ring-blue-300 dark:bg-black dark:border-gray-600 dark:text-white w-full";
@@ -50,7 +51,23 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-type Tab = "pieces" | "cutting" | "shape" | "display";
+type Tab =
+  | "pieces"
+  | "cutting"
+  | "shape"
+  | "allowance"
+  | "derive"
+  | "true"
+  | "display";
+const TABS: Tab[] = [
+  "pieces",
+  "cutting",
+  "shape",
+  "allowance",
+  "derive",
+  "true",
+  "display",
+];
 
 export default function PiecesPanel() {
   const pieces = usePieces();
@@ -109,8 +126,8 @@ export default function PiecesPanel() {
           </button>
         </p>
       )}
-      <div className="flex gap-1 border-b border-gray-300 dark:border-gray-700">
-        {(["pieces", "cutting", "shape", "display"] as Tab[]).map((x) => (
+      <div className="flex flex-wrap gap-x-1 border-b border-gray-300 dark:border-gray-700">
+        {TABS.map((x) => (
           <button
             key={x}
             type="button"
@@ -124,6 +141,9 @@ export default function PiecesPanel() {
       {tab === "pieces" && <PieceList t={t} />}
       {tab === "cutting" && <CuttingList t={t} />}
       {tab === "shape" && <ShapeForm t={t} onAdded={() => setTab("pieces")} />}
+      {tab === "allowance" && <AllowancePanel t={t} />}
+      {tab === "derive" && <DerivePanel t={t} />}
+      {tab === "true" && <TruingPanel t={t} />}
       {tab === "display" && <DisplaySettingsForm t={t} />}
     </menu>
   );

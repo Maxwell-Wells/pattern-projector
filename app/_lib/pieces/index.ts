@@ -12,3 +12,7 @@ export * from "./create";
 export * from "./storage";
 export * from "./reducer";
 export * from "./decorations";
+export * from "./offset";
+export * from "./seam";
+export * from "./derive";
+export * from "./truing";

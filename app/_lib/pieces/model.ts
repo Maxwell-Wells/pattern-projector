@@ -6,6 +6,9 @@
  * with the origin at the layout's top-left corner. See docs/piece-model.md.
  */
 
+import type { SeamSpec } from "./seam";
+import type { DerivedSpec, DesignMark } from "./derive";
+
 /** A point in pattern points (pt). */
 export interface Pt {
   readonly x: number;
@@ -93,6 +96,14 @@ export type PieceSource =
   | {
       kind: "shape";
       shape: ShapeSpec;
+    }
+  | {
+      /**
+       * Vector outline in true pt (not scaled with the pattern), e.g. a
+       * derived lining or facing (EDIT-07) or a pocket (EDIT-08).
+       */
+      kind: "vector";
+      origin: string;
     };
 
 /** Dimension-only pieces (IMP-08). All lengths in pt. */
@@ -151,6 +162,13 @@ export interface Piece {
 
   /** Creation time, ms since epoch. */
   createdAt: number;
+
+  /** Seam allowances (EDIT-01). Absent = the outline is the cut line. */
+  seam?: SeamSpec;
+  /** Link to the piece this one was derived from (EDIT-07/08, NICHE-05). */
+  derived?: DerivedSpec;
+  /** Internal lines: pocket placement, roll line, notches (piece-local). */
+  designMarks?: DesignMark[];
 }
 
 export function newId(): string {

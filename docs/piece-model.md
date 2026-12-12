@@ -145,6 +145,23 @@ Wrap the page in `<PiecesProvider>`, inside `<Transformable>`. It needs `fileNam
 - **Never move the projection without a user action.** `bringToCenter` and focus stepping only run on a press.
 - **Cutting order is array order.** Use `piecesInOrder` / `stepPiece` with a material key to filter.
 
+## Seam allowances, derived pieces and truing (extension)
+
+Pure modules (all with specs):
+
+| Path                        | What                                                                                                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/_lib/pieces/offset.ts` | Corner detection on traced outlines, per-edge offsets with corner styles (`auto` mitre with limit, `blunt`, `squareA/B` extended and squared, `foldA/B` hem fold-back), loop/spike removal, dart caps, polygon split and clip helpers |
+| `app/_lib/pieces/seam.ts`   | `SeamSpec` (corners as points, per-edge kind/allowance/existing allowance/adjust/corner), project defaults, `seamGeometry` (seam line and cut line), DISP-04 line styles                                                              |
+| `app/_lib/pieces/derive.ts` | Derived pieces (lining, facing, interfacing, canvas, chest piece, patch pocket, pocket bag), source signature and staleness, design marks (roll line, pad stitching, placement marks)                                                 |
+| `app/_lib/pieces/truing.ts` | Aligning two pieces at a shared seam, kink angle, smoothing                                                                                                                                                                           |
+
+- **Non-destructive.** `piece.outline` is never changed. The seam line is the outline plus truing offsets (`seam.vertexOffsets`), shifted per edge by `adjust − existing`; the cut line adds the allowance. Typed lengths are true lengths, so for pieces that scale with the pattern they are divided by the size scale.
+- **New optional `Piece` fields.** `seam?: SeamSpec`, `derived?: { sourceId, kind, params, sourceSig }`, `designMarks?: DesignMark[]`, and the source kind `{ kind: "vector", origin }` for derived pieces (true pt, not scaled with the pattern). Old data loads unchanged.
+- **Derived pieces** keep the source id and a signature of the source's outline, seam spec and scale. When it changes, the piece is labelled "Source changed" until it is updated (re-derived with the same parameters) or the change is accepted.
+- **Storage.** `localStorage["seamDefaults:${fileName}"]` holds the project allowances; `localStorage["seamDisplaySettings"]` holds the cut/seam line display (global).
+- **React.** `SeamProvider` (inside `PiecesProvider`) gives `useSeams()`: display settings, defaults, cached geometry per piece, edge selection and the seam tools.
+
 ## Shortcuts (projection mode)
 
 | Key                      | Action                                                                                        |
@@ -165,4 +182,7 @@ Shortcuts are ignored while typing in a text field.
 - No PDF-operator-based outline detection (see above).
 - Pieces spanning two pages work when the pages are stitched, because detection runs on the stitched layout. There is no separate joining tool.
 - Zoom-out (Z) frames the page layout, not pieces moved far outside it.
+- Dart caps need the outline to cross the dart opening. Auto-detect cuts the dart out of the outline, so the dart tool reports such darts as not feasible.
+- Allowances are added to the outer outline only, not to holes.
+- Design marks (pocket placement, roll line) are not rescaled if the pattern scale changes later.
 - Bias strips are a single strip. Total-length and join calculation is left to a later branch.
