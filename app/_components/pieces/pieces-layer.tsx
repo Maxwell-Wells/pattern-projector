@@ -39,6 +39,8 @@ import {
 } from "@/_lib/display-settings";
 import { CSS_PIXELS_PER_INCH, PDF_TO_CSS_UNITS } from "@/_lib/pixels-per-inch";
 import { labelLines, usePiecesT } from "./piece-text";
+import ChalkLabel from "@/_components/projects/chalk-label";
+import RecutBlock from "@/_components/projects/recut-block";
 
 const SELECT_COLOR = "#9333ea";
 const MAX_PIECE_CANVAS_AREA = 4_000_000;
@@ -161,11 +163,14 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
     uprightLinear = unitLinear(invert(global));
   } catch {}
 
+  const recutActive = pieces.some((p) => p.recutOf);
   const items = pieces
     .map((piece) => {
       const isCurrent = piece.id === state.selectedId;
       if (state.focus && !isCurrent && settings.focusOthers === "hide")
         return null;
+      // Single-piece re-cut (AFT-03): show only the re-cut copy.
+      if (recutActive && !piece.recutOf) return null;
       return { piece, matrix: pieceMatrix(piece, patternScale), isCurrent };
     })
     .filter(
@@ -319,6 +324,13 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
             ))}
           </g>
         )}
+        <ChalkLabel
+          piece={piece}
+          global={global}
+          patternScale={patternScale}
+          stroke={stroke}
+          fill={fill}
+        />
         {allLines.length > 0 && (
           <g transform={`matrix(${lt.join(",")})`}>
             <text
@@ -414,6 +426,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
             />
           </pattern>
         </defs>
+        <RecutBlock stroke={stroke} />
         {svgParts}
       </svg>
     </div>

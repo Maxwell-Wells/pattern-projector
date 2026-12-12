@@ -57,6 +57,7 @@ export default function Home() {
 
         <menu className="flex items-center gap-2">
           <DynamicInstallButton />
+          <Button href="/projects">{t("projects")}</Button>
           <Button
             href="/calibrate"
             style={ButtonStyle.FILLED}
