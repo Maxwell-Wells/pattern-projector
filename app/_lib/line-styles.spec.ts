@@ -164,11 +164,7 @@ describe("extractPageGeometry from pdf.js operator lists", () => {
         [[PDF_OPS.rectangle], [0, 0, 5, 5], []],
         null,
         null,
-        [
-          [PDF_OPS.moveTo, PDF_OPS.curveTo],
-          [0, 0, 0, 10, 10, 10, 10, 0],
-          [],
-        ],
+        [[PDF_OPS.moveTo, PDF_OPS.curveTo], [0, 0, 0, 10, 10, 10, 10, 0], []],
         null,
       ],
     });

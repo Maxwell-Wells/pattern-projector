@@ -19,6 +19,7 @@ import ExpandLessIcon from "@/_icons/expand-less-icon";
 import MoveIcon from "@/_icons/move-icon";
 import LineWeightIcon from "@/_icons/line-weight-icon";
 import LayersIcon from "@/_icons/layers-icon";
+import SizeIsolationIcon from "@/_icons/size-isolation-icon";
 import FlexWrapIcon from "@/_icons/flex-wrap-icon";
 import MarkAndMeasureIcon from "@/_icons/mark-and-measure-icon";
 import DeleteIcon from "@/_icons/delete-icon";
@@ -294,6 +295,13 @@ export default function Home() {
             title={t("project.layers.title")}
           >
             {t("project.layers.description")}
+          </Definition>
+
+          <Definition
+            icon={<SizeIsolationIcon ariaLabel="" />}
+            title={t("project.sizes.title")}
+          >
+            {t("project.sizes.description")}
           </Definition>
 
           <Definition

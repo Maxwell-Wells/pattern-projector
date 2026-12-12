@@ -1,7 +1,4 @@
-import {
-  patchContextForStyles,
-  StyleRenderRules,
-} from "@/_lib/size-isolation";
+import { patchContextForStyles, StyleRenderRules } from "@/_lib/size-isolation";
 
 /**
  * Canvas factory for pdf.js (document option `canvasFactory`). pdf.js draws

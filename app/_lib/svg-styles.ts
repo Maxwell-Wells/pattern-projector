@@ -121,7 +121,9 @@ export function applySvgSizeIsolation(
       const m = el.getScreenCTM();
       const pxPerUnit = m ? Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) : 1;
       el.style.stroke = highlight;
-      el.style.strokeWidth = String(Math.max(width * 2, 2.5 / (pxPerUnit || 1)));
+      el.style.strokeWidth = String(
+        Math.max(width * 2, 2.5 / (pxPerUnit || 1)),
+      );
     }
   }
 }

@@ -18,7 +18,9 @@ export default function useSizeIsolation(fileName: string | null) {
   stateRef.current = state;
 
   useEffect(() => {
-    setState(fileName ? loadSizeIsolation(fileName) : getDefaultSizeIsolation());
+    setState(
+      fileName ? loadSizeIsolation(fileName) : getDefaultSizeIsolation(),
+    );
   }, [fileName]);
 
   const dispatch: Dispatch<SizeIsolationAction> = useCallback(

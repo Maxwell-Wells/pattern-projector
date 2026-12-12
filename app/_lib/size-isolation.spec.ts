@@ -120,7 +120,9 @@ describe("compositeLayerPasses", () => {
     const base = px(W, W, W, W, W);
     const mine = px(W, W, K, W, W);
     compositeLayerPasses(base, 5, 1, null, 0, mine, [0, 0, 255], 1);
-    const blue = [0, 1, 2, 3, 4].map((i) => base[i * 4 + 2] === 255 && base[i * 4] === 0);
+    const blue = [0, 1, 2, 3, 4].map(
+      (i) => base[i * 4 + 2] === 255 && base[i * 4] === 0,
+    );
     expect(blue).toEqual([false, true, true, true, false]);
   });
 

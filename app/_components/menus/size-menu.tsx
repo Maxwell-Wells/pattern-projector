@@ -195,13 +195,15 @@ export default function SizeMenu({
         <label htmlFor="ghost-level" className="text-xs mt-1">
           {t("ghostLevel", {
             level:
-              ghostLevel <= 0 ? t("hidden") : `${Math.round(ghostLevel * 100)}%`,
+              ghostLevel <= 0
+                ? t("hidden")
+                : `${Math.round(ghostLevel * 100)}%`,
           })}
         </label>
         <input
           id="ghost-level"
           type="range"
-          min={0}
+          min={5}
           max={60}
           step={5}
           value={Math.round(ghostLevel * 100)}

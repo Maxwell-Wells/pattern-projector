@@ -159,7 +159,10 @@ export function drawOverlays(cs: CanvasState) {
         t.rich("scaled", {
           // Up to 4 decimals so a file correction such as 1.0309 shows exactly.
           scale: () =>
-            String(Number(patternScale).toFixed(4)).replace(/(\.\d\d\d*?)0+$/, "$1"),
+            String(Number(patternScale).toFixed(4)).replace(
+              /(\.\d\d\d*?)0+$/,
+              "$1",
+            ),
         }),
       );
     }

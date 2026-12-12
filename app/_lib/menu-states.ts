@@ -40,7 +40,13 @@ export function getMenuStatesFromPageCount(
   pageCount: number,
 ) {
   if (pageCount > 1) {
-    return { nav: true, layers: false, scale: false, stitch: true, sizes: false };
+    return {
+      nav: true,
+      layers: false,
+      scale: false,
+      stitch: true,
+      sizes: false,
+    };
   } else {
     return menuStates;
   }

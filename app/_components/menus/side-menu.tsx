@@ -80,7 +80,9 @@ export default function SideMenu({
           </IconButton>
         </Tooltip>
 
-        <Tooltip description={menuStates.sizes ? sz("hideMenu") : sz("showMenu")}>
+        <Tooltip
+          description={menuStates.sizes ? sz("hideMenu") : sz("showMenu")}
+        >
           <IconButton
             active={menuStates.sizes}
             onClick={() =>

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Sizes and line styles menu: lists the stroke styles (colour, dash, width) in a PDF or SVG with counts, and lets each style and layer be shown, ghosted or hidden, so sizes on a single layer can be separated
+- “My size”: draws the chosen layer or line style bold in a highlight colour and ghosts the other sizes, with a ghost-level slider; remembered per file
+- Click a line on the pattern to choose it as my size, or to show/hide every line of its style
+- Scale check on import: finds a labelled test square, reports “Test square: 10.00 cm ✓ true scale” or the error, and offers an explicit correction factor (never applied automatically); a manual two-corner check is available when no square is found
+
+### Changed
+
+- The “×scale” label on the projection shows up to 4 decimals
+
 ## [1.3.0] - 2025-06-25
 
 ### Added

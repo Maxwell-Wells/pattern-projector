@@ -21,7 +21,8 @@ export interface SizeIsolation {
   /** Layers the user ghosted (layer hiding stays in the layer menu state). */
   ghostLayers: string[];
   mySize: MySize | null;
-  /** Opacity of ghosted lines, 0..1. 0 hides them. */
+  /** Opacity of ghosted lines, 0..1. The menu keeps it at 5% or more so
+   * ghosting never hides lines (grainlines must stay visible); 0 would hide. */
   ghostLevel: number;
   highlightColor: string;
 }

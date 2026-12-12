@@ -1,10 +1,7 @@
 import { useContext } from "react";
 import { createContext } from "react";
 import { Layers } from "@/_lib/layers";
-import {
-  getDefaultSizeIsolation,
-  SizeIsolation,
-} from "@/_lib/size-isolation";
+import { getDefaultSizeIsolation, SizeIsolation } from "@/_lib/size-isolation";
 import { StyleCanvasFactory } from "@/_lib/style-canvas-factory";
 
 export interface RenderContextType {

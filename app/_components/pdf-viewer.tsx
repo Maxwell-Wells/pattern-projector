@@ -31,10 +31,7 @@ import { useTranslations } from "next-intl";
 import { MenuStates, getDefaultMenuStates } from "@/_lib/menu-states";
 import { SizeIsolation } from "@/_lib/size-isolation";
 import { StyleCanvasFactory } from "@/_lib/style-canvas-factory";
-import {
-  PatternAnalysis,
-  PatternAnalyzer,
-} from "@/_lib/pattern-analyzer";
+import { PatternAnalysis, PatternAnalyzer } from "@/_lib/pattern-analyzer";
 import {
   detectTestSquareOnPage,
   getPageGeometry,

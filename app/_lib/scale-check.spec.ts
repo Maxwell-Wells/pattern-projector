@@ -163,9 +163,10 @@ describe("detectTestSquareOnPage with generated PDFs", () => {
     expect(r!.nominal.mm).toBe(100);
     expect(r!.error).toBeCloseTo(-0.03, 6);
     expect(isTrueScale(r!.error)).toBe(false);
-    expect(
-      correctionFactor({ ...r!, source: "auto", date: "" }),
-    ).toBeCloseTo(1 / 0.97, 6);
+    expect(correctionFactor({ ...r!, source: "auto", date: "" })).toBeCloseTo(
+      1 / 0.97,
+      6,
+    );
   });
 
   it("uses a standard size when a label says test square but not its size", async () => {
@@ -206,9 +207,15 @@ describe("locateTile", () => {
     expect(locateTile({ x: 150, y: 50 }, pages, 2, 3, false, 100, 100)).toEqual(
       { page: 2, x: 50, y: 50 },
     );
-    expect(locateTile({ x: 150, y: 150 }, pages, 2, 3, false, 100, 100)).toBeNull();
+    expect(
+      locateTile({ x: 150, y: 150 }, pages, 2, 3, false, 100, 100),
+    ).toBeNull();
     // Column flow: index = col * rows + row.
-    expect(locateTile({ x: 150, y: 150 }, pages, 2, 3, true, 100, 100)!.page).toBe(4);
-    expect(locateTile({ x: 350, y: 50 }, pages, 2, 3, false, 100, 100)).toBeNull();
+    expect(
+      locateTile({ x: 150, y: 150 }, pages, 2, 3, true, 100, 100)!.page,
+    ).toBe(4);
+    expect(
+      locateTile({ x: 350, y: 50 }, pages, 2, 3, false, 100, 100),
+    ).toBeNull();
   });
 });
