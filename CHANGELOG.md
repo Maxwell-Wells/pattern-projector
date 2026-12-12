@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Accessibility and comfort settings (accessibility button in the menu): reduce motion, menu auto-hide time (or never hide), and larger buttons and touch targets
+- Seated / limited-reach mode: define a reachable band along one edge of the table (for example 60 cm); Center and Reset, line tool align and previous/next line then centre in that band, with an optional faint outline
+- Screen reader announcements for file loading, lines added or deleted, and switching between calibrating and projecting
+- Accessibility audit notes in `docs/accessibility.md`
+
+### Changed
+
+- All icon buttons have accessible names; toggles expose their pressed or expanded state
+- Dropdown menus (overlay, line weight, language) work fully from the keyboard: arrow keys, Home/End, Escape returns focus
+- Dialogs keep focus inside, close with Escape and return focus to where it was
+- Keyboard focus is always visible; tooltips also appear on keyboard focus
+- The operating system's reduce-motion setting is respected
+
+### Fixed
+
+- Reopening a file restores where the pattern was left; the saved position was previously written but never read
+- Tab no longer gets stuck selecting calibration corners: press Escape to release it
+- Single-key shortcuts and arrow keys no longer fire while typing in a field, using a menu or a dialog
+- Stepper +/- buttons can be used from the keyboard
+- Line menu buttons no longer lose keyboard focus after being pressed
+
 ## [1.3.0] - 2025-06-25
 
 ### Added

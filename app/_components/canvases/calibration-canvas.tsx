@@ -198,6 +198,14 @@ export default function CalibrationCanvas({
         document.activeElement === canvasRef.current),
   );
 
+  // Escape anywhere (not only on the grid) releases corner selection, so a
+  // keyboard user can always Tab out to the menus.
+  useKeyDown(
+    () => setCorners(new Set()),
+    [KeyCode.Escape],
+    () => isCalibrating && corners.size > 0,
+  );
+
   useProgArrowKeyPoints(
     dispatch,
     corners,
