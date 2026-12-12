@@ -128,11 +128,8 @@ describe("grading by rules", () => {
   it("rejects missing rules and coinciding rules", () => {
     expect(gradeSnapshot(snap(), [], 1).ok).toBe(false);
     expect(
-      gradeSnapshot(
-        snap(),
-        [rule("a", 0, 0, 1, 1), rule("b", 0.5, 0.5, 2, 2)],
-        1,
-      ).ok,
+      gradeSnapshot(snap(), [rule("a", 0, 0, 1, 1), rule("b", 0, 0, 2, 2)], 1)
+        .ok,
     ).toBe(false);
     expect(gradeSnapshot(snap(), corners, NaN).ok).toBe(false);
   });
@@ -280,10 +277,17 @@ describe("outline blending", () => {
     const short = blendOutlines(small, large, { zones, transition: 20 });
     const long = blendOutlines(small, large, { zones, transition: 180 });
     if (!short.ok || !long.ok) throw 1;
-    const at = (o: Pt[], y: number) =>
-      Math.max(
-        ...o.filter((p) => Math.abs(p.y - y) < 4 && p.x > 90).map((p) => p.x),
-      );
+    const at = (o: Pt[], y: number) => {
+      let m = -Infinity;
+      for (let k = 0; k < o.length; k++) {
+        const p = o[k];
+        const q = o[(k + 1) % o.length];
+        if ((p.y - y) * (q.y - y) <= 0 && p.y !== q.y) {
+          m = Math.max(m, p.x + ((q.x - p.x) * (y - p.y)) / (q.y - p.y));
+        }
+      }
+      return m;
+    };
     expect(at(short.outline, 60)).toBeLessThan(at(long.outline, 60) + 1e-9);
     expect(at(short.outline, 140)).toBeGreaterThan(
       at(long.outline, 140) - 1e-9,
