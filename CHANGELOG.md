@@ -12,38 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y, or the header buttons) for moving, rotating, flipping, centring, pattern scale and line tool changes, including adding and deleting lines
 - Autosave and crash recovery: the last opened file is kept on this device and reopened after a reload, with its position, lines, scale and undo history
 - A small, dismissible "Restored previous session" notice
-
-### Changed
-
-- YouTube videos are click-to-load (via youtube-nocookie.com) instead of loading on page open, and the Buy Me a Coffee widget script is removed. The donation links remain as plain links; no third-party requests are made until you click.
-- Flip lines are dash-dot and unselected line-tool lines are dashed, so they don't rely on colour alone
-- "Save window size and continue" now marks the calibration as unverified (shown prominently in the badge and on the projection) and logs the override
-- Verification resets when the calibration points or the display context change
-- Errors no longer open a modal over the projection while projecting
-- Arrow keys now nudge by the configured step instead of an accelerating quarter inch/half cm
-- The “×scale” label on the projection shows up to 4 decimals
-- All icon buttons have accessible names; toggles expose their pressed or expanded state
-- Dropdown menus (overlay, line weight, language) work fully from the keyboard: arrow keys, Home/End, Escape returns focus
-- Dialogs keep focus inside, close with Escape and return focus to where it was
-- Keyboard focus is always visible; tooltips also appear on keyboard focus
-- The operating system's reduce-motion setting is respected
-
-### Fixed
-
-- Line tool lines are saved per file and restored when the file is reopened (they were lost on reload)
-- The pattern's position and pattern scale are restored when a file is reopened
-- The failing `toMatrix3d` unit test and TypeScript errors in `geometry.spec.ts`
-- Exported stitched pages now honour page rotation and crop box origins like the viewer
-- Reopening a file restores where the pattern was left; the saved position was previously written but never read
-- Tab no longer gets stuck selecting calibration corners: press Escape to release it
-- Single-key shortcuts and arrow keys no longer fire while typing in a field, using a menu or a dialog
-- Stepper +/- buttons can be used from the keyboard
-- Line menu buttons no longer lose keyboard focus after being pressed
-- Keyboard shortcuts no longer fire while typing in a text field
-
-### Removed
-
-- Google Analytics tracking and unused analytics packages (@next/third-parties, @vercel/analytics, @vercel/speed-insights)
 - Display style menu (palette button in the header) with a Custom theme: any line colour (presets or picker), black/dark grey/white/custom background, extra line width centred on the line, optional thin "true line" core, halo and double-line styles for busy prints
 - Built-in style presets (including colour-blind-safe palettes checked for deuteranopia, protanopia and tritanopia, low glare, high visibility and low vision) and saved custom presets
 - Brightness control for every theme, background level (white wash) and an option to also light the fabric outside the pattern
@@ -94,12 +62,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Teaching mode: pen and highlighter drawn in pattern space, slides per file saved as a lesson, and a spotlight
 - Open DXF (including AAMA/ASTM D6673 pattern DXF) and HPGL/PLT files. They are drawn at true size as SVG with layers (cut line, sew line, grainline, notches, drill holes, internal, text). A CAD file panel lists the pieces (name, size, quantity) and shows which units were used. If a DXF doesn't state its units you are asked; HPGL assumes 40 plotter units per mm and can be changed.
 - `.dxf`, `.plt`, `.hpgl` and `.hpg` files can be opened from the file picker and the installed app
-- Alterations (Pieces panel, Alter tab): non-destructive, undoable and re-appliable list of operations on piece outlines; the original is always kept. Slash-and-spread/overlap with hinge, pivot, dart rotation, dart close and dart to gathers; notches, darts, markings and grainline move with the geometry and related pieces are flagged for review
-- Guided alterations: lengthen/shorten with seam re-truing, FBA/SBA, swayback, broad/narrow back, forward shoulder, sloped/square shoulder, full/thin bicep, full/flat seat, with before/after overlay; save them as recipes and apply to another pattern
-- Muslin feedback (pinch-out / add-at amounts converted to wedge, slash or edge alterations) and seam walking (compare two edges, difference and ease between notches)
-- Grading by per-point grade rules (x/y per size step) and a separately labelled proportional approximation (not grading); size blending between two outlines at bust/waist/hip with a transition length
-- Sizing tab: dated measurement profiles for several people (stored locally only), size chart recommendation and ease per zone against finished garment measurements entered or measured from pieces
-- Altered and derived pieces are drawn as vector outlines (the raster image is not warped)
 - Pattern pieces: separate a page into pieces with a lasso/outline tool or by clicking inside a piece (auto-detect of the closed outline); pieces show the page's true lines and can be moved, rotated (with grain lock) and flipped on their own at true scale
 - Piece details: name, number, size, materials with cut quantity and pair/identical copies, cut on fold with fold line, grainline (2-point tool or a line-tool line), nap and notes, saved per file
 - Pieces given only by measurements: rectangles, strips (incl. bias), circles and full/half/quarter circle skirts (waist radius from the waist measurement)
@@ -113,6 +75,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Simple design changes: lengthen or shorten at the hem, patch pocket with placement mark, inseam pocket bag with notches
 - Truing: show two pieces aligned at a shared seam with the angle across the seam and both seam lengths, smooth or drag points; adjustments only change the projected lines
 - Tailoring: roll line with break point and optional pad-stitching guide lines, roll tape strip
+- Alterations (Pieces panel, Alter tab): non-destructive, undoable and re-appliable list of operations on piece outlines; the original is always kept. Slash-and-spread/overlap with hinge, pivot, dart rotation, dart close and dart to gathers; notches, darts, markings and grainline move with the geometry and related pieces are flagged for review
+- Guided alterations: lengthen/shorten with seam re-truing, FBA/SBA, swayback, broad/narrow back, forward shoulder, sloped/square shoulder, full/thin bicep, full/flat seat, with before/after overlay; save them as recipes and apply to another pattern
+- Muslin feedback (pinch-out / add-at amounts converted to wedge, slash or edge alterations) and seam walking (compare two edges, difference and ease between notches)
+- Grading by per-point grade rules (x/y per size step) and a separately labelled proportional approximation (not grading); size blending between two outlines at bust/waist/hip with a transition length
+- Sizing tab: dated measurement profiles for several people (stored locally only), size chart recommendation and ease per zone against finished garment measurements entered or measured from pieces
+- Altered and derived pieces are drawn as vector outlines (the raster image is not warped)
+- Fabric layout (opt-in, new side-menu button): fabric profiles with usable width, length, fold, nap direction, straight/half-drop repeat, stretch, right side, shrinkage, print skew, border print and flaws, assigned per material (shell, lining, interfacing…) with one layout each
+- Layout planner: virtual fabric with used length, efficiency and overlap/blade-gap checks; grain-locked placement (lengthwise, crosswise or bias per piece), nap enforcement with a per-piece override, mirrored pairs on single layer and one pair per piece on folded fabric, fold pieces snapped to the fold or unfolded, locking and manual adjustment
+- Auto-nesting that keeps grain, nap, fold, blade gap, flaws, border alignment and plaid/stripe matching, with optional grain tolerance and multi-size, multi-ply production markers
+- Plaid and stripe matching points with the repeat grid; border-print alignment; follow the grain or an off-grain print
+- Pre-flight check listing specific problems (missing pieces, two left sleeves, half a back, overlaps, flaws, nap, fold, matching, materials without fabric), each acceptable knowingly
+- Yardage estimate per fabric width from a real layout, stash check for remnants with the pieces that don't fit, quilting unit generators (HST, QST, flying geese, strips and sub-cuts), zero-waste leftover view that turns leftovers into pieces, saved layouts per fabric width, and the designer's cutting diagram as an underlay
+- Project layout: the layout at true scale on the table, one table-length section at a time (, and . to change section), with live dragging of pieces over the fabric, tap-to-mark flaws, and shrinkage compensation always shown while active
+
+### Changed
+
+- YouTube videos are click-to-load (via youtube-nocookie.com) instead of loading on page open, and the Buy Me a Coffee widget script is removed. The donation links remain as plain links; no third-party requests are made until you click.
+- Flip lines are dash-dot and unselected line-tool lines are dashed, so they don't rely on colour alone
+- "Save window size and continue" now marks the calibration as unverified (shown prominently in the badge and on the projection) and logs the override
+- Verification resets when the calibration points or the display context change
+- Errors no longer open a modal over the projection while projecting
+- Arrow keys now nudge by the configured step instead of an accelerating quarter inch/half cm
+- The “×scale” label on the projection shows up to 4 decimals
+- All icon buttons have accessible names; toggles expose their pressed or expanded state
+- Dropdown menus (overlay, line weight, language) work fully from the keyboard: arrow keys, Home/End, Escape returns focus
+- Dialogs keep focus inside, close with Escape and return focus to where it was
+- Keyboard focus is always visible; tooltips also appear on keyboard focus
+- The operating system's reduce-motion setting is respected
+
+### Fixed
+
+- Line tool lines are saved per file and restored when the file is reopened (they were lost on reload)
+- The pattern's position and pattern scale are restored when a file is reopened
+- The failing `toMatrix3d` unit test and TypeScript errors in `geometry.spec.ts`
+- Exported stitched pages now honour page rotation and crop box origins like the viewer
+- Reopening a file restores where the pattern was left; the saved position was previously written but never read
+- Tab no longer gets stuck selecting calibration corners: press Escape to release it
+- Single-key shortcuts and arrow keys no longer fire while typing in a field, using a menu or a dialog
+- Stepper +/- buttons can be used from the keyboard
+- Line menu buttons no longer lose keyboard focus after being pressed
+- Keyboard shortcuts no longer fire while typing in a text field
+
+### Removed
+
+- Google Analytics tracking and unused analytics packages (@next/third-parties, @vercel/analytics, @vercel/speed-insights)
 
 ## [1.3.0] - 2025-06-25
 

@@ -9,6 +9,7 @@ export interface MenuStates {
   guides: boolean;
   sizes: boolean;
   pieces: boolean;
+  layout: boolean;
 }
 
 export enum SideMenuType {
@@ -19,6 +20,7 @@ export enum SideMenuType {
   guides = "guides",
   sizes = "sizes",
   pieces = "pieces",
+  layout = "layout",
 }
 
 export function toggleSideMenuStates(
@@ -41,6 +43,7 @@ export function getDefaultMenuStates(): MenuStates {
     guides: false,
     sizes: false,
     pieces: false,
+    layout: false,
   };
 }
 

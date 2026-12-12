@@ -22,6 +22,8 @@ export enum KeyCode {
   ShiftV = "V",
   BracketLeft = "[",
   BracketRight = "]",
+  Comma = ",",
+  Period = ".",
   PageUp = "PageUp",
   PageDown = "PageDown",
   Enter = "Enter",
