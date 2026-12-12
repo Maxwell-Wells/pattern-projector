@@ -44,6 +44,8 @@ import { ButtonStyle } from "@/_components/theme/styles";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import TuneIcon from "@/_icons/tune-icon";
 import TestKitIcon from "@/_icons/test-kit-icon";
+import LockIcon from "@/_icons/lock-icon";
+import KeyboardIcon from "@/_icons/keyboard-icon";
 
 const DynamicInstallButton = dynamic(
   () => import("@/_components/buttons/install-button"),
@@ -276,6 +278,20 @@ export default function Home() {
             title={t("project.zoomOut.title")}
           >
             {t("project.zoomOut.description")}
+          </Definition>
+
+          <Definition
+            icon={<LockIcon ariaLabel="" />}
+            title={t("project.lock.title")}
+          >
+            {t("project.lock.description")}
+          </Definition>
+
+          <Definition
+            icon={<KeyboardIcon ariaLabel="" />}
+            title={t("project.controls.title")}
+          >
+            {t("project.controls.description")}
           </Definition>
 
           <Definition

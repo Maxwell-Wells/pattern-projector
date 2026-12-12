@@ -152,6 +152,17 @@ import {
   correctionInPatternPixels,
   getThicknessCorrection,
 } from "@/_lib/calibration-corrections";
+import TableControls from "@/_components/table-controls";
+import ControlsModal from "@/_components/controls-modal";
+import { LineActions, LineStatus } from "@/_components/canvases/measure-canvas";
+import {
+  CONTROLS_STORAGE_KEY,
+  ControlsConfig,
+  LOCK_STORAGE_KEY,
+  estimateScreenPxPerMm,
+  getDefaultControlsConfig,
+  parseControlsConfig,
+} from "@/_lib/table-controls";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -242,6 +253,27 @@ export default function Page() {
   const [warpUnsupported, setWarpUnsupported] = useState(false);
   const [contentVersion, setContentVersion] = useState(0);
   const [calibrationLoaded, setCalibrationLoaded] = useState(false);
+
+  // Table controls (CTRL-01/02/06) and lock mode (POS-08)
+  const [controlsConfig, setControlsConfigState] = useState<ControlsConfig>(
+    getDefaultControlsConfig(),
+  );
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const [locked, setLockedState] = useState(false);
+  const [lineStatus, setLineStatus] = useState<LineStatus>({
+    selected: -1,
+    total: 0,
+    cut: 0,
+  });
+  const lineActionsRef = useRef<LineActions | null>(null);
+  const setControlsConfig = useCallback((config: ControlsConfig) => {
+    setControlsConfigState(config);
+    localStorage.setItem(CONTROLS_STORAGE_KEY, JSON.stringify(config));
+  }, []);
+  const setLocked = useCallback((value: boolean) => {
+    setLockedState(value);
+    localStorage.setItem(LOCK_STORAGE_KEY, String(value));
+  }, []);
 
   const [points, dispatch] = useReducer(pointsReducer, []);
   const [stitchSettings, dispatchStitchSettings] = useReducer(
@@ -552,6 +584,13 @@ export default function Page() {
     updateLocalSettings({ width: w });
   }
 
+  function handleDisplaySettingsChange(newSettings: DisplaySettings) {
+    setDisplaySettings(newSettings);
+    if (newSettings) {
+      updateLocalSettings(newSettings);
+    }
+  }
+
   // SVG DPI: use the value saved for this file. Otherwise show the viewer's
   // guess and ask the user to confirm it.
   function handleSvgDpiDetected(dpi: number | null, confident: boolean) {
@@ -722,6 +761,10 @@ export default function Page() {
 
   // Load data from localStorage
   useEffect(() => {
+    setControlsConfigState(
+      parseControlsConfig(localStorage.getItem(CONTROLS_STORAGE_KEY)),
+    );
+    setLockedState(localStorage.getItem(LOCK_STORAGE_KEY) === "true");
     const localPoints = localStorage.getItem("points");
     if (localPoints !== null) {
       dispatch({ type: "set", points: JSON.parse(localPoints) });
@@ -1283,6 +1326,8 @@ export default function Page() {
               menuStates={menuStates}
               file={file}
               warp={projectionWarp}
+              lineActionsRef={lineActionsRef}
+              onLineStatus={setLineStatus}
             >
               <Draggable
                 className={`absolute ${menusHidden && "!cursor-none"} `}
@@ -1438,6 +1483,45 @@ export default function Page() {
               />
             )}
 
+            <TableControls
+              config={controlsConfig}
+              setConfig={setControlsConfig}
+              locked={locked}
+              setLocked={setLocked}
+              enabled={!controlsOpen && errorMessage === null}
+              isCalibrating={isCalibrating}
+              fileOpen={file !== null}
+              displaySettings={displaySettings}
+              setDisplaySettings={handleDisplaySettingsChange}
+              magnifying={magnifying}
+              setMagnifying={setMagnifying}
+              zoomedOut={zoomedOut}
+              setZoomedOut={setZoomedOut}
+              measuring={measuring}
+              setMeasuring={setMeasuring}
+              calibrationTransform={calibrationTransform}
+              setRestoreTransforms={setRestoreTransforms}
+              gridCenter={getCalibrationCenterPoint(
+                width,
+                height,
+                unitOfMeasure,
+              )}
+              layoutWidth={layoutWidth}
+              layoutHeight={layoutHeight}
+              unitOfMeasure={unitOfMeasure}
+              calibrationWidth={width}
+              calibrationHeight={height}
+              screenPxPerMm={estimateScreenPxPerMm(
+                points,
+                width,
+                height,
+                unitOfMeasure,
+              )}
+              patternScale={patternScaleFactor}
+              lineActionsRef={lineActionsRef}
+              lineStatus={lineStatus}
+            />
+
             <menu
               className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
             >
@@ -1481,12 +1565,7 @@ export default function Page() {
                   measureToolsOpen={measureToolsOpen}
                   setMeasureToolsOpen={setMeasureToolsOpen}
                   displaySettings={displaySettings}
-                  setDisplaySettings={(newSettings) => {
-                    setDisplaySettings(newSettings);
-                    if (newSettings) {
-                      updateLocalSettings(newSettings);
-                    }
-                  }}
+                  setDisplaySettings={handleDisplaySettingsChange}
                   layoutWidth={layoutWidth}
                   layoutHeight={layoutHeight}
                   lineThickness={lineThickness}
@@ -1556,6 +1635,9 @@ export default function Page() {
                       isCalibrating={isCalibrating}
                     />
                   }
+                  locked={locked}
+                  setLocked={setLocked}
+                  onOpenControls={() => setControlsOpen(true)}
                 />
                 {isCalibrating && menuStates.nav && (
                   <TroubleshootingButton
@@ -1640,6 +1722,12 @@ export default function Page() {
             fullScreenHandle={fullScreenHandle}
             invalidCalibration={checkIsConcave(points)}
             thicknessCorrection={thicknessCorrection}
+          />
+          <ControlsModal
+            open={controlsOpen}
+            onClose={() => setControlsOpen(false)}
+            config={controlsConfig}
+            setConfig={setControlsConfig}
           />
           <SvgDpiModal
             open={svgDpiPromptOpen && svgDpi !== null}

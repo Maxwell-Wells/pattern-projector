@@ -12,6 +12,7 @@ import { Point } from "@/_lib/point";
 import Matrix, { inverse } from "ml-matrix";
 import React, {
   Dispatch,
+  MutableRefObject,
   SetStateAction,
   useCallback,
   useEffect,
@@ -30,8 +31,10 @@ import { MeshWarp, projectSegment } from "@/_lib/warp";
 import {
   useLinesContext,
   useTransformContext,
+  useTransformerContext,
 } from "@/_hooks/use-transform-context";
 import { Line } from "@/_lib/interfaces/line";
+import { nextIndex, previousIndex } from "@/_lib/table-controls";
 
 import { KeyCode } from "@/_lib/key-code";
 import LineMenu from "@/_components/menus/line-menu";
@@ -116,6 +119,22 @@ function isPointArray(v: unknown): v is Point[] {
   );
 }
 
+/** Line actions that remote controls can trigger. Each returns false if there was nothing to act on. */
+export interface LineActions {
+  next: () => boolean;
+  previous: () => boolean;
+  markCut: () => boolean;
+  restoreCut: () => boolean;
+  flipAlong: () => boolean;
+}
+
+export interface LineStatus {
+  /** Zero-based selected line, or -1. */
+  selected: number;
+  total: number;
+  cut: number;
+}
+
 export default function MeasureCanvas({
   perspective,
   calibrationTransform,
@@ -133,6 +152,8 @@ export default function MeasureCanvas({
   menusHidden,
   menuStates,
   file = null,
+  lineActionsRef,
+  onLineStatus,
   children,
   warp = null,
 }: {
@@ -153,6 +174,8 @@ export default function MeasureCanvas({
   menuStates: MenuStates;
   /** The open file, for per-file measuring-tool state. */
   file?: File | null;
+  lineActionsRef?: MutableRefObject<LineActions | null>;
+  onLineStatus?: (status: LineStatus) => void;
   children: React.ReactNode;
   /**
    * The refined (multi-point) warp, when it applies. Lines are drawn through
@@ -171,6 +194,8 @@ export default function MeasureCanvas({
   const gestureKey = useRef("");
   const gesture = () => ({ key: gestureKey.current, windowMs: Infinity });
   const [axisConstrained, setAxisConstrained] = useState<boolean>(false);
+  // Lines deleted ("marked cut"), most recent last, so they can be restored.
+  const [cutLines, setCutLines] = useState<{ line: Line; index: number }[]>([]);
 
   // Measuring tools (SIZE-05, POS-04) and bias helpers (LAY-12).
   const [mode, setMode] = useState<MeasureMode>("line");
@@ -188,6 +213,7 @@ export default function MeasureCanvas({
   const tableLoaded = useRef(false);
 
   const transform = useTransformContext();
+  const transformer = useTransformerContext();
 
   const toolMode = mode !== "line";
   const toolActive = measuring && toolMode;
@@ -499,6 +525,10 @@ export default function MeasureCanvas({
 
   function handleDeleteLine() {
     if (selectedLine >= 0) {
+      setCutLines([
+        ...cutLines,
+        { line: lines[selectedLine], index: selectedLine },
+      ]);
       setLines(lines.toSpliced(selectedLine, 1), {
         selectedLine: selectedLine == 0 ? lines.length - 2 : selectedLine - 1,
       });
@@ -848,6 +878,10 @@ export default function MeasureCanvas({
 
   // Load and save per-file pattern measurements (curve, options, tally).
   const fileKey = `measureTools:${file?.name ?? "default"}`;
+  // Cut (deleted) lines that can be restored belong to the open file.
+  useEffect(() => {
+    setCutLines([]);
+  }, [fileKey]);
   useEffect(() => {
     const saved = readJSON<SavedPatternMeasurements>(fileKey);
     setCurve(isPointArray(saved?.curve) ? saved.curve : []);
@@ -892,6 +926,63 @@ export default function MeasureCanvas({
     };
     localStorage.setItem(TABLE_MEASUREMENTS_KEY, JSON.stringify(value));
   }, [mode, trace, distance, reference, bias]);
+
+  // Bring line i to the centre and rotate it horizontal, as the line menu's
+  // previous/next buttons do.
+  function alignLine(i: number) {
+    const matLine = transformLine(lines[i], transform);
+    transformer.align(matLine, [
+      gridCenter,
+      { x: gridCenter.x + 1, y: gridCenter.y },
+    ]);
+  }
+
+  if (lineActionsRef) {
+    lineActionsRef.current = {
+      next: () => {
+        const i = nextIndex(selectedLine, lines.length);
+        if (i < 0) return false;
+        setSelectedLine(i);
+        alignLine(i);
+        return true;
+      },
+      previous: () => {
+        const i = previousIndex(selectedLine, lines.length);
+        if (i < 0) return false;
+        setSelectedLine(i);
+        alignLine(i);
+        return true;
+      },
+      markCut: () => {
+        if (selectedLine < 0 || selectedLine >= lines.length) return false;
+        handleDeleteLine();
+        return true;
+      },
+      restoreCut: () => {
+        const last = cutLines[cutLines.length - 1];
+        if (!last) return false;
+        const index = Math.min(last.index, lines.length);
+        setLines(lines.toSpliced(index, 0, last.line), {
+          selectedLine: index,
+        });
+        setCutLines(cutLines.slice(0, -1));
+        return true;
+      },
+      flipAlong: () => {
+        if (selectedLine < 0 || selectedLine >= lines.length) return false;
+        transformer.flipAlong(transformLine(lines[selectedLine], transform));
+        return true;
+      },
+    };
+  }
+
+  useEffect(() => {
+    onLineStatus?.({
+      selected: selectedLine,
+      total: lines.length,
+      cut: cutLines.length,
+    });
+  }, [onLineStatus, selectedLine, lines.length, cutLines.length]);
 
   useEffect(() => {
     if (zoomedOut || magnifying) {
