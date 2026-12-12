@@ -144,6 +144,14 @@ function defaultRefinedCalibration(): RefinedCalibration {
     report: null,
   };
 }
+import useCalibrationTools from "@/_hooks/use-calibration-tools";
+import CalibrationToolsLayer from "@/_components/calibration/calibration-tools-layer";
+import CalibrationToolsMenu from "@/_components/calibration/calibration-tools-menu";
+import { CalibrationProfile } from "@/_lib/calibration-profiles";
+import {
+  correctionInPatternPixels,
+  getThicknessCorrection,
+} from "@/_lib/calibration-corrections";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -233,6 +241,7 @@ export default function Page() {
   const [selectedControlPoint, setSelectedControlPoint] = useState(1);
   const [warpUnsupported, setWarpUnsupported] = useState(false);
   const [contentVersion, setContentVersion] = useState(0);
+  const [calibrationLoaded, setCalibrationLoaded] = useState(false);
 
   const [points, dispatch] = useReducer(pointsReducer, []);
   const [stitchSettings, dispatchStitchSettings] = useReducer(
@@ -256,6 +265,53 @@ export default function Page() {
     Number(patternScale) === 0 ? 1 : Number(patternScale);
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Load a saved calibration profile into the live calibration state
+  const applyProfile = useCallback((profile: CalibrationProfile) => {
+    dispatch({ type: "set", points: profile.points });
+    setWidthInput(profile.width);
+    setHeightInput(profile.height);
+    setUnitOfMeasure(profile.unitOfMeasure);
+    setDisplaySettings(profile.displaySettings);
+    updateLocalSettings({
+      width: profile.width,
+      height: profile.height,
+      unitOfMeasure: profile.unitOfMeasure,
+      ...profile.displaySettings,
+    });
+    if (profile.calibrationContext) {
+      localStorage.setItem(
+        "calibrationContext",
+        JSON.stringify(profile.calibrationContext),
+      );
+    } else {
+      localStorage.removeItem("calibrationContext");
+    }
+    setIsCalibrating(true);
+  }, []);
+
+  const calibrationTools = useCalibrationTools({
+    live: {
+      points,
+      width: widthInput,
+      height: heightInput,
+      unitOfMeasure,
+      displaySettings,
+    },
+    ready: calibrationLoaded,
+    isCalibrating,
+    applyProfile,
+  });
+
+  // Material thickness compensation (shown on the projection when active)
+  const thicknessCorrection = useMemo(
+    () =>
+      getThicknessCorrection(calibrationTools.thickness, {
+        x: width / 2,
+        y: height / 2,
+      }),
+    [calibrationTools.thickness, width, height],
+  );
 
   const t = useTranslations("Header");
 
@@ -444,6 +500,11 @@ export default function Page() {
           height,
           getPtDensity(unitOfMeasure),
           false,
+        ).mmul(
+          correctionInPatternPixels(
+            thicknessCorrection.matrix,
+            getPtDensity(unitOfMeasure),
+          ),
         );
 
         setCalibrationTransform(m);
@@ -454,7 +515,7 @@ export default function Page() {
         dispatch({ type: "set", points: getDefaultPoints() }); // Fixes #363: on Chrome sometimes the points are set as zeros in localStorage
       }
     }
-  }, [points, width, height, unitOfMeasure]);
+  }, [points, width, height, unitOfMeasure, thicknessCorrection]);
 
   // Prevent the user from zooming
   const noZoomRefCallback = useCallback((element: HTMLElement | null) => {
@@ -716,6 +777,7 @@ export default function Page() {
         style: sanitizeDisplayStyle(localSettings.style),
       });
     }
+    setCalibrationLoaded(true);
   }, []);
 
   // Crash recovery: reopen the file that was open when the page was closed,
@@ -1324,6 +1386,7 @@ export default function Page() {
                 restoreTransforms={restoreTransforms}
                 patternScale={String(patternScaleFactor)}
                 projection={projection}
+                correction={thicknessCorrection.matrix}
               />
               {!isCalibrating && (
                 <VerificationCanvas
@@ -1487,6 +1550,12 @@ export default function Page() {
                     />
                   }
                   calibrationModeControl={calibrationModeControl}
+                  calibrationTools={
+                    <CalibrationToolsMenu
+                      tools={calibrationTools}
+                      isCalibrating={isCalibrating}
+                    />
+                  }
                 />
                 {isCalibrating && menuStates.nav && (
                   <TroubleshootingButton
@@ -1550,6 +1619,28 @@ export default function Page() {
               />
             ) : null}
           </Transformable>
+          <CalibrationToolsLayer
+            tools={calibrationTools}
+            points={points}
+            dispatch={dispatch}
+            width={width}
+            height={height}
+            widthInput={widthInput}
+            heightInput={heightInput}
+            handleWidthChange={handleWidthChange}
+            handleHeightChange={handleHeightChange}
+            unitOfMeasure={unitOfMeasure}
+            setUnitOfMeasure={(newUnit) => {
+              setUnitOfMeasure(newUnit);
+              updateLocalSettings({ unitOfMeasure: newUnit });
+            }}
+            displaySettings={displaySettings}
+            isCalibrating={isCalibrating}
+            setIsCalibrating={setIsCalibrating}
+            fullScreenHandle={fullScreenHandle}
+            invalidCalibration={checkIsConcave(points)}
+            thicknessCorrection={thicknessCorrection}
+          />
           <SvgDpiModal
             open={svgDpiPromptOpen && svgDpi !== null}
             suggestedDpi={svgDpi ?? 96}

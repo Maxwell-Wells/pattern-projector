@@ -46,6 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Display checks explain browser zoom, OS display scaling, resolution changes, leaving full screen, moving the window to another screen (using the Window Management API where available) and single or mirrored displays
 - Optional multi-point calibration (3×3, 4×4 or 5×5 grid) on top of the 4-corner calibration, to correct lens distortion and tables that aren't flat. Pattern, overlays and line tool are all drawn through the refined warp, and pointer input goes through its inverse
 - Residual-error report on the calibration screen: per-point error, and max and RMS for the 4-corner model compared with the refined model. Points still worse than 1 mm are flagged
+- Calibration profiles: save named setups (e.g. "Dining table – mat", "Floor"), each with its corners, size, units, window context, display settings, thickness and reference marks. Switch, rename, duplicate, delete, and export/import as JSON. Switching projects a test square and asks you to verify; each profile shows when it was last verified
+- Guided calibration: a skippable 7-step guide (mount, display, focus target, keystone rectangle, mat size, drag corners, ruler check with troubleshooting) shown on the first visit and available from the calibration tools menu
+- Material thickness compensation: enter the lens height and material thickness to scale the projection by h/(h−t) about the point under the lens. The factor is always shown on the projection and is saved per profile
+- Reference marks and drift check (D): project crosshairs on physical marks to see whether the projector or table moved, and re-register from 1–4 marks (shift, rotation and optional uniform scale) without a full recalibration
 
 ## [1.3.0] - 2025-06-25
 

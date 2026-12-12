@@ -4,6 +4,7 @@ export enum KeyCode {
   ArrowLeft = "ArrowLeft",
   ArrowRight = "ArrowRight",
   KeyC = "c",
+  KeyD = "d",
   KeyH = "h",
   KeyL = "l",
   KeyM = "m",

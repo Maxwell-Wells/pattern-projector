@@ -26,6 +26,7 @@ export default function OverlayCanvas({
   restoreTransforms,
   patternScale,
   projection = null,
+  correction,
 }: {
   className: string | undefined;
   points: Point[];
@@ -40,6 +41,8 @@ export default function OverlayCanvas({
   patternScale: string;
   /** Refined (multi-point) projection, when it applies. */
   projection?: Projection | null;
+  /** Optional correction in calibration units (e.g. material thickness). */
+  correction?: Matrix;
 }) {
   const flipped = isFlipped(useTransformContext());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -51,13 +54,16 @@ export default function OverlayCanvas({
       const canvas = canvasRef.current;
       const ctx = canvas.getContext("2d");
       if (ctx !== null && points.length == 4) {
-        const perspectiveMatrix = getPerspectiveTransformFromPoints(
+        let perspectiveMatrix = getPerspectiveTransformFromPoints(
           points,
           width,
           height,
           1.0,
           false,
         );
+        if (correction) {
+          perspectiveMatrix = perspectiveMatrix.mmul(correction);
+        }
         ctx.canvas.width = window.innerWidth;
         ctx.canvas.height = window.innerHeight;
         const cs = new CanvasState(
@@ -83,6 +89,8 @@ export default function OverlayCanvas({
         );
         if (projection?.warp) {
           const ptDensity = getPtDensity(unitOfMeasure);
+          // The projection's calibration transform already includes the
+          // thickness correction, so it is not applied again here.
           cs.warpToScreen = (p) =>
             projection.toScreen({ x: p.x * ptDensity, y: p.y * ptDensity });
         }
@@ -103,6 +111,7 @@ export default function OverlayCanvas({
     t,
     patternScale,
     projection,
+    correction,
   ]);
   return (
     <canvas

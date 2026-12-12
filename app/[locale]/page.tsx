@@ -305,9 +305,23 @@ export default function Home() {
 
           <Definition
             icon={<StraightenIcon ariaLabel="" />}
+            title={t("project.calibrationTools.title")}
+          >
+            {t("project.calibrationTools.description")}
+          </Definition>
+
+          <Definition
+            icon={<StraightenIcon ariaLabel="" />}
             title={t("project.units.title")}
           >
             {t("project.units.description")}
+          </Definition>
+
+          <Definition
+            icon={<StraightenIcon ariaLabel="" />}
+            title={t("project.driftCheck.title")}
+          >
+            {t("project.driftCheck.description")}
           </Definition>
 
           <Definition

@@ -133,6 +133,7 @@ export default function Header({
   statusBadge,
   onContextOverride,
   calibrationModeControl,
+  calibrationTools,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -180,6 +181,7 @@ export default function Header({
   onContextOverride?: (issues: ContextIssue[]) => void;
   /** Control for choosing 4-corner or refined (multi-point) calibration. */
   calibrationModeControl?: ReactNode;
+  calibrationTools?: ReactNode;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const [alertIssues, setAlertIssues] = useState<ContextIssue[]>([]);
@@ -543,6 +545,7 @@ export default function Header({
                 selection={lineThickness}
               />
             )}
+            {calibrationTools}
           </div>
           <div className={`flex items-center gap-1 ${visible(isCalibrating)}`}>
             <div className="flex gap-1">
