@@ -30,6 +30,8 @@ import FabricLayoutIcon from "@/_icons/fabric-layout-icon";
 import LayoutPanel from "@/_components/layout/layout-panel";
 import ProjectPanel from "@/_components/projects/project-panel";
 import FolderIcon from "@/_icons/folder-icon";
+import ExportPanel from "@/_components/menus/export-panel";
+import DownloadIcon from "@/_icons/download-icon";
 
 export default function SideMenu({
   menuStates,
@@ -73,6 +75,7 @@ export default function SideMenu({
   const pc = useTranslations("Pieces");
   const lt = useTranslations("Layout");
   const pj = useTranslations("Projects");
+  const ex = useTranslations("Export");
 
   const numberOfLayers = Object.entries(layers).length;
   const disableStitchMenu =
@@ -129,6 +132,11 @@ export default function SideMenu({
       menu: SideMenuType.project,
       label: menuStates.project ? pj("hide") : pj("show"),
       icon: <FolderIcon ariaLabel="" />,
+    },
+    {
+      menu: SideMenuType.export,
+      label: menuStates.export ? ex("hide") : ex("show"),
+      icon: <DownloadIcon ariaLabel="" />,
     },
     {
       menu: SideMenuType.scale,
@@ -198,6 +206,13 @@ export default function SideMenu({
       {menuStates.pieces && <PiecesPanel />}
       {menuStates.layout && <LayoutPanel />}
       {menuStates.project && <ProjectPanel />}
+      {menuStates.export && (
+        <ExportPanel
+          file={file}
+          stitchSettings={stitchSettings}
+          layers={layers}
+        />
+      )}
       {menuStates.layers && (
         <LayerMenu dispatchLayerAction={dispatchLayersAction} layers={layers} />
       )}

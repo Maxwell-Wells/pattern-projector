@@ -34,7 +34,10 @@ import {
 } from "./tile-layout";
 import { Layers } from "./layers";
 
-function initDoc(doc: PDFDocument, pages: number[]): Map<number, PDFRef> {
+export function initDoc(
+  doc: PDFDocument,
+  pages: number[],
+): Map<number, PDFRef> {
   /**
    * Creates a list of page numbers and references, then removes the pages from the document.
    */
@@ -101,7 +104,7 @@ function mergeStreams(
   }
 }
 
-function getFormXObjectForPage(
+export function getFormXObjectForPage(
   context: PDFContext,
   ref: PDFRef,
 ): PDFRef | undefined {
@@ -149,7 +152,7 @@ function getAsDict(name: string, dict: PDFDict): PDFDict | undefined {
   else return undefined;
 }
 
-function toggleLayers(doc: PDFDocument, layers: Layers) {
+export function toggleLayers(doc: PDFDocument, layers: Layers) {
   /**
    * Toggle the default visibility of layers in the PDF based on user selections.
    * Note that this does not actually remove content the way PDFStitcher does.

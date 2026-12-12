@@ -94,6 +94,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Per-piece marking checklist with a highlighted current mark (K tick and next, J previous), progress saved
 - Marking method tips by fabric and mark type (snip, outward triangle, tailor's tack, chalk, heat-erase pen, thread trace, awl) and notch style setting (snip, outward triangle, pattern style); snips are limited to half the seam allowance
 - Right-side placement view that projects only pockets, buttonholes and placement lines
+- Projects page (reachable from the home page): list, create, open, rename, delete, search by name, designer, garment, fabric, tags and notes, with first-page thumbnails; export/import a project as one JSON file including its pattern files. Everything is stored locally (IndexedDB and localStorage)
+- Project panel in the side menu: sizes, session summary (cut this session, what is left per material, notes), bundles by garment unit or step with a checklist, notes and photos on the project, a piece or a seam, named versions with restore (the current state is saved first) and comparison
+- Printable label sheet (PDF) with piece name, size, material, quantity, L/R indicator, project name and an optional QR code deep link to the piece; label text for chalk or pen projected inside the cut line (e.g. BACK L 2/2 with a grain arrow)
+- Single-piece re-cut from the current pieces or any saved version, optionally over a true-size block-fused rectangle with a fit check; instruction PDF attached to the project, shown in a side panel or a second window with piece names and numbers highlighted
+- Rare, dismissible warnings for the selected piece: pair copy not mirrored on a single layer, grain more than 2 degrees off, nap reversed
+- Export panel (side menu): true-scale PDF projector file (source page embedded as clipped vector content, raster fallback) with 10 cm and 4" test squares; tiled PDF for Letter or A4 with margins, overlap, page labels (A1, A2…), alignment marks, a page map and a test-square page; SVG in mm with layers for outline, grainline, labels and markings; DXF with AAMA-style layers (1 outline, 7 grainline) and piece blocks with name, size and quantity; layout image (PNG). Exports keep the designer's copyright text detected on the source page and always credit the source file; they are personal copies
 
 ### Changed
 
@@ -109,12 +115,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dialogs keep focus inside, close with Escape and return focus to where it was
 - Keyboard focus is always visible; tooltips also appear on keyboard focus
 - The operating system's reduce-motion setting is respected
-
-- Projects page (reachable from the home page): list, create, open, rename, delete, search by name, designer, garment, fabric, tags and notes, with first-page thumbnails; export/import a project as one JSON file including its pattern files. Everything is stored locally (IndexedDB and localStorage)
-- Project panel in the side menu: sizes, session summary (cut this session, what is left per material, notes), bundles by garment unit or step with a checklist, notes and photos on the project, a piece or a seam, named versions with restore (the current state is saved first) and comparison
-- Printable label sheet (PDF) with piece name, size, material, quantity, L/R indicator, project name and an optional QR code deep link to the piece; label text for chalk or pen projected inside the cut line (e.g. BACK L 2/2 with a grain arrow)
-- Single-piece re-cut from the current pieces or any saved version, optionally over a true-size block-fused rectangle with a fit check; instruction PDF attached to the project, shown in a side panel or a second window with piece names and numbers highlighted
-- Rare, dismissible warnings for the selected piece: pair copy not mirrored on a single layer, grain more than 2 degrees off, nap reversed
 
 ### Fixed
 
