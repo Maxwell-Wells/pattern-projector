@@ -9,12 +9,7 @@
 import { ReactNode } from "react";
 import { usePieces } from "@/_hooks/use-pieces";
 import { useSeams } from "@/_hooks/use-seams";
-import {
-  Affine,
-  apply,
-  applyAll,
-  toPathData,
-} from "@/_lib/pieces/geometry";
+import { Affine, apply, applyAll, toPathData } from "@/_lib/pieces/geometry";
 import {
   LineStyle,
   Piece,
@@ -250,9 +245,30 @@ export default function SeamOverlay({
               strokeWidth={2.5}
               strokeDasharray="20 5 2 5"
             />
-            <circle cx={bp.x} cy={bp.y} r={7} fill="none" stroke={stroke} strokeWidth={2.5} />
-            <line x1={bp.x - 10} y1={bp.y} x2={bp.x + 10} y2={bp.y} stroke={stroke} strokeWidth={2} />
-            <line x1={bp.x} y1={bp.y - 10} x2={bp.x} y2={bp.y + 10} stroke={stroke} strokeWidth={2} />
+            <circle
+              cx={bp.x}
+              cy={bp.y}
+              r={7}
+              fill="none"
+              stroke={stroke}
+              strokeWidth={2.5}
+            />
+            <line
+              x1={bp.x - 10}
+              y1={bp.y}
+              x2={bp.x + 10}
+              y2={bp.y}
+              stroke={stroke}
+              strokeWidth={2}
+            />
+            <line
+              x1={bp.x}
+              y1={bp.y - 10}
+              x2={bp.x}
+              y2={bp.y + 10}
+              stroke={stroke}
+              strokeWidth={2}
+            />
             <text
               x={bp.x + 12}
               y={bp.y - 10}

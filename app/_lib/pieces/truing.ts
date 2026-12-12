@@ -65,8 +65,7 @@ export function alignAtSeam(args: {
       const M: Affine = mirrored ? scaling(1, -1) : IDENTITY;
       const dB = unit(sub(apply(M, OB), apply(M, JB)));
       if (len(dB) < 1e-9) continue;
-      const angle =
-        (Math.atan2(cross(dB, dA), dot(dB, dA)) * 180) / Math.PI;
+      const angle = (Math.atan2(cross(dB, dA), dot(dB, dA)) * 180) / Math.PI;
       const mJB = apply(M, JB);
       const T = compose(
         translation(JA.x, JA.y),

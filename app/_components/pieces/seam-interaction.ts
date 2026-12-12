@@ -9,7 +9,13 @@
 import { useRef } from "react";
 import { usePieces } from "@/_hooks/use-pieces";
 import { useOptionalSeams } from "@/_hooks/use-seams";
-import { Affine, apply, applyAll, distToSegment, invert } from "@/_lib/pieces/geometry";
+import {
+  Affine,
+  apply,
+  applyAll,
+  distToSegment,
+  invert,
+} from "@/_lib/pieces/geometry";
 import {
   Pt,
   newId,

@@ -78,7 +78,11 @@ export interface SeamDefaults {
 export const PT_PER_MM = 72 / 25.4;
 
 export function defaultSeamDefaults(): SeamDefaults {
-  return { allowance: 15 * PT_PER_MM, hemAllowance: 40 * PT_PER_MM, chosen: false };
+  return {
+    allowance: 15 * PT_PER_MM,
+    hemAllowance: 40 * PT_PER_MM,
+    chosen: false,
+  };
 }
 
 export function seamDefaultsKey(fileName: string): string {
@@ -166,9 +170,10 @@ export function parseSeamDisplaySettings(
  * Line styles in layout px. Cut and seam differ in dash AND width, never
  * only in colour (D#19).
  */
-export function seamLineStyles(
-  s: SeamDisplaySettings,
-): { cut: LineStyle | null; seam: LineStyle | null } {
+export function seamLineStyles(s: SeamDisplaySettings): {
+  cut: LineStyle | null;
+  seam: LineStyle | null;
+} {
   const bold: LineStyle = { width: 3, dash: null, halo: 7 };
   const thin: LineStyle = { width: 1.75, dash: "12 7", halo: 4.5 };
   const thinDot: LineStyle = { width: 1.75, dash: "3 5", halo: 4.5 };
@@ -400,7 +405,9 @@ export function seamGeometry(
       shifts.map((w) => ({ width: w, corner: "miter" as CornerStyle })),
     );
     seam = r.polygon;
-    seamCorners = increasing(r.cornerPoints.map((p) => nearestIndex(seam, p).i));
+    seamCorners = increasing(
+      r.cornerPoints.map((p) => nearestIndex(seam, p).i),
+    );
   }
   const offs: EdgeOffset[] = edges.map((e, i) => ({
     width: allowances[i] / k,
@@ -558,8 +565,7 @@ export function formatLength(ptValue: number, unit: "in" | "cm"): string {
   const whole = Math.floor(inches + 1e-6);
   const frac = inches - whole;
   const match = FRACTIONS.find(([f]) => Math.abs(frac - f) < 0.004);
-  const one = FRACTIONS.find(([f]) => Math.abs(frac - 1) < 0.004);
-  if (one) return `${sign}${whole + 1}"`;
+  if (Math.abs(frac - 1) < 0.004) return `${sign}${whole + 1}"`;
   if (match) {
     if (!match[1]) return `${sign}${whole}"`;
     return `${sign}${whole ? `${whole} ` : ""}${match[1]}"`;

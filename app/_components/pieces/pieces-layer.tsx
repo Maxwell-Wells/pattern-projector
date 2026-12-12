@@ -87,7 +87,8 @@ function RasterPiece({
     [clip, piece.holes, box],
   );
   const trimPath = useMemo(
-    () => (trim ? toPathData(applyAll(translation(-box.x, -box.y), trim)) : null),
+    () =>
+      trim ? toPathData(applyAll(translation(-box.x, -box.y), trim)) : null,
     [trim, box],
   );
 
@@ -425,7 +426,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
             }}
             trim={
               seams?.display.trimRaster
-                ? (seams.geometry.get(piece.id)?.cut ?? null)
+                ? seams.geometry.get(piece.id)?.cut ?? null
                 : null
             }
           />

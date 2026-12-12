@@ -18,7 +18,13 @@ describe("alignAtSeam", () => {
   const bCentroid = { x: 220, y: 60 };
 
   it("puts the joints together with B on the other side of the seam", () => {
-    const r = alignAtSeam({ aEdge, aCentroid, bEdge, bCentroid, jointA: "start" })!;
+    const r = alignAtSeam({
+      aEdge,
+      aCentroid,
+      bEdge,
+      bCentroid,
+      jointA: "start",
+    })!;
     expect(r).not.toBeNull();
     const j = apply(r.transform, r.jointB === "start" ? bEdge[0] : bEdge[1]);
     expect(j.x).toBeCloseTo(0, 6);
@@ -34,7 +40,13 @@ describe("alignAtSeam", () => {
   });
 
   it("offers an alternate alignment", () => {
-    const a = alignAtSeam({ aEdge, aCentroid, bEdge, bCentroid, jointA: "end" })!;
+    const a = alignAtSeam({
+      aEdge,
+      aCentroid,
+      bEdge,
+      bCentroid,
+      jointA: "end",
+    })!;
     const b = alignAtSeam({
       aEdge,
       aCentroid,
@@ -53,11 +65,26 @@ describe("kinkAngle and smoothing", () => {
       { x: -10, y: 0 },
       { x: 0, y: 0 },
     ];
-    expect(kinkAngle(a, [{ x: 0, y: 0 }, { x: 10, y: 0 }], 5)).toBeCloseTo(0, 6);
-    expect(kinkAngle(a, [{ x: 0, y: 0 }, { x: 10, y: 10 }], 5)).toBeCloseTo(
-      45,
-      6,
-    );
+    expect(
+      kinkAngle(
+        a,
+        [
+          { x: 0, y: 0 },
+          { x: 10, y: 0 },
+        ],
+        5,
+      ),
+    ).toBeCloseTo(0, 6);
+    expect(
+      kinkAngle(
+        a,
+        [
+          { x: 0, y: 0 },
+          { x: 10, y: 10 },
+        ],
+        5,
+      ),
+    ).toBeCloseTo(45, 6);
   });
 
   it("reduces a kink, blending the joint, keeping far points", () => {

@@ -63,6 +63,7 @@ import {
 } from "@/_lib/pieces";
 import { Line } from "@/_lib/interfaces/line";
 import { Point } from "@/_lib/point";
+import { SeamProvider } from "@/_hooks/use-seams";
 
 export type PieceTool = "select" | "polygon" | "autodetect" | "grain" | "fold";
 
@@ -453,6 +454,8 @@ export function PiecesProvider({
   ]);
 
   return (
-    <PiecesContext.Provider value={api}>{children}</PiecesContext.Provider>
+    <PiecesContext.Provider value={api}>
+      <SeamProvider>{children}</SeamProvider>
+    </PiecesContext.Provider>
   );
 }

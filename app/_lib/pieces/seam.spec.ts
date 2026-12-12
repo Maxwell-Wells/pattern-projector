@@ -48,7 +48,11 @@ describe("seam spec", () => {
       30,
     );
     expect(
-      edgeAllowance(defaultEdgeSpec({ kind: "fold", allowance: 9 }), s, defaults),
+      edgeAllowance(
+        defaultEdgeSpec({ kind: "fold", allowance: 9 }),
+        s,
+        defaults,
+      ),
     ).toBe(0);
     expect(edgeAllowance(defaultEdgeSpec({ kind: "none" }), s, defaults)).toBe(
       0,
@@ -217,7 +221,11 @@ describe("seam geometry", () => {
 describe("persistence", () => {
   it("sanitizes a seam spec", () => {
     const s = sanitizeSeamSpec({
-      corners: [{ x: 0, y: 0 }, { x: 1, y: "no" }, { x: 2, y: 2 }],
+      corners: [
+        { x: 0, y: 0 },
+        { x: 1, y: "no" },
+        { x: 2, y: 2 },
+      ],
       edges: [{ kind: "hem", allowance: -3, corner: "foldA" }, { kind: "x" }],
       existing: "a",
       darts: [{ legA: { x: 0, y: 0 } }],

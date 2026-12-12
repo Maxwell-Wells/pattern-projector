@@ -72,12 +72,11 @@ describe("convex corners", () => {
 
   it("uses a different width per edge", () => {
     // Edge 0 is the top (y = 0): 2; the others 0.5.
-    const r = offsetOutline(square, [0, 1, 2, 3], [
-      { width: 2 },
-      { width: 0.5 },
-      { width: 0.5 },
-      { width: 0.5 },
-    ]);
+    const r = offsetOutline(
+      square,
+      [0, 1, 2, 3],
+      [{ width: 2 }, { width: 0.5 }, { width: 0.5 }, { width: 0.5 }],
+    );
     expect(near(r.polygon, { x: -0.5, y: -2 })).toBe(true);
     expect(near(r.polygon, { x: 10.5, y: -2 })).toBe(true);
     expect(near(r.polygon, { x: 10.5, y: 10.5 })).toBe(true);
@@ -85,12 +84,16 @@ describe("convex corners", () => {
   });
 
   it("extends the neighbour's cut line to a zero-width (fold) edge", () => {
-    const r = offsetOutline(square, [0, 1, 2, 3], [
-      { width: 1 },
-      { width: 1 },
-      { width: 1 },
-      { width: 0 }, // left edge on the fold
-    ]);
+    const r = offsetOutline(
+      square,
+      [0, 1, 2, 3],
+      [
+        { width: 1 },
+        { width: 1 },
+        { width: 1 },
+        { width: 0 }, // left edge on the fold
+      ],
+    );
     expect(near(r.polygon, { x: 0, y: -1 })).toBe(true);
     expect(near(r.polygon, { x: 0, y: 11 })).toBe(true);
     expect(area(r.polygon)).toBeCloseTo(11 * 12, 6);
@@ -152,8 +155,7 @@ describe("very acute corners", () => {
     // Both points lie on the clip line 1 width from the corner, along the bisector.
     const u = { x: pts[0].x + pts[1].x, y: pts[0].y + pts[1].y };
     const l = Math.hypot(u.x, u.y);
-    for (const p of pts)
-      expect((p.x * u.x + p.y * u.y) / l).toBeCloseTo(1, 6);
+    for (const p of pts) expect((p.x * u.x + p.y * u.y) / l).toBeCloseTo(1, 6);
   });
 
   it("keeps a full miter for a 60° corner on auto", () => {
@@ -214,8 +216,7 @@ describe("curves", () => {
     const r = offsetOutline(c, [], [{ width: 10 }]);
     for (const p of r.polygon)
       expect(Math.hypot(p.x, p.y)).toBeGreaterThan(59.9);
-    for (const p of r.polygon)
-      expect(Math.hypot(p.x, p.y)).toBeLessThan(60.1);
+    for (const p of r.polygon) expect(Math.hypot(p.x, p.y)).toBeLessThan(60.1);
   });
 
   it("insets a circle", () => {
@@ -272,8 +273,7 @@ describe("curves", () => {
     const r = offsetOutline(half, corners, all(2, 2));
     // Points on the curved part are at radius 22.
     const curved = r.polygon.filter((p) => p.y > 1);
-    for (const p of curved)
-      expect(Math.hypot(p.x, p.y)).toBeGreaterThan(21.9);
+    for (const p of curved) expect(Math.hypot(p.x, p.y)).toBeGreaterThan(21.9);
     expect(hasSelfIntersection(r.polygon)).toBe(false);
   });
 });
@@ -289,12 +289,11 @@ describe("hem fold-back", () => {
   const k = Math.sqrt(1.01) * 10; // horizontal distance of a 10 offset
 
   it("mirrors the side seam cut line about the hem line", () => {
-    const r = offsetOutline(skirt, [0, 1, 2, 3], [
-      { width: 10 },
-      { width: 10 },
-      { width: 40, hem: true },
-      { width: 10 },
-    ]);
+    const r = offsetOutline(
+      skirt,
+      [0, 1, 2, 3],
+      [{ width: 10 }, { width: 10 }, { width: 40, hem: true }, { width: 10 }],
+    );
     // Side cut line reaches the hem line...
     expect(near(r.polygon, { x: 40 + k, y: 100 })).toBe(true);
     expect(near(r.polygon, { x: -k, y: 100 })).toBe(true);
@@ -315,12 +314,11 @@ describe("hem fold-back", () => {
       { x: 30, y: 100 },
       { x: 10, y: 100 },
     ];
-    const r = offsetOutline(leg, [0, 1, 2, 3], [
-      { width: 0 },
-      { width: 0 },
-      { width: 30, hem: true },
-      { width: 0 },
-    ]);
+    const r = offsetOutline(
+      leg,
+      [0, 1, 2, 3],
+      [{ width: 0 }, { width: 0 }, { width: 30, hem: true }, { width: 0 }],
+    );
     // Mirror of the side seam: at y = 130 the x equals the side at y = 70.
     expect(near(r.polygon, { x: 33, y: 130 })).toBe(true);
     expect(near(r.polygon, { x: 7, y: 130 })).toBe(true);

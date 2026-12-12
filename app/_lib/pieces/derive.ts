@@ -69,7 +69,10 @@ export const DERIVED_KINDS: DerivedKind[] = [
   "pocketBag",
 ];
 
-export type DerivedParams = Record<string, number | boolean | string | number[]>;
+export type DerivedParams = Record<
+  string,
+  number | boolean | string | number[]
+>;
 
 export interface DerivedSpec {
   sourceId: string;
@@ -168,7 +171,8 @@ export function trueSeam(
 } {
   const k = sizeScaleOf(source, patternScale);
   const spec: SeamSpec =
-    source.seam ?? newSeamSpec(source.outline, { allowance: 0, hemAllowance: 0 });
+    source.seam ??
+    newSeamSpec(source.outline, { allowance: 0, hemAllowance: 0 });
   const g = seamGeometry(source.outline, spec, defaults, k);
   const seam = scalePts(g.seam, k);
   return {
@@ -233,23 +237,28 @@ export function moveEdges(
     corners,
     widths.map((w) => ({ width: w, corner: "miter" as const })),
   );
-  const cs = increasing(r.cornerPoints.map((c) => {
-    let bi = 0;
-    let bd = Infinity;
-    r.polygon.forEach((q, i) => {
-      const d = Math.hypot(q.x - c.x, q.y - c.y);
-      if (d < bd) {
-        bd = d;
-        bi = i;
-      }
-    });
-    return bi;
-  }));
+  const cs = increasing(
+    r.cornerPoints.map((c) => {
+      let bi = 0;
+      let bd = Infinity;
+      r.polygon.forEach((q, i) => {
+        const d = Math.hypot(q.x - c.x, q.y - c.y);
+        if (d < bd) {
+          bd = d;
+          bi = i;
+        }
+      });
+      return bi;
+    }),
+  );
   return { poly: r.polygon, corners: cs };
 }
 
 /** Edge runs: the selected edges ordered as one contiguous run, or null. */
-export function contiguousRun(selected: number[], count: number): number[] | null {
+export function contiguousRun(
+  selected: number[],
+  count: number,
+): number[] | null {
   const set = new Set(selected.filter((i) => i >= 0 && i < count));
   if (set.size === 0 || set.size >= count) return null;
   // Start where the previous edge is not selected.
@@ -447,12 +456,17 @@ export function deriveCanvas(
     const top = Math.min(...poly.map((p) => p.y));
     poly = clipHalfPlane(poly, { x: 0, y: top + length }, { x: -1, y: 0 });
   }
-  if (poly.length < 3 || area(poly) < 1) return { outline: t.seam, error: "empty" };
+  if (poly.length < 3 || area(poly) < 1)
+    return { outline: t.seam, error: "empty" };
   return { outline: poly };
 }
 
 /** Rectangle with optionally rounded bottom corners, centred on (0, 0). */
-export function pocketOutline(width: number, height: number, radius = 0): {
+export function pocketOutline(
+  width: number,
+  height: number,
+  radius = 0,
+): {
   outline: Pt[];
   corners: number[];
 } {
@@ -572,16 +586,11 @@ export function derivePocketBag(
   const outline = cleanPolyline([...seg, ...bag], true);
   const seamEdgeSpec = t.edges[ei];
   const sideAllowance =
-    seamEdgeSpec?.allowance ??
-    source.seam?.allowance ??
-    defaults.allowance;
+    seamEdgeSpec?.allowance ?? source.seam?.allowance ?? defaults.allowance;
   const seam: SeamSpec = {
     ...newSeamSpec(outline),
     corners: [seg[0], seg[seg.length - 1]],
-    edges: [
-      defaultEdgeSpec({ allowance: sideAllowance }),
-      defaultEdgeSpec(),
-    ],
+    edges: [defaultEdgeSpec({ allowance: sideAllowance }), defaultEdgeSpec()],
   };
   // Notches on the source at the ends of the opening (source piece-local).
   const k = t.k;
@@ -695,7 +704,9 @@ export function createDerivedPiece(args: {
     const onEdge = geometry.outline.some(
       (p) => Math.abs(dot(sub(p, l[0]), nrm) - pleat) < 1,
     );
-    return onEdge ? [add(l[0], mul(nrm, pleat)), add(l[1], mul(nrm, pleat))] : l;
+    return onEdge
+      ? [add(l[0], mul(nrm, pleat)), add(l[1], mul(nrm, pleat))]
+      : l;
   };
   return {
     id: newId(),
@@ -854,8 +865,7 @@ export function sanitizeMarks(v: unknown): DesignMark[] | undefined {
     if (!m || typeof m !== "object") continue;
     const pts = Array.isArray(m.pts)
       ? m.pts.filter(
-          (p: any) =>
-            p && Number.isFinite(p.x) && Number.isFinite(p.y),
+          (p: any) => p && Number.isFinite(p.x) && Number.isFinite(p.y),
         )
       : [];
     if (pts.length < 2) continue;

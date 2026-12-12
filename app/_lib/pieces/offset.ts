@@ -321,7 +321,10 @@ function arcBetween(
   while (sweep > Math.PI) sweep -= 2 * Math.PI;
   while (sweep < -Math.PI) sweep += 2 * Math.PI;
   a1 = a0 + sweep;
-  const n = Math.max(1, Math.ceil(Math.abs(sweep) / ((maxStepDeg * Math.PI) / 180)));
+  const n = Math.max(
+    1,
+    Math.ceil(Math.abs(sweep) / ((maxStepDeg * Math.PI) / 180)),
+  );
   const pts: Pt[] = [];
   for (let i = 1; i < n; i++) {
     const a = a0 + (sweep * i) / n;
@@ -707,8 +710,7 @@ export function rayPolygonHit(
     const t = cross(sub(a, p), s) / den;
     const u = cross(sub(a, p), d) / den;
     if (u < -1e-12 || u > 1 + 1e-12 || t < tMin - 1e-9) continue;
-    if (!best || t < best.t)
-      best = { t, seg: i, u, point: add(p, mul(d, t)) };
+    if (!best || t < best.t) best = { t, seg: i, u, point: add(p, mul(d, t)) };
   }
   return best;
 }
@@ -749,7 +751,8 @@ export function applyDartCap(cut: Pt[], dart: DartGeometry): Pt[] | null {
   const posNear = hNear.seg + hNear.u;
   const posFar = hFar.seg + hFar.u;
   // The dart opening is the shorter way round from near to far.
-  const forwardFromNear = (posFar - posNear + n) % n <= (posNear - posFar + n) % n;
+  const forwardFromNear =
+    (posFar - posNear + n) % n <= (posNear - posFar + n) % n;
   const sa = cut[hNear.seg];
   const sb = cut[(hNear.seg + 1) % n];
   // Direction along the cut line pointing away from the dart.
@@ -796,10 +799,7 @@ export function applyDartCap(cut: Pt[], dart: DartGeometry): Pt[] | null {
  * and last crossings of the boundary define the cut. Returns the two sides,
  * or null if the path doesn't cross the polygon twice.
  */
-export function splitByPath(
-  poly: Pt[],
-  path: Pt[],
-): [Pt[], Pt[]] | null {
+export function splitByPath(poly: Pt[], path: Pt[]): [Pt[], Pt[]] | null {
   const n = poly.length;
   const hits: { s: number; seg: number; t: number; p: Pt; k: number }[] = [];
   let acc = 0;
@@ -870,7 +870,7 @@ export function clipHalfPlane(poly: Pt[], p: Pt, d: Pt): Pt[] {
     const sa = side(a);
     const sb = side(b);
     if (sa >= 0) out.push(a);
-    if ((sa >= 0) !== (sb >= 0)) {
+    if (sa >= 0 !== sb >= 0) {
       const t = sa / (sa - sb);
       out.push(add(a, mul(sub(b, a), t)));
     }

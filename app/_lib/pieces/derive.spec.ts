@@ -140,7 +140,10 @@ describe("lining", () => {
   it("removes the facing area of a source with included allowance", () => {
     const s = shell();
     s.seam = { ...s.seam!, existing: 10 };
-    const g = deriveLining(s, defaults, 1, { facingEdges: [0], facingWidth: 40 });
+    const g = deriveLining(s, defaults, 1, {
+      facingEdges: [0],
+      facingWidth: 40,
+    });
     const b = bounds(g.outline);
     expect(b.x).toBeCloseTo(10, 6);
     expect(b.y).toBeCloseTo(50, 6);
