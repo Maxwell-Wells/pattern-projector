@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Tile assembly in the stitch menu: guess rows and columns from page labels (A1, 1-1, Row 1 Col 1) or a page map
+- Auto-detect overlap from a printed border or corner crop marks, optionally hiding the page margins outside the border
+- Align pages automatically from registration marks (circles, diamonds, crosshairs), with undo
+- Nudge and slightly rotate a single page to fix misaligned tiles; the export matches the viewer
+- Optional page-join overlay that flags joins where lines step
+
+### Fixed
+
+- Exported stitched pages now honour page rotation and crop box origins like the viewer
+
 ## [1.3.0] - 2025-06-25
 
 ### Added
