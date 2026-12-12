@@ -557,6 +557,14 @@ export function snapToOutline(outline: Pt[], p: Pt): Pt {
 // ---------------------------------------------------------------------------
 
 export function applyOp(snap: Snapshot, op: AlterOp): ApplyResult {
+  try {
+    return applyOpUnsafe(snap, op);
+  } catch {
+    return fail("invalidOperation");
+  }
+}
+
+function applyOpUnsafe(snap: Snapshot, op: AlterOp): ApplyResult {
   switch (op.type) {
     case "slash":
       return applySlash(snap, op);

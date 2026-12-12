@@ -4,6 +4,12 @@
  * dropped individually instead of losing the whole file's pieces.
  */
 import {
+  sanitizeAlteration,
+  sanitizeDerived,
+  sanitizeFlags,
+  sanitizeMarks,
+} from "./alter/sanitize";
+import {
   CutRequirement,
   Material,
   MirrorRule,
@@ -242,8 +248,23 @@ export function sanitizePiece(v: any): Piece | null {
     grainline: line(v.grainline),
     nap: oneOf(v.nap, Object.values(Nap), Nap.Any),
     notes: str(v.notes),
+    ...alterationFields(v),
     createdAt: num(v.createdAt, 0),
   };
+}
+
+/** Optional alteration fields; omitted when empty so old data round-trips unchanged. */
+function alterationFields(v: any): Partial<Piece> {
+  const out: Partial<Piece> = {};
+  const marks = sanitizeMarks(v.marks);
+  if (marks.length) out.marks = marks;
+  const alteration = sanitizeAlteration(v.alteration);
+  if (alteration) out.alteration = alteration;
+  const flags = sanitizeFlags(v.reviewFlags);
+  if (flags.length) out.reviewFlags = flags;
+  const derived = sanitizeDerived(v.derived);
+  if (derived) out.derived = derived;
+  return out;
 }
 
 // ---------------------------------------------------------------------------
