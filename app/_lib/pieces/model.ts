@@ -8,6 +8,12 @@
 
 import type { SeamSpec } from "./seam";
 import type { DerivedSpec, DesignMark } from "./derive";
+import type {
+  AlterationState,
+  DerivedInfo,
+  Mark,
+  ReviewFlag,
+} from "./alter/types";
 
 /** A point in pattern points (pt). */
 export interface Pt {
@@ -159,6 +165,19 @@ export interface Piece {
   grainline: PtLine | null;
   nap: Nap;
   notes: string;
+
+  /** Notches, darts and other markings that move with the geometry. */
+  marks?: Mark[];
+  /** Non-destructive alteration history; the original is in `base`. */
+  alteration?: AlterationState;
+  /** Warnings from alterations to related pieces, until dismissed. */
+  reviewFlags?: ReviewFlag[];
+  /**
+   * Set for pieces produced by blending, grading or scaling (alterations).
+   * Stored as `derived` by the alterations branch before the schema merge;
+   * see storage.ts.
+   */
+  generated?: DerivedInfo;
 
   /** Creation time, ms since epoch. */
   createdAt: number;

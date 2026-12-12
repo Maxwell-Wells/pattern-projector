@@ -94,6 +94,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Teaching mode: pen and highlighter drawn in pattern space, slides per file saved as a lesson, and a spotlight
 - Open DXF (including AAMA/ASTM D6673 pattern DXF) and HPGL/PLT files. They are drawn at true size as SVG with layers (cut line, sew line, grainline, notches, drill holes, internal, text). A CAD file panel lists the pieces (name, size, quantity) and shows which units were used. If a DXF doesn't state its units you are asked; HPGL assumes 40 plotter units per mm and can be changed.
 - `.dxf`, `.plt`, `.hpgl` and `.hpg` files can be opened from the file picker and the installed app
+- Alterations (Pieces panel, Alter tab): non-destructive, undoable and re-appliable list of operations on piece outlines; the original is always kept. Slash-and-spread/overlap with hinge, pivot, dart rotation, dart close and dart to gathers; notches, darts, markings and grainline move with the geometry and related pieces are flagged for review
+- Guided alterations: lengthen/shorten with seam re-truing, FBA/SBA, swayback, broad/narrow back, forward shoulder, sloped/square shoulder, full/thin bicep, full/flat seat, with before/after overlay; save them as recipes and apply to another pattern
+- Muslin feedback (pinch-out / add-at amounts converted to wedge, slash or edge alterations) and seam walking (compare two edges, difference and ease between notches)
+- Grading by per-point grade rules (x/y per size step) and a separately labelled proportional approximation (not grading); size blending between two outlines at bust/waist/hip with a transition length
+- Sizing tab: dated measurement profiles for several people (stored locally only), size chart recommendation and ease per zone against finished garment measurements entered or measured from pieces
+- Altered and derived pieces are drawn as vector outlines (the raster image is not warped)
 - Pattern pieces: separate a page into pieces with a lasso/outline tool or by clicking inside a piece (auto-detect of the closed outline); pieces show the page's true lines and can be moved, rotated (with grain lock) and flipped on their own at true scale
 - Piece details: name, number, size, materials with cut quantity and pair/identical copies, cut on fold with fold line, grainline (2-point tool or a line-tool line), nap and notes, saved per file
 - Pieces given only by measurements: rectangles, strips (incl. bias), circles and full/half/quarter circle skirts (waist radius from the waist measurement)

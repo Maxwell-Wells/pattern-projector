@@ -26,6 +26,7 @@ import {
   fitFontSize,
   foldDecoration,
   grainDecoration,
+  isGeometryAltered,
   isPieceFullyCut,
   labelPlacement,
   pieceMatrix,
@@ -42,6 +43,16 @@ import { labelLines, usePiecesT } from "./piece-text";
 import { useOptionalSeams } from "@/_hooks/use-seams";
 import SeamOverlay from "./seam-overlay";
 import { Pt, derivedStatus } from "@/_lib/pieces";
+import { AlterDecor, MarksDecor } from "./alter/alter-decor";
+
+/** Raster pieces show the printed page; altered or derived ones are drawn as vectors. */
+function usesRaster(piece: Piece): boolean {
+  return (
+    piece.source.kind === "raster" &&
+    !piece.generated &&
+    !isGeometryAltered(piece)
+  );
+}
 
 const SELECT_COLOR = "#9333ea";
 const MAX_PIECE_CANVAS_AREA = 4_000_000;
@@ -231,6 +242,12 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
     const pieceMirrored = isMirrored(compose(global, matrix));
     const warnings: string[] = [];
     if (!piece.grainline) warnings.push(t("noGrainline"));
+    if (piece.reviewFlags && piece.reviewFlags.length > 0) {
+      warnings.push(t("alter.needsReview"));
+    }
+    if (piece.generated?.kind === "proportional") {
+      warnings.push(t("alter.approxWarning"));
+    }
     if (
       piece.source.kind === "raster" &&
       piece.source.layoutSignature !== layoutSignature
@@ -265,7 +282,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
         {cut && settings.cutStyle === "hatch" && (
           <path d={d} fill="url(#pieces-hatch)" fillRule="evenodd" />
         )}
-        {piece.source.kind !== "raster" && !seams?.geometry.get(piece.id) && (
+        {!usesRaster(piece) && !seams?.geometry.get(piece.id) && (
           <path
             d={d}
             fill="none"
@@ -274,6 +291,8 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
             strokeWidth={2}
           />
         )}
+        <MarksDecor piece={piece} matrix={matrix} stroke={stroke} fill={fill} />
+        {isCurrent && <AlterDecor piece={piece} matrix={matrix} />}
         {isCurrent && (
           <path
             d={d}
@@ -414,7 +433,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
       style={{ width: 0, height: 0 }}
     >
       {items
-        .filter(({ piece }) => piece.source.kind === "raster")
+        .filter(({ piece }) => usesRaster(piece))
         .map(({ piece, matrix, isCurrent }) => (
           <RasterPiece
             key={piece.id}

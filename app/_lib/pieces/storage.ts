@@ -4,6 +4,12 @@
  * dropped individually instead of losing the whole file's pieces.
  */
 import {
+  sanitizeAlteration,
+  sanitizeDerived as sanitizeGenerated,
+  sanitizeFlags,
+  sanitizeMarks as sanitizeAlterMarks,
+} from "./alter/sanitize";
+import {
   CutRequirement,
   Material,
   MirrorRule,
@@ -251,15 +257,35 @@ export function sanitizePiece(v: any): Piece | null {
   };
 }
 
-/** Optional fields added by later features; omitted when absent. */
+/**
+ * Optional fields added by later features; omitted when absent so old data
+ * round-trips unchanged.
+ *
+ * `derived` is shared history: the seam-allowance branch stores a link to a
+ * source piece there (`DerivedSpec`, has `sourceId`), while the alterations
+ * branch stored blend/grade/proportional provenance there before the schema
+ * merge. That provenance now lives in `generated`; old records are told apart
+ * by their `kind`.
+ */
 function optionalExtensions(v: any): Partial<Piece> {
   const out: Partial<Piece> = {};
+  // Seam allowances and derived pieces (EDIT-01, EDIT-07/08)
   const seam = sanitizeSeamSpec(v.seam);
   if (seam) out.seam = seam;
   const derived = sanitizeDerived(v.derived);
   if (derived) out.derived = derived;
-  const marks = sanitizeMarks(v.designMarks);
-  if (marks && marks.length) out.designMarks = marks;
+  const designMarks = sanitizeMarks(v.designMarks);
+  if (designMarks && designMarks.length) out.designMarks = designMarks;
+  // Alterations (EDIT-02..06, SIZE-*)
+  const marks = sanitizeAlterMarks(v.marks);
+  if (marks.length) out.marks = marks;
+  const alteration = sanitizeAlteration(v.alteration);
+  if (alteration) out.alteration = alteration;
+  const flags = sanitizeFlags(v.reviewFlags);
+  if (flags.length) out.reviewFlags = flags;
+  const generated =
+    sanitizeGenerated(v.generated) ?? (derived ? undefined : sanitizeGenerated(v.derived));
+  if (generated) out.generated = generated;
   return out;
 }
 

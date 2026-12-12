@@ -35,6 +35,8 @@ import {
 import { CM } from "@/_lib/unit";
 import { materialName, pieceTitle, usePiecesT, PiecesT } from "./piece-text";
 import { AllowancePanel, DerivePanel, TruingPanel } from "./seam-panel";
+import AlterPanel from "./alter/alter-panel";
+import SizingPanel from "./alter/sizing-panel";
 
 const inputClass =
   "p-1.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-2 focus:outline-none focus:ring-blue-300 dark:bg-black dark:border-gray-600 dark:text-white w-full";
@@ -58,6 +60,8 @@ type Tab =
   | "allowance"
   | "derive"
   | "true"
+  | "alter"
+  | "sizing"
   | "display";
 const TABS: Tab[] = [
   "pieces",
@@ -66,6 +70,8 @@ const TABS: Tab[] = [
   "allowance",
   "derive",
   "true",
+  "alter",
+  "sizing",
   "display",
 ];
 
@@ -88,7 +94,9 @@ export default function PiecesPanel() {
   const current = tools.find((x) => x.id === tool);
 
   return (
-    <menu className="flex flex-col gap-2 p-2 w-80 max-h-[calc(100vh-4rem)] overflow-y-auto items-stretch bg-white dark:bg-black border-b border-r border-gray-200 dark:border-gray-700 text-sm">
+    <menu
+      className={`flex flex-col gap-2 p-2 ${tab === "alter" || tab === "sizing" ? "w-[26rem]" : "w-80"} max-h-[calc(100vh-4rem)] overflow-y-auto items-stretch bg-white dark:bg-black border-b border-r border-gray-200 dark:border-gray-700 text-sm`}
+    >
       <h2 className="font-bold">{t("title")}</h2>
       <div className="flex flex-wrap gap-1">
         {tools.map((x) => (
@@ -145,6 +153,8 @@ export default function PiecesPanel() {
       {tab === "derive" && <DerivePanel t={t} />}
       {tab === "true" && <TruingPanel t={t} />}
       {tab === "display" && <DisplaySettingsForm t={t} />}
+      {tab === "alter" && <AlterPanel t={t} />}
+      {tab === "sizing" && <SizingPanel t={t} />}
     </menu>
   );
 }

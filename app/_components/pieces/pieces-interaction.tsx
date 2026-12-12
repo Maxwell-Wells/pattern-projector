@@ -9,6 +9,7 @@
 import { ReactNode, useCallback, useRef } from "react";
 import Matrix, { inverse } from "ml-matrix";
 import { usePieces } from "@/_hooks/use-pieces";
+import { alterUi } from "@/_hooks/use-alter-ui";
 import { useTransformContext } from "@/_hooks/use-transform-context";
 import { transformPoint } from "@/_lib/geometry";
 import { Point } from "@/_lib/point";
@@ -290,6 +291,18 @@ export default function PiecesInteraction({
       } else {
         setDraft(next);
       }
+      return;
+    }
+    if (tool === "pick") {
+      e.stopPropagation();
+      e.preventDefault();
+      if (!selected) {
+        pieces.setMessage("selectFirst");
+        return;
+      }
+      try {
+        alterUi.addPick(apply(invert(pieceMatrix(selected, patternScale)), p));
+      } catch {}
       return;
     }
     if (tool === "autodetect") {

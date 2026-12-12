@@ -1786,7 +1786,9 @@
       "display": "Display",
       "allowance": "Allowances",
       "derive": "Derive",
-      "true": "True"
+      "true": "True",
+      "alter": "Alter",
+      "sizing": "Sizing"
     },
     "tool": {
       "polygon": "Lasso / outline",
@@ -2140,6 +2142,539 @@
       "smooth": "Smooth across the seam",
       "resetBoth": "Undo adjustments",
       "truingNote": "Adjustments only change the projected seam and cut lines. The original outline is kept."
+    },
+    "alter": {
+      "intro": "Alterations change the outline of the selected piece. They are recorded as a list that can be undone and re-applied, and the original is always kept. Notches, darts, markings and the grainline move with the geometry.",
+      "selectPiece": "Select a piece first (click it on the projection or in the list).",
+      "shapeNotSupported": "Pieces given only by measurements are defined by their dimensions and cannot be altered here. Use Add by size to change them.",
+      "mode": {
+        "guided": "Guided",
+        "tools": "Tools",
+        "muslin": "Muslin",
+        "recipes": "Recipes",
+        "seams": "Seams"
+      },
+      "wizard": {
+        "choose": "Alteration",
+        "lengthen": {
+          "title": "Lengthen or shorten",
+          "help": "Cut the piece along a line and move the part on one side away (lengthen) or towards the line (shorten). Side seams are re-trued across the join.",
+          "amountHelp": "How much to add. Tick \"Reverse\" to shorten by that amount."
+        },
+        "fba": {
+          "title": "Full bust adjustment (FBA)",
+          "help": "Pivot method: the piece is cut along a line through the bust point and pivoted about its far end. The wedge that opens becomes a dart at the bust point.",
+          "amountHelp": "Extra width wanted at the bust point on this piece. For a full bust, about half of (full bust minus high bust minus the cup the pattern is drafted for) goes on each front piece."
+        },
+        "sba": {
+          "title": "Small bust adjustment (SBA)",
+          "help": "The same cut as an FBA, overlapped instead of spread, to take width out at the bust point.",
+          "amountHelp": "Width to take out at the bust point on this piece."
+        },
+        "swayback": {
+          "title": "Swayback",
+          "help": "A wedge is taken out across the back from the centre back, tapering to nothing at a hinge point near the side seam. The centre back is re-trued.",
+          "amountHelp": "Depth to take out at the centre back."
+        },
+        "broadBack": {
+          "title": "Broad back",
+          "help": "Cut down the back (usually from the middle of the shoulder) and spread the part towards the side seam.",
+          "amountHelp": "Width to add across the back. Tick \"Reverse\" to take it out."
+        },
+        "narrowBack": {
+          "title": "Narrow back",
+          "help": "Cut down the back and overlap the part towards the side seam.",
+          "amountHelp": "Width to take out across the back. Tick \"Reverse\" to add it instead."
+        },
+        "forwardShoulder": {
+          "title": "Forward shoulder",
+          "help": "Moves the shoulder seam towards the front along its length: the amount is added at the armhole end and tapers to nothing at the neck. Add to the back and take the same from the front.",
+          "amountHelp": "Amount moved at the armhole end. Tick \"Reverse\" to take it away."
+        },
+        "slopedShoulder": {
+          "title": "Sloped shoulder",
+          "help": "Lowers the shoulder at the armhole end along the grain direction, tapering to nothing at the neck. Armhole and sleeve cap will need checking.",
+          "amountHelp": "How far the shoulder end drops."
+        },
+        "squareShoulder": {
+          "title": "Square shoulder",
+          "help": "Raises the shoulder at the armhole end along the grain direction, tapering to nothing at the neck. Armhole and sleeve cap will need checking.",
+          "amountHelp": "How far the shoulder end rises."
+        },
+        "fullBicep": {
+          "title": "Full bicep",
+          "help": "Cut lengthwise through the sleeve and pivot about the wrist end so the sleeve gets wider at the bicep line.",
+          "amountHelp": "Width to add at the bicep line."
+        },
+        "thinBicep": {
+          "title": "Thin bicep",
+          "help": "The same cut as a full bicep, overlapped to take width out at the bicep line.",
+          "amountHelp": "Width to take out at the bicep line."
+        },
+        "fullSeat": {
+          "title": "Full seat",
+          "help": "Cut lengthwise through the back and pivot about the end you pick as the hinge so the seat line gets wider.",
+          "amountHelp": "Width to add at the seat line."
+        },
+        "flatSeat": {
+          "title": "Flat seat",
+          "help": "The same cut as a full seat, overlapped to take width out at the seat line.",
+          "amountHelp": "Width to take out at the seat line."
+        }
+      },
+      "affects": {
+        "lengthen": "Also lengthen or shorten the facings, linings, pocket pieces and the matching piece (front or back) by the same amount, and check the side seams.",
+        "fba": "Check the side seam against the back, the armhole against the sleeve cap, and the facing, lining and interfacing of the front.",
+        "sba": "Check the side seam against the back, the armhole against the sleeve cap, and the facing, lining and interfacing of the front.",
+        "swayback": "Check the side seam against the front and the waistband or lining at the centre back.",
+        "broadBack": "Check the back armhole against the sleeve cap and the shoulder seam against the front.",
+        "forwardShoulder": "Take the same amount off the front shoulder, and check the neckline facing and the collar.",
+        "slopedShoulder": "Check the armhole against the sleeve cap and the front shoulder length.",
+        "fullBicep": "Check the sleeve cap against the armhole, and the cuff or hem width.",
+        "fullSeat": "Check the side seam, the crotch seam and the waistband, and the front pattern."
+      },
+      "pick": {
+        "freeEnd": "On the outline: the end of the cut where the opening will be (for an FBA, the waist or hem end).",
+        "hingeEnd": "On the outline: the end of the cut that stays put (the hinge).",
+        "movingSide": "Click a point on the part of the piece that should move.",
+        "measureAt": "Click the point on the line where the amount is measured (the bust point, bicep line or seat line).",
+        "lineStart": "On the outline: where the cut line starts.",
+        "lineEnd": "On the outline: where the cut line ends.",
+        "cbPoint": "On the outline: the centre back at the level of the swayback (waist).",
+        "tipEnd": "On the outline: the armhole end of the shoulder seam.",
+        "neckEnd": "On the outline: the neck end of the shoulder seam.",
+        "slashStart": "On the outline: where the slash starts.",
+        "hinge": "Click the hinge point the part turns about.",
+        "chordEnd": "On the outline: one end of the cut.",
+        "dartApex": "Click the dart point (apex).",
+        "dartLeg1": "On the outline: where the first dart leg meets the edge.",
+        "dartLeg2": "On the outline: where the second dart leg meets the edge.",
+        "newDart": "On the outline: where the new dart should go.",
+        "release": "On the outline: where the dart is released as fullness.",
+        "notchAt": "On the outline: where the notch goes.",
+        "markAt": "Click where the marking goes."
+      },
+      "startPicking": "Pick on the piece",
+      "repick": "Pick again",
+      "undoPick": "Undo last pick",
+      "cancelPicking": "Stop picking",
+      "amount": "Amount ({unit})",
+      "reverse": "Reverse",
+      "overlap": "Overlap",
+      "apply": "Apply alteration",
+      "option": {
+        "trueDist": "Re-true seams over ({unit})",
+        "blend": "Smooth the armhole end over ({unit})"
+      },
+      "previewInfo": "The piece gets {sign}{area} {unit}² (green dashed outline on the projection).",
+      "applied": "Alteration applied. It can be undone below.",
+      "noSeamPairs": "No seam pairs are defined, so matching seams on other pieces were not checked. Define them under Seams.",
+      "flaggedPieces": "Flagged for review: {names}.",
+      "impact": "{pair} against {other}: difference was {before} {unit}, now {after} {unit}.",
+      "note": {
+        "hingeInside": "The hinge is well inside the piece: material beyond it stays attached, so check the shape there.",
+        "grainCrossesCut": "The grainline crosses the cut. Check it.",
+        "dartLegsUnequal": "The dart legs differ in length. The new dart uses the legs as drawn."
+      },
+      "error": {
+        "lineMissesPiece": "That line does not cross the piece.",
+        "degenerate": "That would leave no usable outline.",
+        "sideAmbiguous": "The side to move is on the line itself. Click a point clearly to one side.",
+        "measureAtHinge": "The measuring point is at the hinge. Pick a point further along the line.",
+        "amountTooLarge": "That amount is more than the distance allows. Use a smaller amount or measure further from the hinge.",
+        "zeroAmount": "Enter an amount.",
+        "bandOutsidePiece": "The piece is not long enough to take that much out.",
+        "pointsCoincide": "The two points are in the same place.",
+        "dartMissing": "Choose a dart first.",
+        "dartTooSmall": "The dart is too small to move.",
+        "targetInDart": "Choose a place outside the dart.",
+        "marginTooSmall": "The margin is too small for the dart. Use a larger margin.",
+        "incomplete": "Pick all points and enter an amount.",
+        "unknownWizard": "Unknown alteration.",
+        "invalidEntry": "Enter an amount and two different points.",
+        "invalidOperation": "That operation could not be applied.",
+        "edgeMarksMissing": "The marks for this edge are gone (undone?). Define the pair again.",
+        "pieceMissing": "A piece of this pair no longer exists.",
+        "samePiece": "Edges A and B must be on different pieces."
+      },
+      "opName": {
+        "lengthen": "Lengthen / shorten",
+        "fba": "Full bust adjustment",
+        "sba": "Small bust adjustment",
+        "swayback": "Swayback",
+        "broadBack": "Broad back",
+        "narrowBack": "Narrow back",
+        "forwardShoulder": "Forward shoulder",
+        "slopedShoulder": "Sloped shoulder",
+        "squareShoulder": "Square shoulder",
+        "fullBicep": "Full bicep",
+        "thinBicep": "Thin bicep",
+        "fullSeat": "Full seat",
+        "flatSeat": "Flat seat",
+        "slash": "Slash and spread",
+        "pivot": "Pivot",
+        "addDart": "Dart marked",
+        "rotateDart": "Dart rotated",
+        "closeDart": "Dart closed",
+        "dartGathers": "Dart to gathers",
+        "notch": "Notch added",
+        "markPoint": "Marking added",
+        "markLine": "Marking line added",
+        "removeMark": "Marking removed",
+        "muslin": "Muslin feedback",
+        "muslinAdd": "Muslin: add",
+        "muslinPinch": "Muslin: pinch",
+        "seamMarks": "Seam edge marked",
+        "undo": "Undo"
+      },
+      "mark": {
+        "notch": "Notch",
+        "point": "Point",
+        "line": "Line",
+        "dart": "Dart",
+        "gap": "Gap",
+        "gather": "Gathers"
+      },
+      "tools": {
+        "choose": "Tool",
+        "whichDart": "Dart",
+        "noDarts": "No darts marked yet",
+        "gapMark": "Mark the opening as",
+        "noMark": "Nothing",
+        "label": "Label (optional)",
+        "whichMark": "Marking",
+        "noMarks": "No markings",
+        "slash": {
+          "title": "Slash and spread / overlap",
+          "help": "Cut from the edge to a hinge point and open the part on one side (spread) or overlap it. A paper-pattern slash with a hinge.",
+          "amount": "Gap at the slash start"
+        },
+        "pivot": {
+          "title": "Pivot",
+          "help": "Turn the part on one side of a line about a hinge at its end, by an amount measured at a point on the line.",
+          "amount": "Gap at the measuring point"
+        },
+        "addDart": {
+          "title": "Mark a dart",
+          "help": "Mark a dart by its point and the two places its legs meet the edge, so it can be rotated, closed or turned into gathers.",
+          "amount": ""
+        },
+        "rotateDart": {
+          "title": "Rotate a dart to a new position",
+          "help": "Closes the dart and opens an equal dart where you click on the edge. The rest of the piece turns with it.",
+          "amount": ""
+        },
+        "closeDart": {
+          "title": "Close a dart",
+          "help": "Closes the dart and opens the same amount at another edge as fullness (a gap, not sewn out), for example for a flare or ease.",
+          "amount": ""
+        },
+        "dartGathers": {
+          "title": "Dart to gathers",
+          "help": "Stops sewing the dart and gathers the edge across it instead: the zone is the dart mouth plus a margin on each side.",
+          "amount": "Margin each side of the dart"
+        },
+        "notch": {
+          "title": "Add a notch",
+          "help": "Put a notch on the outline. Notches move with every later alteration.",
+          "amount": ""
+        },
+        "markPoint": {
+          "title": "Add a marking point",
+          "help": "A drill hole or other point, kept in place through alterations.",
+          "amount": ""
+        },
+        "markLine": {
+          "title": "Add a marking line",
+          "help": "A line inside the piece (bust line, pocket position), kept in place through alterations.",
+          "amount": ""
+        },
+        "removeMark": {
+          "title": "Remove a marking",
+          "help": "Delete a notch, dart or other marking.",
+          "amount": ""
+        }
+      },
+      "muslin": {
+        "help": "Enter what you pinned at the fitting; it is converted into edge changes or wedge alterations on the piece.",
+        "pinch": "Pinch out",
+        "add": "Add",
+        "what": "At the fitting",
+        "how": "Where",
+        "kind": {
+          "edge": "Along an edge, tapering",
+          "wedge": "Wedge to a point",
+          "local": "Local bump on an edge"
+        },
+        "kindHelp": {
+          "edge": "Take out or add the amount at the first point and taper to nothing at the second point, along the edge between them (e.g. 1.5 cm at the CB neck tapering to 0 at the waist).",
+          "wedge": "Take out or add a wedge that is as wide as the amount at the edge and comes to a point at the second point inside the piece (e.g. a bust or shoulder-blade dart).",
+          "local": "Add or take out the amount at one point on the edge, fading out smoothly over the length you give on both sides (e.g. 1 cm at the hip on the side seam)."
+        },
+        "pick": {
+          "edge": {
+            "0": "On the outline: where the full amount is.",
+            "1": "On the outline: where it tapers to nothing."
+          },
+          "wedge": {
+            "0": "On the outline: where the wedge is full width.",
+            "1": "Click the point inside where the wedge ends."
+          },
+          "local": {
+            "0": "On the outline: the centre of the change."
+          }
+        },
+        "fade": "Fades out over ({unit})",
+        "addEntry": "Add to list",
+        "entry": "{mode} {amount} {unit}, {kind}",
+        "convert": "Convert to alterations",
+        "failed": "Entry {n} failed."
+      },
+      "recipes": {
+        "help": "Save the alterations you applied to this piece with a wizard as a recipe. On another pattern the recipe walks you through each step with your amounts filled in; you place every line yourself.",
+        "name": "Recipe name",
+        "save": "Save applied alterations as recipe ({n})",
+        "none": "No recipes saved yet.",
+        "apply": "Apply to the selected piece",
+        "step": "{name}: step {i} of {n}",
+        "guided": "Place each line on this piece. The amount is filled in from your recipe; change it if needed.",
+        "skip": "Skip step",
+        "stop": "Stop",
+        "done": "{name} finished.",
+        "close": "Close"
+      },
+      "seams": {
+        "help": "Compare two seams that are sewn together. Pick the start and end of an edge on the selected piece and use it as edge A; then select the other piece and pick its edge as edge B. Notches on the edges give the ease between notches.",
+        "pickStart": "On the outline: where the edge starts.",
+        "pickEnd": "On the outline: where the edge ends.",
+        "otherWay": "Take the edge the other way round the outline",
+        "useAsA": "Use as edge A",
+        "useAsB": "Use as edge B",
+        "notSet": "not set",
+        "name": "Name (optional)",
+        "intent": "These edges should",
+        "intentMatch": "be the same length",
+        "intentEase": "differ by intended ease (A is longer, e.g. sleeve cap)",
+        "easeMin": "Least ease ({unit})",
+        "easeMax": "Most ease ({unit})",
+        "create": "Save seam pair",
+        "show": "Show",
+        "hide": "Hide",
+        "direction": "Edge B runs",
+        "dirAuto": "detect from notches",
+        "dirSame": "the same way",
+        "dirRev": "the other way",
+        "lengths": "A: {a} {unit}, B: {b} {unit}",
+        "ratio": "A / B = {ratio}",
+        "status": {
+          "match": "Same length (difference {diff} {unit}).",
+          "mismatch": "Do not match: A is {diff} {unit} longer than B (negative: shorter).",
+          "ease": "A is {diff} {unit} longer than B.",
+          "easeOk": "Ease of {diff} {unit}, inside the range you set.",
+          "easeOutOfRange": "Ease of {diff} {unit}, outside the range you set."
+        },
+        "noNotches": "No matching notches on both edges, so only the total is compared.",
+        "matched": {
+          "labels": "Notches matched by name.",
+          "order": "Notches matched in order."
+        },
+        "reversed": "(edge B read the other way)",
+        "segment": "Between notches",
+        "ease": "A - B (share of total)"
+      },
+      "review": {
+        "title": "This piece may need review",
+        "dismiss": "Dismiss",
+        "seam": "{from} was changed ({op}). Seam {pair}: difference was {before} {unit}, now {after} {unit}.",
+        "link": "{from} was changed ({op}). You linked this piece to it: check that it still fits."
+      },
+      "history": {
+        "title": "History",
+        "undo": "Undo",
+        "redo": "Redo",
+        "revert": "Show original",
+        "none": "Nothing applied yet.",
+        "altered": "This piece differs from the original. The original is kept and can be restored with Show original or Undo.",
+        "original": "This piece is the original.",
+        "showOriginal": "Show the original outline (dotted) on the projection",
+        "accept": "Keep result as the new original...",
+        "acceptConfirm": "This forgets the undo history and makes the current shape the starting point. The pattern file itself is never changed. Continue?"
+      },
+      "links": {
+        "title": "Also affects ({n} linked)",
+        "help": "Pieces ticked here are flagged for review whenever this piece is altered (facings, linings, pockets)."
+      },
+      "remove": "Remove",
+      "needsReview": "Review needed",
+      "approxWarning": "Approximate scaling, not graded"
+    },
+    "sizing": {
+      "mode": {
+        "advice": "Size advice",
+        "profiles": "Measurements",
+        "blend": "Blend sizes",
+        "grade": "Grading"
+      },
+      "modeHelp": {
+        "advice": "Compare your measurements with a size chart and with the finished garment, and see the ease. This only advises; you choose the size.",
+        "profiles": "Measurements for you and other people, with the date taken. They are saved on this device only and never sent anywhere.",
+        "blend": "Make a new outline that follows one size at some levels and another size at others, with a smooth change between them.",
+        "grade": "Make other sizes of a piece from grade rules on points you choose."
+      },
+      "m": {
+        "highBust": "High bust",
+        "bust": "Bust",
+        "underbust": "Underbust",
+        "waist": "Waist",
+        "highHip": "High hip",
+        "hip": "Hip",
+        "shoulderWidth": "Shoulder width",
+        "backWidth": "Back width",
+        "napeToWaist": "Nape to waist",
+        "frontLength": "Front length",
+        "armLength": "Arm length",
+        "bicep": "Bicep",
+        "wrist": "Wrist",
+        "neck": "Neck",
+        "rise": "Rise",
+        "thigh": "Thigh",
+        "inseam": "Inseam",
+        "height": "Height"
+      },
+      "profiles": {
+        "private": "Stored on this device only. Nothing is uploaded. Export only when you choose to.",
+        "newName": "Name",
+        "add": "Add person",
+        "person": "Person",
+        "date": "Date taken",
+        "more": "More measurements",
+        "note": "Note",
+        "save": "Save measurements",
+        "noRecords": "No measurements saved yet.",
+        "latest": "Latest: {date}",
+        "delete": "Delete this person",
+        "deleteConfirm": "Delete {name} and all their measurements from this device?",
+        "export": "Export (JSON file)",
+        "import": "Import",
+        "error": {
+          "invalid": "Enter a valid date and at least one measurement.",
+          "importEmpty": "No profiles were found in that file."
+        }
+      },
+      "advice": {
+        "help": "Pick a person and a size chart (type it in from the pattern). The sizes are listed from closest to furthest, with the difference per zone.",
+        "needProfile": "Add a person and measurements first (Measurements).",
+        "using": "Using the measurements from {date}.",
+        "noChart": "No size chart yet",
+        "unnamed": "Chart",
+        "newChart": "New chart",
+        "editChart": "Edit chart",
+        "chartName": "Chart name",
+        "cupDiff": "Cup the pattern is drafted for: full bust minus high bust ({unit}), if stated",
+        "chartHelp": "Body measurements the size is for, in {unit}.",
+        "sizeLabel": "Size",
+        "finishedRow": "Finished garment measurements (optional)",
+        "addSize": "Add size",
+        "removeChart": "Delete chart",
+        "deleteChart": "Delete this chart?",
+        "closest": "Closest sizes",
+        "size": "Size",
+        "diffHelp": "Chart minus your measurement in {unit}. Plus means the size is bigger than you.",
+        "blendHint": "Your zones point to different sizes. Blending sizes (Blend sizes) can fit better than picking one.",
+        "missing": "Not compared (missing measurement or chart column): {zones}.",
+        "never": "Choose the size yourself. Nothing is selected for you.",
+        "fba": "Your bust is {extra} {unit} more than this pattern allows for. An FBA of about {side} {unit} on each front piece is the usual starting point.",
+        "sba": "Your bust is {extra} {unit} less than this pattern allows for. An SBA of about {side} {unit} on each front piece is the usual starting point."
+      },
+      "ease": {
+        "title": "Ease",
+        "source": "Finished garment measurements from",
+        "fromChart": "The chart (size below)",
+        "fromPieces": "Measured on the pieces",
+        "manual": "Typed in",
+        "piecesHelp": "Pick a line across the piece at the zone (for example the bust line). The width of the outline along that line, minus seam allowance and darts, times the number of times it appears around the body, is added to the zone.",
+        "zone": "Zone",
+        "count": "Times around the body",
+        "sa": "Seam allowance on each cut edge ({unit}, 0 if the outline is the seam line)",
+        "dart": "Dart intake on that line ({unit})",
+        "pickLine": "Pick a line on the piece",
+        "addMeasure": "Add this measurement",
+        "targets": "Optional: the ease you want per zone ({unit})",
+        "min": "at least",
+        "max": "at most",
+        "none": "Choose a size or enter finished measurements to see the ease.",
+        "body": "You",
+        "finished": "Garment",
+        "easeCol": "Ease",
+        "negative": "less than your body",
+        "status": {
+          "below": "below your range",
+          "within": "in your range",
+          "above": "above your range"
+        }
+      }
+    },
+    "blend": {
+      "help": "The selected piece is size A. Choose the same piece in another size as size B (both must be separate pieces). At each level you add, the outline follows size A, size B or halfway.",
+      "needTwo": "Blending needs two pieces: the same piece in two sizes. Create both pieces first (auto-detect, clicking between the size lines).",
+      "a": "Size A: {name}",
+      "b": "Size B",
+      "align": "The pieces are in different places on the page (line up their top left corners)",
+      "zoneName": "Level",
+      "follows": "Follows",
+      "sizeA": "Size A",
+      "sizeB": "Size B",
+      "half": "Halfway",
+      "zone": {
+        "bust": "Bust",
+        "waist": "Waist",
+        "hip": "Hip",
+        "shoulder": "Shoulder"
+      },
+      "pickLevel": "Pick the level on piece A",
+      "addZone": "Add level",
+      "transition": "Change over a length of ({unit})",
+      "transitionHelp": "The longer this is, the more gradual the change between two levels. It never exceeds the distance between them.",
+      "consistent": "Blend the front and the back the same way, then compare their side seams with Seams under Alter.",
+      "make": "Create blended piece",
+      "created": "Created a new piece. The originals are untouched.",
+      "tag": "blended",
+      "error": {
+        "badOutline": "An outline is too small.",
+        "noZones": "Add at least one level.",
+        "degenerate": "The result has no usable outline."
+      },
+      "note": {
+        "outlinesFar": "The two outlines are far apart. They may not be the same piece; try lining up their corners."
+      }
+    },
+    "grade": {
+      "help": "Grading moves chosen points by a set amount for each size step, and the outline between them follows. Pick the points that define the piece (shoulder tip, neck point, bust point, hem corners and so on) and enter how far each moves per size.",
+      "axes": "Right and down are positive.",
+      "pickPoint": "Pick a point",
+      "dx": "Across per size ({unit})",
+      "dy": "Down per size ({unit})",
+      "label": "Name of the point (optional)",
+      "addRule": "Add grade rule",
+      "point": "Point",
+      "fewRules": "Few points: put rules on every corner and key point or the shape between them will not grade well.",
+      "steps": "Size steps to make",
+      "stepsHelp": "For example -1, 1, 2 makes one size down and two sizes up. The preview shows the last step.",
+      "make": "Create {n} graded pieces",
+      "approxTitle": "Proportional scaling (approximation, not grading)",
+      "approxWarn": "This only makes the piece bigger or smaller in proportion. It is not a graded size: shoulders, darts and the fit will be wrong. Use it only as a rough guide.",
+      "fx": "Width (%)",
+      "fy": "Height (%)",
+      "makeApprox": "Create approximate scaled copy",
+      "approxTag": "scaled approximation",
+      "approxSize": "approx. {fx}% x {fy}%",
+      "created": "Created {n} new piece(s). The original is untouched.",
+      "error": {
+        "noRules": "Add at least one rule.",
+        "badStep": "Invalid step.",
+        "rulesCoincide": "Two rules are on the same point.",
+        "badFactor": "Use a percentage between 20 and 500."
+      }
     }
   }
 }
