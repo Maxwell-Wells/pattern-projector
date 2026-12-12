@@ -1,5 +1,9 @@
 import { EdgeInsets } from "@/_lib/interfaces/edge-insets";
-import { StitchSettings } from "@/_lib/interfaces/stitch-settings";
+import {
+  StitchSettings,
+  TileOffset,
+  TrimMargins,
+} from "@/_lib/interfaces/stitch-settings";
 
 interface SetAction {
   type: "set";
@@ -38,7 +42,25 @@ interface SetEdgeInsetsAction {
   edgeInsets: EdgeInsets;
 }
 
+interface SetPageOffsetAction {
+  type: "set-page-offset";
+  page: number;
+  offset: TileOffset;
+}
+
+interface ResetPageOffsetsAction {
+  type: "reset-page-offsets";
+}
+
+interface SetTrimAction {
+  type: "set-trim";
+  trim: TrimMargins | null;
+}
+
 export type StitchSettingsAction =
+  | SetPageOffsetAction
+  | ResetPageOffsetsAction
+  | SetTrimAction
   | SetAction
   | SetPageRangeAction
   | StepLineCountAction
@@ -105,6 +127,22 @@ function reduceStitchSettings(
     }
     case "set-edge-insets": {
       return { ...stitchSettings, edgeInsets: action.edgeInsets };
+    }
+    case "set-page-offset": {
+      const pageOffsets = { ...(stitchSettings.pageOffsets ?? {}) };
+      const { x, y, rotation } = action.offset;
+      if (x === 0 && y === 0 && rotation === 0) {
+        delete pageOffsets[String(action.page)];
+      } else {
+        pageOffsets[String(action.page)] = { x, y, rotation };
+      }
+      return { ...stitchSettings, pageOffsets };
+    }
+    case "reset-page-offsets": {
+      return { ...stitchSettings, pageOffsets: {} };
+    }
+    case "set-trim": {
+      return { ...stitchSettings, trim: action.trim };
     }
   }
 }

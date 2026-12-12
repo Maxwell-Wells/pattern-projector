@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Line tool lines are saved per file and restored when the file is reopened (they were lost on reload)
 - The pattern's position and pattern scale are restored when a file is reopened
 - The failing `toMatrix3d` unit test and TypeScript errors in `geometry.spec.ts`
+- Exported stitched pages now honour page rotation and crop box origins like the viewer
 
 ### Removed
 
@@ -67,6 +68,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - “My size”: draws the chosen layer or line style bold in a highlight colour and ghosts the other sizes, with a ghost-level slider; remembered per file
 - Click a line on the pattern to choose it as my size, or to show/hide every line of its style
 - Scale check on import: finds a labelled test square, reports “Test square: 10.00 cm ✓ true scale” or the error, and offers an explicit correction factor (never applied automatically); a manual two-corner check is available when no square is found
+- Tile assembly in the stitch menu: guess rows and columns from page labels (A1, 1-1, Row 1 Col 1) or a page map
+- Auto-detect overlap from a printed border or corner crop marks, optionally hiding the page margins outside the border
+- Align pages automatically from registration marks (circles, diamonds, crosshairs), with undo
+- Nudge and slightly rotate a single page to fix misaligned tiles; the export matches the viewer
+- Optional page-join overlay that flags joins where lines step
 
 ## [1.3.0] - 2025-06-25
 
