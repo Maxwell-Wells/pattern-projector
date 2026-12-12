@@ -54,7 +54,13 @@ export function sanitizeMark(v: any): Mark | null {
     case "notch": {
       const at = pt(v.at);
       return at
-        ? { id: v.id, kind: "notch", at, label, double: !!v.double }
+        ? {
+            id: v.id,
+            kind: "notch",
+            at,
+            label,
+            ...(v.double ? { double: true } : {}),
+          }
         : null;
     }
     case "point": {
