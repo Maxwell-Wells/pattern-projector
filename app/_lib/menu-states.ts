@@ -12,6 +12,7 @@ export interface MenuStates {
   layout: boolean;
   project: boolean;
   export: boolean;
+  modes: boolean;
 }
 
 export enum SideMenuType {
@@ -25,6 +26,7 @@ export enum SideMenuType {
   layout = "layout",
   project = "project",
   export = "export",
+  modes = "modes",
 }
 
 export function toggleSideMenuStates(
@@ -50,6 +52,7 @@ export function getDefaultMenuStates(): MenuStates {
     layout: false,
     project: false,
     export: false,
+    modes: false,
   };
 }
 

@@ -152,6 +152,10 @@
       "projects": {
         "title": "Projects",
         "description": "Open the Projects page from the home page to keep a pattern, its sizes, pieces, cut progress, notes and photos together on this device. Save versions, print piece labels with QR codes, bundle cut pieces for sewing, attach the instruction PDF and re-cut a single piece. Nothing leaves your device."
+      },
+      "modes": {
+        "title": "Modes",
+        "description": "Optional tool sets: leather (hide outline, quality zones, flaws, backbone arrows, hand-stitching holes), quilting (unit cut sizes, fussy-cut windows, yardage), cosplay and foam (bevel angles, mirrored L and R copies) and costume shop (performers, re-cuts, period notes). Tracing tools use taps on the table; Enter closes a shape, Backspace removes the last point and Escape cancels. No new shortcut keys."
       }
     },
     "tools": "Tools",
@@ -2685,7 +2689,10 @@
         "rulesCoincide": "Two rules are on the same point.",
         "badFactor": "Use a percentage between 20 and 500."
       }
-    }
+    },
+    "forPerformer": "For {name}",
+    "recut": "Re-cut",
+    "recutTitle": "Mark all copies of this piece as uncut again for a re-cut (alteration)"
   },
   "Layout": {
     "title": "Fabric layout",
@@ -3338,6 +3345,197 @@
       "tooLarge": "The layout is larger than a PDF page can be (200 in). Use SVG or the tiled PDF.",
       "encrypted": "This PDF is password protected and can't be exported with its pattern.",
       "failed": "Export failed: {message}"
+    }
+  },
+  "Niche": {
+    "title": "Modes",
+    "show": "Show modes (leather, quilting, foam, costume)",
+    "hide": "Hide modes",
+    "intro": "Switch on the modes you need. Each adds its own tools; with every mode off nothing changes. Modes work on the pattern pieces.",
+    "mode": {
+      "leather": "Leather",
+      "leatherHelp": "Hide outline, quality zones, flaws, backbone and stretch arrows, no-pin marking hints and hand-stitching holes.",
+      "quilting": "Quilting",
+      "quiltingHelp": "Block and unit cut sizes with 1/4 in allowance, fussy-cut windows, cut N identical, rotary-cut lists and yardage.",
+      "foam": "Cosplay / foam",
+      "foamHelp": "Bevel angles along edges, material thickness and mirrored left/right copies.",
+      "costume": "Costume shop",
+      "costumeHelp": "Performer names on pieces, filter by performer, quick re-cuts and period-pattern notes.",
+      "outline": "Fabric outline",
+      "outlineHelp": "Trace the real outline of a remnant or hide and check that pieces fit inside it."
+    },
+    "toolHelp": {
+      "hide": "Tap points around the edge of the fabric on the table. Tap the first point or press Enter to close. Backspace removes the last point, Escape cancels.",
+      "zone": "Tap the corners of the zone. Tap the first point or press Enter to close. Backspace removes the last point, Escape cancels.",
+      "flaw": "Tap each flaw on the hide to mark it. Press Escape when done.",
+      "backbone": "Tap the start and then the end of the backbone direction.",
+      "stretch": "Tap the start and then the end of the direction of most stretch."
+    },
+    "finish": "Finish",
+    "undoPoint": "Undo point",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "add": "Add",
+    "selectPiece": "Select a piece to use this.",
+    "hideLabel": "FABRIC EDGE",
+    "flawLabel": "FLAW",
+    "flawHiddenOk": "FLAW (hidden ok)",
+    "noPinLabel": "NO PINS",
+    "stitchTooSmall": "Too small for the stitch line",
+    "zone": {
+      "prime": "Prime",
+      "secondary": "Secondary",
+      "avoid": "Avoid"
+    },
+    "arrow": {
+      "backbone": "Backbone",
+      "stretch": "Stretch"
+    },
+    "issue": {
+      "avoid": "on an avoid zone",
+      "flaw": "on a flaw",
+      "outside": "outside the fabric",
+      "partlyOutside": "partly outside the fabric"
+    },
+    "outline": {
+      "title": "Fabric outline",
+      "help": "Trace the real shape of the hide or remnant lying on the table by tapping points around it. It is saved for this project and stays fixed on the table when you move the pattern. Pieces that leave it are flagged.",
+      "trace": "Trace outline",
+      "retrace": "Trace again",
+      "clear": "Clear outline",
+      "show": "Show the outline",
+      "points": "{count} points",
+      "allInside": "all pieces are inside",
+      "outsideCount": "{count} piece(s) outside",
+      "none": "No outline traced yet."
+    },
+    "leather": {
+      "title": "Leather",
+      "help": "Paint quality zones and mark flaws on the hide. Pieces on an avoid zone or a flaw are flagged. The backbone arrow shows the least-stretch direction.",
+      "zoneKind": "Next zone is",
+      "paintZone": "Paint zone",
+      "markFlaw": "Mark flaw",
+      "flawRadius": "Flaw keep-clear radius (mm)",
+      "zoneItem": "{kind} zone",
+      "flawItem": "Flaw, radius {mm} mm",
+      "hiddenOk": "ok under hidden pieces",
+      "showZones": "Show quality zones",
+      "showFlaws": "Show flaws",
+      "showArrows": "Show backbone and stretch arrows",
+      "noPin": "No-pin marking hints",
+      "noPinHelp": "Leather is not pinned: weight the piece, then mark corners with an awl or silver pen at the crosses.",
+      "noWarnings": "No piece is on an avoid zone or a flaw.",
+      "pieceHidden": "This piece is hidden in the finished item (flaws marked ok are allowed)"
+    },
+    "stitch": {
+      "title": "Hand stitching",
+      "help": "Projects a stitch line inset from each edge of every piece, with holes at your pricking-iron pitch along each edge. Distances are true on the table.",
+      "show": "Show stitch line and holes",
+      "inset": "Inset from edge (mm)",
+      "pitch": "Hole pitch (mm)",
+      "fit": "Holes along an edge",
+      "fitEven": "Adjust pitch slightly so holes land on the corners",
+      "fitExact": "Exact pitch, shorter last gap",
+      "pieceOn": "Stitching on this piece"
+    },
+    "quilt": {
+      "title": "Quilting",
+      "help": "Cut sizes include the seam allowance. Pieces are added as dimension pieces named after their fabric, so the cutting list and yardage follow.",
+      "unit": "Units",
+      "allowance": "Seam allowance ({unit})",
+      "wof": "Usable fabric width ({unit})",
+      "waste": "Waste %",
+      "units": "Block and unit library",
+      "unitType": "Unit",
+      "kind": {
+        "square": "Squares",
+        "hst": "Half-square triangles",
+        "qst": "Quarter-square triangles",
+        "geese": "Flying geese",
+        "strips": "Strips with sub-cuts"
+      },
+      "kindHelp": {
+        "square": "Finished size plus two seam allowances.",
+        "hst": "Two at a time: cut squares 7/8 in bigger than finished (at 1/4 in), sew each side of the diagonal, cut and trim.",
+        "qst": "Four at a time: cut squares 1 1/4 in bigger than the finished long edge (at 1/4 in), cut on both diagonals.",
+        "geese": "Finished height (width is twice the height). One rectangle and two squares per unit, stitch-and-flip.",
+        "strips": "Cut strips across the fabric width, then sub-cut them into pieces."
+      },
+      "finished": "Finished size ({unit})",
+      "stripWidth": "Strip cut width ({unit})",
+      "subLength": "Sub-cut length ({unit})",
+      "count": "How many",
+      "fabricA": "Fabric A",
+      "fabricB": "Fabric B",
+      "fabricDefaultA": "Fabric A",
+      "fabricDefaultB": "Fabric B",
+      "cutLine": "Cut {count} x {name}, {size} ({fabric})",
+      "yields": "Makes {count} units",
+      "tooLong": "The sub-cut is longer than the fabric width.",
+      "add": "Add pieces and cut list",
+      "added": "Added {count} piece(s) making {yields} units.",
+      "fussyTitle": "Fussy-cut window",
+      "fussyHelp": "A square outline (with seam allowance) with a crosshair to centre a motif, and a dashed line for the finished size. Set the number of copies for identical motifs.",
+      "fussyAdd": "Add fussy-cut window",
+      "repeatTitle": "Cut N identical",
+      "repeatHelp": "Sets the selected piece to N identical copies.",
+      "repeatApply": "Cut {count} identical",
+      "rotaryTitle": "Rotary-cut lists",
+      "rotaryEmpty": "Adding a unit creates its cutting steps here.",
+      "step": {
+        "cutSquares": "Cut {count} squares {size} from {fabric}.",
+        "cutRects": "Cut {count} rectangles {width} x {height} from {fabric}.",
+        "cutStrips": "Cut {count} strips {width} wide across the fabric width from {fabric}.",
+        "subCut": "Sub-cut each strip into {per} pieces {width} x {length}.",
+        "hstSew": "Mark a diagonal on one square of each pair, put right sides together, sew {allowance} each side of the line, cut on the line.",
+        "qstSew": "Pair squares right sides together, sew a diagonal seam {allowance} each side, cut, then sew pairs and cut again on the other diagonal.",
+        "trim": "Press and trim each unit to {size}.",
+        "gooseSew": "Stitch and flip a square to each end of the rectangle, trim the corners to the allowance and press.",
+        "surplus": "{count} spare pieces."
+      },
+      "yardageTitle": "Yardage per fabric",
+      "yardageHelp": "From all pieces, cut in strips across the fabric width, plus {waste}% waste, rounded up to 1/8 yd (0.1 m).",
+      "yardageEmpty": "No pieces yet.",
+      "yards": "{value} yd",
+      "metres": "{value} m",
+      "exceeds": "Warning: a piece is wider than the fabric in both directions."
+    },
+    "foam": {
+      "title": "Cosplay / foam",
+      "help": "Annotate bevel angles along edges, shown on the projection such as 45 degrees with an arrow. The arrow points up-right when the cut face leans away from the piece and up-left when it leans under.",
+      "thickness": "Material thickness (mm)",
+      "thicknessNote": "Thickness compensation (CAL-07) is not available on this branch yet. The thickness is stored for it and used here only to show the bevel setback.",
+      "showBevels": "Show bevel annotations",
+      "edges": "{count} edges",
+      "edge": "Edge number",
+      "angle": "Angle from vertical",
+      "direction": "Cut face leans",
+      "dirOut": "away from the piece",
+      "dirIn": "under the piece",
+      "setEdge": "Set edge",
+      "setAll": "Set all edges",
+      "clear": "Clear bevels",
+      "edgeItem": "Edge {edge}",
+      "bevelCount": "{count} edges bevelled:",
+      "mirror": "Make mirrored L and R copies",
+      "mirrorHelp": "Tags this piece L and adds a mirrored copy tagged R beside it."
+    },
+    "costume": {
+      "title": "Costume shop",
+      "help": "Put a performer on each piece. Their name is projected on the piece label, and the filter shows one performer's pieces only.",
+      "filter": "Show pieces for",
+      "all": "All performers",
+      "unassigned": "No performer",
+      "addPerformer": "Add performer",
+      "performer": "Performer for this piece",
+      "periodNote": "Period pattern note for this piece",
+      "periodPlaceholder": "e.g. Patterns of Fashion 1, p. 34",
+      "projectNote": "Period pattern note for the project",
+      "projectNotePlaceholder": "Source, year, adjustments",
+      "recutReason": "Reason for re-cut (optional)",
+      "recutHelp": "Re-cut resets the cut marks of one piece, adds a dated note and brings it to the middle of the table.",
+      "recut": "Re-cut",
+      "noPieces": "No pieces for this performer."
     }
   }
 }

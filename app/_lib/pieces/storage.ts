@@ -15,6 +15,7 @@ import {
   MirrorRule,
   Nap,
   Piece,
+  PieceNiche,
   Pt,
   PtLine,
   ShapeSpec,
@@ -313,6 +314,7 @@ export function sanitizePiece(v: any): Piece | null {
     notes: str(v.notes),
     ...sanitizeMarkingState(v),
     ...(typeof v.recutOf === "string" ? { recutOf: v.recutOf } : {}),
+    ...(sanitizeNiche(v.niche) ? { niche: sanitizeNiche(v.niche) } : {}),
     createdAt: num(v.createdAt, 0),
     ...optionalExtensions(v),
   };
@@ -349,6 +351,40 @@ function optionalExtensions(v: any): Partial<Piece> {
     (derived ? undefined : sanitizeGenerated(v.derived));
   if (generated) out.generated = generated;
   return out;
+}
+
+/** Defensive parse of the optional niche-mode data. */
+export function sanitizeNiche(v: any): PieceNiche | undefined {
+  if (!v || typeof v !== "object") return undefined;
+  const n: PieceNiche = {};
+  if (str(v.performer).trim()) n.performer = str(v.performer).trim();
+  if (str(v.periodNote)) n.periodNote = str(v.periodNote);
+  if (v.side === "L" || v.side === "R") n.side = v.side;
+  if (str(v.pairId)) n.pairId = str(v.pairId);
+  if (Array.isArray(v.bevels)) {
+    n.bevels = v.bevels
+      .filter(
+        (b: any) =>
+          b &&
+          Number.isInteger(b.edge) &&
+          b.edge >= 0 &&
+          Number.isFinite(b.deg) &&
+          b.deg > 0 &&
+          b.deg < 90,
+      )
+      .map((b: any) => ({
+        edge: b.edge,
+        deg: b.deg,
+        dir: b.dir === "in" ? "in" : "out",
+      }));
+  }
+  if (v.crosshair === true) n.crosshair = true;
+  if (typeof v.finishedSize === "number" && v.finishedSize > 0)
+    n.finishedSize = v.finishedSize;
+  if (v.hidden === true) n.hidden = true;
+  if (typeof v.stitch === "boolean") n.stitch = v.stitch;
+  if (Number.isInteger(v.recuts) && v.recuts > 0) n.recuts = v.recuts;
+  return Object.keys(n).length ? n : undefined;
 }
 
 // ---------------------------------------------------------------------------

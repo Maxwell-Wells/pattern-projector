@@ -190,3 +190,7 @@ Shortcuts are ignored while typing in a text field.
 ## Alterations, marks and derived pieces
 
 `Piece.alteration` holds `{base, ops, cursor, links}`: `base` is the untouched original snapshot, `ops` the ordered alterations and `cursor` how many are applied. The piece's own `outline`, `marks`, `grainline` and `foldLine` always hold the current result; undo/redo move the cursor and replay from `base`. `Piece.marks` (notch, point, line, dart, gap, gather) travel with the geometry, `reviewFlags` record related pieces needing review, and `derived` marks graded, blended or proportional-approximation pieces. Pure geometry lives in `app/_lib/pieces/alter/`. Raster pieces that are altered or derived render as vector outlines. localStorage keys: `alterationRecipes`, `measurementProfiles`, `sizeCharts` (global) and `seamPairs:`, `muslin:`, `gradeRules:` (per file).
+
+## Niche modes
+
+`app/_lib/niche/` (pure, tested) and `app/_hooks/use-niche.tsx` (`useNiche()`, inside `PiecesNicheProvider`) build on pieces. `Piece.niche?` holds optional per-piece data (performer, period note, L/R side, bevels, fussy-cut crosshair, hidden, stitch, re-cuts). Physical things on the table (fabric outline, zones, flaws, arrows) are stored per file in `niche:${fileName}` in table px and drawn through the inverse of the whole-page transform; mode settings are global in `nicheModeSettings`.

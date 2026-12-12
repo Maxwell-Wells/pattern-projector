@@ -59,6 +59,7 @@ function usesRaster(piece: Piece): boolean {
     !isGeometryAltered(piece)
   );
 }
+import { useOptionalNiche } from "@/_hooks/use-niche";
 
 const SELECT_COLOR = "#9333ea";
 const MAX_PIECE_CANVAS_AREA = 4_000_000;
@@ -202,6 +203,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
   const t = usePiecesT();
   const seams = useOptionalSeams();
   const marking = useOptionalMarking();
+  const niche = useOptionalNiche();
   const stroke = strokeColor(theme);
   const fill = fillColor(theme);
   const ppi = CSS_PIXELS_PER_INCH;
@@ -222,6 +224,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
         return null;
       // Single-piece re-cut (AFT-03): show only the re-cut copy.
       if (recutActive && !piece.recutOf) return null;
+      if (niche && !niche.isVisible(piece)) return null;
       // Marking mode (MARK-01): cut pieces and the selected piece show only
       // their markings; wrong-side marking mirrors them (MARK-02).
       const marks = !!marking?.active && (isCurrent || isPieceFullyCut(piece));

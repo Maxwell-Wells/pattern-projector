@@ -143,6 +143,30 @@ export interface Placement {
   mirrored: boolean;
 }
 
+/** Optional per-piece data added by the niche modes. */
+export interface PieceNiche {
+  /** Performer the piece is cut for (costume shop). */
+  performer?: string;
+  /** Period-pattern note, e.g. "Patterns of Fashion 1, p. 34". */
+  periodNote?: string;
+  /** Left/right tag of a mirrored armour pair. */
+  side?: "L" | "R";
+  /** Links the two pieces of a pair. */
+  pairId?: string;
+  /** Per-edge bevel angles (foam). */
+  bevels?: { edge: number; deg: number; dir: "out" | "in" }[];
+  /** Fussy-cut window: draw a centring crosshair. */
+  crosshair?: boolean;
+  /** Fussy-cut window: finished square side (pt), drawn dashed inside. */
+  finishedSize?: number;
+  /** Leather: piece is hidden in the finished item, so marked flaws are ok. */
+  hidden?: boolean;
+  /** Leather: show stitch line and holes on this piece (default: all pieces). */
+  stitch?: boolean;
+  /** Number of times the piece was re-cut for alterations. */
+  recuts?: number;
+}
+
 export interface Piece {
   id: string;
   source: PieceSource;
@@ -187,6 +211,8 @@ export interface Piece {
   markingsDone?: string[];
   /** The piece was turned over for wrong-side marking (MARK-02). */
   wrongSide?: boolean;
+  /** Optional data added by the niche modes (leather, quilting, foam, costume). */
+  niche?: PieceNiche;
 
   /** Creation time, ms since epoch. */
   createdAt: number;

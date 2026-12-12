@@ -54,6 +54,8 @@ export function labelLines(
 ): string[] {
   const lines = [pieceTitle(t, piece).toLocaleUpperCase()];
   if (piece.size.trim()) lines.push(t("sizeN", { size: piece.size.trim() }));
+  if (piece.niche?.performer)
+    lines.push(t("forPerformer", { name: piece.niche.performer }));
   for (const c of piece.cuts) {
     const done = cutCount(c);
     lines.push(

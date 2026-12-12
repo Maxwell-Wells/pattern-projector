@@ -116,6 +116,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keyboard focus is always visible; tooltips also appear on keyboard focus
 - The operating system's reduce-motion setting is respected
 
+- Modes menu with optional tool sets built on pattern pieces: leather (quality zones, flaws, backbone/stretch arrows, no-pin hints, warnings for pieces on avoid zones or flaws, hand-stitching line and holes at a chosen pitch), fabric outline capture (trace a hide or remnant by tapping, saved per project, pieces outside it are reported), quilting (square, HST, QST, flying geese and strip-set cut sizes with 1/4 in allowance, fussy-cut windows, cut N identical, rotary-cut lists, yardage per fabric), cosplay/foam (per-edge bevel annotations, material thickness, mirrored L/R copies) and costume shop (performer names on labels, performer filter, single-piece re-cut, period-pattern notes)
+
 ### Fixed
 
 - Line tool lines are saved per file and restored when the file is reopened (they were lost on reload)

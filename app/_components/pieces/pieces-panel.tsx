@@ -38,6 +38,9 @@ import { materialName, pieceTitle, usePiecesT, PiecesT } from "./piece-text";
 import { AllowancePanel, DerivePanel, TruingPanel } from "./seam-panel";
 import AlterPanel from "./alter/alter-panel";
 import SizingPanel from "./alter/sizing-panel";
+import { useOptionalNiche } from "@/_hooks/use-niche";
+import { matchesPerformer } from "@/_lib/niche";
+import { useRecut } from "@/_components/niche/costume-section";
 
 const inputClass =
   "p-1.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-2 focus:outline-none focus:ring-blue-300 dark:bg-black dark:border-gray-600 dark:text-white w-full";
@@ -165,7 +168,10 @@ export default function PiecesPanel() {
 
 function PieceList({ t }: { t: PiecesT }) {
   const pieces = usePieces();
+  const niche = useOptionalNiche();
+  const recut = useRecut();
   const { selected } = pieces;
+  const costume = niche?.settings.modes.costume === true;
   if (pieces.pieces.length === 0) {
     return (
       <p className="text-xs text-gray-600 dark:text-gray-300">{t("empty")}</p>
@@ -176,6 +182,11 @@ function PieceList({ t }: { t: PiecesT }) {
       <ol className="flex flex-col gap-0.5">
         {pieces.pieces.map((p, i) => {
           const { cut, total } = pieceCutTotals(p);
+          if (
+            costume &&
+            !matchesPerformer(p, niche?.doc.performerFilter ?? null)
+          )
+            return null;
           return (
             <li
               key={p.id}
@@ -188,7 +199,20 @@ function PieceList({ t }: { t: PiecesT }) {
               >
                 {pieceTitle(t, p)}
                 {!p.grainline && <span title={t("noGrainline")}> ⚠</span>}
+                {costume && p.niche?.performer && (
+                  <span className="text-xs"> · {p.niche.performer}</span>
+                )}
               </button>
+              {costume && (
+                <button
+                  type="button"
+                  className={buttonClass}
+                  title={t("recutTitle")}
+                  onClick={() => recut(p.id)}
+                >
+                  {t("recut")}
+                </button>
+              )}
               <span className="text-xs tabular-nums">
                 {cut}/{total}
               </span>

@@ -28,6 +28,7 @@ import CheckIcon from "@/_icons/check-icon";
 import PiecesIcon from "@/_icons/pieces-icon";
 import FabricLayoutIcon from "@/_icons/fabric-layout-icon";
 import FolderIcon from "@/_icons/folder-icon";
+import ModesIcon from "@/_icons/modes-icon";
 import DeleteIcon from "@/_icons/delete-icon";
 import RotateToHorizontalIcon from "@/_icons/rotate-to-horizontal";
 import KeyboardArrowLeftIcon from "@/_icons/keyboard-arrow-left";
@@ -408,6 +409,13 @@ export default function Home() {
             title={t("project.projects.title")}
           >
             {t("project.projects.description")}
+          </Definition>
+
+          <Definition
+            icon={<ModesIcon ariaLabel="" />}
+            title={t("project.modes.title")}
+          >
+            {t("project.modes.description")}
           </Definition>
         </dl>
 

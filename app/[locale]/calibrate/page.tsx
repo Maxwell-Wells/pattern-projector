@@ -141,7 +141,8 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
-import { PiecesProvider } from "@/_hooks/use-pieces";
+import { PiecesNicheProvider } from "@/_hooks/use-niche";
+import NicheLayer from "@/_components/niche/niche-layer";
 import MarkingBar from "@/_components/pieces/marking-bar";
 import PieceSource from "@/_components/pieces/piece-source";
 import PiecesLayer from "@/_components/pieces/pieces-layer";
@@ -1777,7 +1778,7 @@ export default function Page() {
                   layoutHeight={layoutHeight}
                   paused={zoomedOut || magnifying}
                 >
-                  <PiecesProvider
+                  <PiecesNicheProvider
                     fileName={file?.name ?? "default"}
                     patternScale={patternScaleFactor}
                     layoutSignature={pieceLayoutSignature}
@@ -1956,7 +1957,12 @@ export default function Page() {
                                     theme={displaySettings.theme}
                                   />
                                 ) : (
-                                  <PiecesLayer theme={displaySettings.theme} />
+                                  <>
+                                    <PiecesLayer
+                                      theme={displaySettings.theme}
+                                    />
+                                    <NicheLayer theme={displaySettings.theme} />
+                                  </>
                                 )}
                               </Draggable>
                             </LayoutInteraction>
@@ -2449,7 +2455,7 @@ export default function Page() {
                         {!isCalibrating && file !== null && <LayoutPlanner />}
                       </ProjectProvider>
                     </LayoutProvider>
-                  </PiecesProvider>
+                  </PiecesNicheProvider>
                 </FabricProvider>
               </Transformable>
             </TileAssemblyProvider>

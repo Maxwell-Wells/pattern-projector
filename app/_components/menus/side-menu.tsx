@@ -32,6 +32,8 @@ import ProjectPanel from "@/_components/projects/project-panel";
 import FolderIcon from "@/_icons/folder-icon";
 import ExportPanel from "@/_components/menus/export-panel";
 import DownloadIcon from "@/_icons/download-icon";
+import ModesIcon from "@/_icons/modes-icon";
+import ModesPanel from "@/_components/niche/modes-panel";
 
 export default function SideMenu({
   menuStates,
@@ -76,6 +78,7 @@ export default function SideMenu({
   const lt = useTranslations("Layout");
   const pj = useTranslations("Projects");
   const ex = useTranslations("Export");
+  const nm = useTranslations("Niche");
 
   const numberOfLayers = Object.entries(layers).length;
   const disableStitchMenu =
@@ -137,6 +140,11 @@ export default function SideMenu({
       menu: SideMenuType.export,
       label: menuStates.export ? ex("hide") : ex("show"),
       icon: <DownloadIcon ariaLabel="" />,
+    },
+    {
+      menu: SideMenuType.modes,
+      label: menuStates.modes ? nm("hide") : nm("show"),
+      icon: <ModesIcon ariaLabel="" />,
     },
     {
       menu: SideMenuType.scale,
@@ -206,6 +214,7 @@ export default function SideMenu({
       {menuStates.pieces && <PiecesPanel />}
       {menuStates.layout && <LayoutPanel />}
       {menuStates.project && <ProjectPanel />}
+      {menuStates.modes && <ModesPanel />}
       {menuStates.export && (
         <ExportPanel
           file={file}
