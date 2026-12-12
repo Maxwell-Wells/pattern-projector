@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Focus mode (F) with next/previous piece in cutting order (PageDown/N, PageUp/B) that brings the piece to the centre with its grain aligned
 - Shortcuts for the selected piece: X mark cut, U undo cut, [ ] rotate, Shift+H/Shift+V flip, G align grain, arrow keys nudge, Escape deselect
 
+- Modes menu with optional tool sets built on pattern pieces: leather (quality zones, flaws, backbone/stretch arrows, no-pin hints, warnings for pieces on avoid zones or flaws, hand-stitching line and holes at a chosen pitch), fabric outline capture (trace a hide or remnant by tapping, saved per project, pieces outside it are reported), quilting (square, HST, QST, flying geese and strip-set cut sizes with 1/4 in allowance, fussy-cut windows, cut N identical, rotary-cut lists, yardage per fabric), cosplay/foam (per-edge bevel annotations, material thickness, mirrored L/R copies) and costume shop (performer names on labels, performer filter, single-piece re-cut, period-pattern notes)
+
 ### Fixed
 
 - Keyboard shortcuts no longer fire while typing in a text field

@@ -166,3 +166,7 @@ Shortcuts are ignored while typing in a text field.
 - Pieces spanning two pages work when the pages are stitched, because detection runs on the stitched layout. There is no separate joining tool.
 - Zoom-out (Z) frames the page layout, not pieces moved far outside it.
 - Bias strips are a single strip. Total-length and join calculation is left to a later branch.
+
+## Niche modes
+
+`app/_lib/niche/` (pure, tested) and `app/_hooks/use-niche.tsx` (`useNiche()`, inside `PiecesNicheProvider`) build on pieces. `Piece.niche?` holds optional per-piece data (performer, period note, L/R side, bevels, fussy-cut crosshair, hidden, stitch, re-cuts). Physical things on the table (fabric outline, zones, flaws, arrows) are stored per file in `niche:${fileName}` in table px and drawn through the inverse of the whole-page transform; mode settings are global in `nicheModeSettings`.
