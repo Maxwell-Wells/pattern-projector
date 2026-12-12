@@ -75,7 +75,11 @@ export function mapMark(m: Mark, f: (p: Pt) => Pt): Mark {
 function rotAbout(h: Pt, rad: number): Affine {
   const c = Math.cos(rad);
   const s = Math.sin(rad);
-  return compose(translation(h.x, h.y), [c, s, -s, c, 0, 0], translation(-h.x, -h.y));
+  return compose(
+    translation(h.x, h.y),
+    [c, s, -s, c, 0, 0],
+    translation(-h.x, -h.y),
+  );
 }
 
 function isIdentity(m: Affine): boolean {
@@ -150,7 +154,10 @@ function applySlash(
   if (movedSign === 0) return fail("sideAmbiguous");
   const dir = unit(sub(f.pt, e.pt));
   const proj = (p: Pt) =>
-    add(e.pt, mul(dir, Math.max(0, Math.min(dist(e.pt, f.pt), dot(sub(p, e.pt), dir)))));
+    add(
+      e.pt,
+      mul(dir, Math.max(0, Math.min(dist(e.pt, f.pt), dot(sub(p, e.pt), dir)))),
+    );
   const hinge = proj(op.h);
   const start = proj(op.s);
   const meas = proj(op.measure ?? start);
@@ -168,22 +175,29 @@ function applySlash(
   const grainRegion =
     gm === null ? null : sideOf(e.pt, f.pt, gm) === movedSign ? 1 : 0;
   const motions = normalizeMotions(M, grainRegion);
-  const region = (p: Pt): 0 | 1 => (sideOf(e.pt, f.pt, p) === movedSign ? 1 : 0);
+  const region = (p: Pt): 0 | 1 =>
+    sideOf(e.pt, f.pt, p) === movedSign ? 1 : 0;
   const mover = (p: Pt) => apply(motions[region(p)], p);
 
   const { ef, fe } = splitChains(poly, e, f);
   const movedIsEf = chainSide(ef, e.pt, f.pt) === movedSign;
   const fixedChain = movedIsEf ? fe : ef;
   const movedChain = movedIsEf ? ef : fe;
+  const farIsF = dist(start, f.pt) > dist(start, e.pt);
+  const movedMapped = movedChain.map((p) => apply(motions[1], p));
+  // The end of the cut beyond the hinge stays attached: pin it in place.
+  const pinFirst = movedIsEf ? !farIsF : farIsF;
+  const pinIdx = pinFirst ? 0 : movedMapped.length - 1;
+  movedMapped[pinIdx] = apply(motions[0], movedChain[pinIdx]);
   const outline = assemble(
     fixedChain.map((p) => apply(motions[0], p)),
-    movedChain.map((p) => apply(motions[1], p)),
+    movedMapped,
     op.trueDist ?? 0,
   );
   const notes: string[] = [];
   if (r > 0 && dist(hinge, e.pt) > 1e-3 && dist(hinge, f.pt) > 1e-3) {
     // Hinge inside the piece: material beyond it is not cut.
-    const far = dist(hinge, f.pt) > dist(hinge, e.pt) ? f.pt : e.pt;
+    const far = dist(start, f.pt) > dist(start, e.pt) ? f.pt : e.pt;
     const slip = dist(apply(motions[0], far), apply(motions[1], far));
     if (slip > g * 0.25) notes.push("hingeInside");
   }
@@ -256,7 +270,8 @@ function applyParallel(
   const c1 = splitChains(poly, e, f);
   const fixedChain = chainSide(c1.ef, e.pt, f.pt) === movedSign ? c1.fe : c1.ef;
   const c2 = splitChains(poly, e2, f2);
-  const movedChain = chainSide(c2.ef, e2.pt, f2.pt) === movedSign ? c2.ef : c2.fe;
+  const movedChain =
+    chainSide(c2.ef, e2.pt, f2.pt) === movedSign ? c2.ef : c2.fe;
   const back = translation(-n.x * d, -n.y * d);
   const M = back;
   const grainRegion =
@@ -310,11 +325,17 @@ function applyReshape(
   const idx = (p: BoundaryPos) => (p.t > 0.5 ? (p.edge + 1) % n : p.edge);
   let iA = idx(pA);
   let iB = idx(pB);
-  const fwd = chainLength(chainBetween(dense, { ...pA, edge: iA, t: 0 }, { ...pB, edge: iB, t: 0 }));
+  const fwd = chainLength(
+    chainBetween(dense, { ...pA, edge: iA, t: 0 }, { ...pB, edge: iB, t: 0 }),
+  );
   const total = perimeter(dense);
   let aAmt = op.amountA;
   let bAmt = op.amountB;
-  const useForward = op.longArc ? fwd < total / 2 ? false : true : fwd <= total / 2;
+  const useForward = op.longArc
+    ? fwd < total / 2
+      ? false
+      : true
+    : fwd <= total / 2;
   if (!useForward) {
     [iA, iB] = [iB, iA];
     [aAmt, bAmt] = [bAmt, aAmt];
@@ -348,7 +369,8 @@ function applyReshape(
       const dB = cum[i] - L;
       const dA = total - cum[i];
       if (dB <= dA) {
-        if (dB < op.blend) amt = bAmt * 0.5 * (1 + Math.cos((Math.PI * dB) / op.blend));
+        if (dB < op.blend)
+          amt = bAmt * 0.5 * (1 + Math.cos((Math.PI * dB) / op.blend));
       } else if (dA < op.blend) {
         amt = aAmt * 0.5 * (1 + Math.cos((Math.PI * dA) / op.blend));
       }
@@ -428,7 +450,11 @@ function applyDartMove(
   const bToA = chainLength(cyc(poly, ib, ia));
   const [i1, i2] = aToB <= bToA ? [ia, ib] : [ib, ia];
   const mouth = cyc(poly, i1, i2);
-  if (mouth.some((_, k) => (i1 + k) % poly.length === iN && iN !== i1 && iN !== i2)) {
+  if (
+    mouth.some(
+      (_, k) => (i1 + k) % poly.length === iN && iN !== i1 && iN !== i2,
+    )
+  ) {
     return fail("targetInDart");
   }
   if (iN === i1 || iN === i2) return fail("targetInDart");
@@ -467,7 +493,10 @@ function applyDartMove(
   const m0: Affine = yMoves ? IDENTITY : rotAbout(P, -theta); // X region
   const mY: Affine = yMoves ? rotAbout(P, theta) : IDENTITY;
   const mover = (q: Pt) => apply(inY(q) ? mY : m0, q);
-  const outline = [...X.map((p) => apply(m0, p)), ...Y.slice(1).map((p) => apply(mY, p))];
+  const outline = [
+    ...X.map((p) => apply(m0, p)),
+    ...Y.map((p) => apply(mY, p)),
+  ];
   const N = poly[iN];
   const newA = apply(m0, N);
   const newB = apply(mY, N);

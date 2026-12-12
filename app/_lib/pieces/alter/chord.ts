@@ -250,8 +250,6 @@ export function trimStart(chain: Pt[], d: number): Pt[] {
   return trimEnd(chain.slice().reverse(), d).reverse();
 }
 
-const MAX_SEARCH = 12;
-
 /**
  * Resolve the joint between the end of chain `a` and the start of chain `b`:
  *  - if the end segments cross (an overlap, e.g. a wedge taken out), both are
@@ -265,21 +263,24 @@ export function joinPair(
   a: Pt[],
   b: Pt[],
   trueDist = 0,
+  avoid: Pt[] = [],
 ): { tail: Pt[]; head: Pt[] } {
   let tail = a;
   let head = b;
-  outer: for (
-    let i = a.length - 2;
-    i >= Math.max(0, a.length - MAX_SEARCH);
-    i--
-  ) {
-    for (let j = 0; j < Math.min(b.length - 1, MAX_SEARCH); j++) {
+  const la = chainLength(a);
+  const lb = chainLength(b);
+  outer: for (let i = a.length - 2; i >= 0; i--) {
+    for (let j = 0; j < b.length - 1; j++) {
       const x = segIntersect(a[i], a[i + 1], b[j], b[j + 1]);
-      if (x) {
-        tail = [...a.slice(0, i + 1), x.pt];
-        head = [x.pt, ...b.slice(j + 1)];
-        break outer;
-      }
+      if (!x) continue;
+      // Only crossings near this joint count, not the one at the other end.
+      const da = dist(x.pt, a[a.length - 1]);
+      const db = dist(x.pt, b[0]);
+      if (da > la * 0.5 || db > lb * 0.5) continue;
+      if (avoid.some((q) => dist(q, x.pt) < 1e-6)) continue;
+      tail = [...a.slice(0, i + 1), x.pt];
+      head = [x.pt, ...b.slice(j + 1)];
+      break outer;
     }
   }
   if (trueDist > 0) {
@@ -300,8 +301,12 @@ export function joinChains(a: Pt[], b: Pt[], trueDist = 0): Pt[] {
  * moved chain's end meets the fixed chain's start.
  */
 export function assemble(fixed: Pt[], moved: Pt[], trueDist = 0): Pt[] {
-  const j1 = joinPair(fixed, moved, trueDist);
-  const j2 = joinPair(j1.head, j1.tail, trueDist);
+  const f0 = fixed[0];
+  const fEnd = fixed[fixed.length - 1];
+  const m0 = moved[0];
+  const mEnd = moved[moved.length - 1];
+  const j1 = joinPair(fixed, moved, trueDist, [mEnd, f0]);
+  const j2 = joinPair(j1.head, j1.tail, trueDist, [fEnd, m0]);
   return cleanPolygon([...j2.head, ...j2.tail]);
 }
 
@@ -336,7 +341,11 @@ export function densify(poly: Pt[], maxSeg: number): Pt[] {
 }
 
 /** Arc length along the (closed) outline from one position forward to another. */
-export function arcBetween(poly: Pt[], from: BoundaryPos, to: BoundaryPos): number {
+export function arcBetween(
+  poly: Pt[],
+  from: BoundaryPos,
+  to: BoundaryPos,
+): number {
   return chainLength(chainBetween(poly, from, to));
 }
 
