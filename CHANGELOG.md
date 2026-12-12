@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Camera tools (on-device, images never leave the browser): camera-assisted calibration with printable fiducial markers (or clicked mat corners), projected dot sequence, honest accuracy report in mm, reviewable and editable corners with restore of the previous ones
+- Calibration drift check: reference marker frame stored after calibration, "Check drift" with movement in mm, optional passive idle check with a non-modal warning, and a projector check with a quick re-registration proposal
+- Fabric-adaptive line colour suggestion from a camera sample (white, green, yellow, cyan, magenta, red)
+- Fabric sticker tracking with an explicit "Re-align now" (never moves the projection by itself)
+- Projected table buttons pressed by holding a hand over them for one second
+
 ## [1.3.0] - 2025-06-25
 
 ### Added

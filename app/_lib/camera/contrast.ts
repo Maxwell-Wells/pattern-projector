@@ -167,13 +167,22 @@ export function suggestLineColour(sample: FabricSample): ContrastSuggestion {
 }
 
 /**
- * CSS filter that turns the page's black-on-white pattern into the coloured
- * line on black, like the existing Green theme does. White is a plain invert.
- * Sepia(100%) saturate(300%) lands at roughly 40 degrees of hue.
+ * CSS filters that turn the page's black-on-white pattern into a coloured line
+ * on black, like the Dark theme but tinted. The values were tuned by rendering
+ * a white pixel through each filter in Chromium and checking it lands on the
+ * pure colour (the existing Green theme's sepia recipe only gives a pale tint).
  */
+const FILTERS: Record<LineColourName, string> = {
+  white: "invert(1)",
+  yellow: "invert(1) sepia(1) saturate(10000%) hue-rotate(0deg)",
+  cyan: "invert(1) sepia(1) saturate(10000%) hue-rotate(100deg)",
+  green:
+    "invert(1) sepia(1) saturate(10000%) hue-rotate(15deg) brightness(0.6) contrast(100)",
+  magenta:
+    "invert(1) sepia(1) saturate(10000%) hue-rotate(190deg) brightness(0.6) contrast(100)",
+  red: "invert(1) sepia(1) saturate(10000%) hue-rotate(285deg) brightness(0.6) contrast(100)",
+};
+
 export function lineColourFilter(colour: LineColourName): string {
-  if (colour === "white") return "invert(1)";
-  const hue = LINE_COLOURS[colour].hue;
-  const rotate = ((hue - 40) % 360 + 360) % 360;
-  return `invert(1) sepia(100%) saturate(300%) hue-rotate(${rotate}deg)`;
+  return FILTERS[colour];
 }

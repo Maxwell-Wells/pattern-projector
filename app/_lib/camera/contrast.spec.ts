@@ -54,6 +54,6 @@ describe("DISP-03 contrast", () => {
 
   it("produces css filters", () => {
     expect(lineColourFilter("white")).toBe("invert(1)");
-    expect(lineColourFilter("green")).toContain("hue-rotate(80deg)");
+    expect(lineColourFilter("green")).toContain("hue-rotate(15deg)");
   });
 });
