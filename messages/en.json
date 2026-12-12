@@ -337,5 +337,11 @@
   "PdfViewer": {
     "error": "Failed to load pattern",
     "noData": "Press the \"Open\" button to load a pattern"
+  },
+  "VideoEmbed": {
+    "title": "YouTube video player",
+    "play": "▶ Play video",
+    "notice": "Playing loads the video from YouTube.",
+    "openOnYouTube": "Open on YouTube"
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import VideoEmbed from "@/_components/video-embed";
 import { useMessages, useTranslations } from "next-intl";
 
 import FullScreenIcon from "@/_icons/full-screen-icon";
@@ -91,15 +92,10 @@ export default function Home() {
             ),
           })}
         </p>
-        <div className="aspect-w-16 aspect-h-9">
-          <iframe
-            src={t("youTubeSrc")}
-            title="YouTube video player"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          ></iframe>
-        </div>
+        <VideoEmbed
+          src={t("youTubeSrc")}
+          watchUrl="https://www.youtube.com/playlist?list=PLz35rzAwtPHC0IvLaBdWZWaYQxcr4sMlr"
+        />
         <a href="#requirements">
           <h2 id="requirements">{t("requirements.title")} #</h2>
         </a>
@@ -123,15 +119,10 @@ export default function Home() {
         <a href="#calibration">
           <h2 id="calibration">{t("calibration.title")} #</h2>
         </a>
-        <div className="aspect-w-16 aspect-h-9">
-          <iframe
-            width="560"
-            height="315"
-            src="https://www.youtube.com/embed/EonY04Uu6gI?si=KcOn05_Cx4QZtUcF"
-            title="YouTube video player"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          ></iframe>
-        </div>
+        <VideoEmbed
+          src="https://www.youtube.com/embed/EonY04Uu6gI"
+          watchUrl="https://www.youtube.com/watch?v=EonY04Uu6gI"
+        />
         <ol>
           <li>
             {t.rich("faq.saveAsApp.answer", {
@@ -483,17 +474,6 @@ export default function Home() {
           {t("contact")}
         </a>
       </footer>
-      <script
-        data-name="BMC-Widget"
-        data-cfasync="false"
-        src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
-        data-id="patternprojector"
-        data-description="Support me on Buy me a coffee!"
-        data-color="#BD5FFF"
-        data-position="Right"
-        data-x_margin="18"
-        data-y_margin="18"
-      ></script>
     </main>
   );
 }
