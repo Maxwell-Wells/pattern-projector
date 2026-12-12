@@ -67,9 +67,9 @@ export interface OffsetOptions {
 const EPS = 1e-9;
 /** Tracing noise removed before offsetting, in pt (≈ 0.26 mm). */
 export const NOISE = 0.75;
-/** Traced corners are rounded by about a line width; ignore vertices this
- * close to an edge's corners (pt, ≈ 1 mm). */
-export const CORNER_ROUNDING = 3;
+/** Traced corners are rounded and jagged over about two line widths; ignore vertices this
+ * close to an edge's corners (pt, ≈ 2 mm). */
+export const CORNER_ROUNDING = 6;
 
 /**
  * Prepare an edge for offsetting: drop tracing noise and the few vertices

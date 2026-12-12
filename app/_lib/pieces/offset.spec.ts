@@ -27,6 +27,24 @@ const square: Pt[] = [
 const all = (n: number, w: number, extra = {}) =>
   Array.from({ length: n }, () => ({ width: w, ...extra }));
 
+function distToPoly(p: Pt, poly: Pt[]): number {
+  return Math.min(
+    ...poly.map((a, i) => {
+      const b = poly[(i + 1) % poly.length];
+      const abx = b.x - a.x;
+      const aby = b.y - a.y;
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((p.x - a.x) * abx + (p.y - a.y) * aby) / (abx * abx + aby * aby),
+        ),
+      );
+      return Math.hypot(p.x - a.x - abx * t, p.y - a.y - aby * t);
+    }),
+  );
+}
+
 function hasSelfIntersection(poly: Pt[]): boolean {
   const n = poly.length;
   for (let i = 0; i < n; i++)
@@ -294,24 +312,55 @@ describe("traced outlines", () => {
     const r = offsetOutline(shape, cs, all(4, 20));
     const ideal = offsetOutline(clean, [0, 1, 2, 3], all(4, 20)).polygon;
     // Every point is within 1.5 pt of the ideal cut line.
-    const distToPoly = (p: Pt, poly: Pt[]) =>
-      Math.min(
-        ...poly.map((a, i) => {
-          const b = poly[(i + 1) % poly.length];
-          const abx = b.x - a.x;
-          const aby = b.y - a.y;
-          const t = Math.max(
-            0,
-            Math.min(
-              1,
-              ((p.x - a.x) * abx + (p.y - a.y) * aby) / (abx * abx + aby * aby),
-            ),
-          );
-          return Math.hypot(p.x - a.x - abx * t, p.y - a.y - aby * t);
-        }),
-      );
     const worst = Math.max(...r.polygon.map((p) => distToPoly(p, ideal)));
 
+    expect(worst).toBeLessThan(1.5);
+    expect(hasSelfIntersection(r.polygon)).toBe(false);
+  });
+});
+
+describe("traced hem corner", () => {
+  it("ignores a jagged, back-tracking traced corner at a folded-back hem", () => {
+    // Vertices recorded from an auto-detected skirt: the bottom-left corner
+    // zig-zags by ±1.5 pt over ~5 pt and the trace backs up on itself.
+    const jag: Pt[] = [
+      { x: 61.12, y: 520.88 },
+      { x: 61.12, y: 520.5 },
+      { x: 60, y: 519.75 },
+      { x: 60.75, y: 518.62 },
+      { x: 61.12, y: 518.62 },
+      { x: 61.12, y: 519.38 },
+      { x: 61.5, y: 519.38 },
+      { x: 61.5, y: 516.38 },
+      { x: 61.12, y: 516.38 },
+      { x: 61.12, y: 517.5 },
+      { x: 60.75, y: 517.5 },
+      { x: 60.75, y: 517.12 },
+      { x: 59.62, y: 516.38 },
+      { x: 59.62, y: 515.25 },
+    ];
+    const traced: Pt[] = [
+      { x: 120, y: 60 },
+      { x: 220, y: 60 },
+      { x: 280, y: 520.88 },
+      ...jag,
+      { x: 70, y: 440 },
+    ];
+    const clean: Pt[] = [
+      { x: 120, y: 60 },
+      { x: 220, y: 60 },
+      { x: 280, y: 520.88 },
+      { x: 60.1, y: 520.88 },
+    ];
+    const widths = [
+      { width: 42 },
+      { width: 42 },
+      { width: 113, hem: true },
+      { width: 42 },
+    ];
+    const r = offsetOutline(traced, [0, 1, 2, 5], widths);
+    const ideal = offsetOutline(clean, [0, 1, 2, 3], widths).polygon;
+    const worst = Math.max(...r.polygon.map((p) => distToPoly(p, ideal)));
     expect(worst).toBeLessThan(1.5);
     expect(hasSelfIntersection(r.polygon)).toBe(false);
   });
