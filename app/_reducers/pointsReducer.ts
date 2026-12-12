@@ -13,14 +13,17 @@ interface SetAction {
 
 export type PointAction = OffsetAction | SetAction;
 
-export default function pointsReducer(
-  points: Point[],
-  action: PointAction,
-): Point[] {
-  const newPoints = reducePoints(points, action);
-  localStorage.setItem("points", JSON.stringify(newPoints));
-  return newPoints;
+/** A points reducer that persists under the given localStorage key. */
+export function createPointsReducer(storageKey: string) {
+  return function reducer(points: Point[], action: PointAction): Point[] {
+    const newPoints = reducePoints(points, action);
+    localStorage.setItem(storageKey, JSON.stringify(newPoints));
+    return newPoints;
+  };
 }
+
+const pointsReducer = createPointsReducer("points");
+export default pointsReducer;
 
 function reducePoints(points: Point[], action: PointAction) {
   switch (action.type) {

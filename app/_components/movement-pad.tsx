@@ -1,3 +1,4 @@
+import { calibrationContextKey } from "@/_lib/multi-projector";
 import { Direction } from "@/_lib/direction";
 import { useTranslations } from "next-intl";
 import React, { Dispatch } from "react";
@@ -73,7 +74,7 @@ export default function MovementPad({
       clearInterval(intervalFunc);
     }
     localStorage.setItem(
-      "calibrationContext",
+      calibrationContextKey(),
       JSON.stringify(
         getCalibrationContextUpdatedWithEvent(e, fullScreenHandle.active),
       ),

@@ -1,5 +1,6 @@
 "use client";
 
+import { calibrationContextKey } from "@/_lib/multi-projector";
 import { Matrix, inverse } from "ml-matrix";
 import React, {
   ChangeEvent,
@@ -20,6 +21,7 @@ import {
   checkIsConcave,
   getCalibrationCenterPoint,
   getPerspectiveTransformFromPoints,
+  translate,
 } from "@/_lib/geometry";
 import isValidFile from "@/_lib/is-valid-file";
 import removeNonDigits from "@/_lib/remove-non-digits";
@@ -36,7 +38,29 @@ import { useTranslations } from "next-intl";
 import MeasureCanvas from "@/_components/canvases/measure-canvas";
 import { getDefaultMenuStates, MenuStates } from "@/_lib/menu-states";
 import MovementPad from "@/_components/movement-pad";
-import pointsReducer from "@/_reducers/pointsReducer";
+import { createPointsReducer } from "@/_reducers/pointsReducer";
+import useMultiProjectorConfig from "@/_hooks/use-multi-projector-config";
+import MultiProjectorPanel from "@/_components/multi-projector-panel";
+import MultiProjectorBridge from "@/_components/multi-projector-bridge";
+import {
+  BlendMaskCanvas,
+  SeamCheckCanvas,
+} from "@/_components/canvases/blend-canvas";
+import {
+  convertConfigUnit,
+  pointsKey,
+  regionOffsetPt,
+  updateRegion,
+} from "@/_lib/multi-projector";
+import {
+  FilePayload,
+  SYNC_CHANNEL_NAME,
+  SyncEndpoint,
+  SyncState,
+  createThrottle,
+  fileIdentity,
+  newWindowId,
+} from "@/_lib/multi-projector-sync";
 import Filters from "@/_components/filters";
 import CalibrationContext, {
   getCalibrationContext,
@@ -100,8 +124,21 @@ export default function Page() {
     useState<boolean>(false);
   const [widthInput, setWidthInput] = useState(defaultWidthDimensionValue);
   const [heightInput, setHeightInput] = useState(defaultHeightDimensionValue);
-  const width = Number(widthInput) > 0 ? Number(widthInput) : 1;
-  const height = Number(heightInput) > 0 ? Number(heightInput) : 1;
+  const multi = useMultiProjectorConfig();
+  const region = multi.active && multi.profile ? multi.profile.region : null;
+  const width = region
+    ? region.width
+    : Number(widthInput) > 0
+      ? Number(widthInput)
+      : 1;
+  const height = region
+    ? region.height
+    : Number(heightInput) > 0
+      ? Number(heightInput)
+      : 1;
+  const isFollower = multi.active && multi.scope?.isController === false;
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [seamCheck, setSeamCheckState] = useState(false);
   const [isCalibrating, setIsCalibrating] = useState(true);
   const [fileLoadStatus, setFileLoadStatus] = useState<LoadStatusEnum>(
     LoadStatusEnum.DEFAULT,
@@ -141,6 +178,11 @@ export default function Page() {
   const [mailOpen, setMailOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<null | string>(null);
 
+  const pointsStorageKey = multi.loaded ? pointsKey() : "points";
+  const pointsReducer = useMemo(
+    () => createPointsReducer(pointsStorageKey),
+    [pointsStorageKey],
+  );
   const [points, dispatch] = useReducer(pointsReducer, []);
   const [stitchSettings, dispatchStitchSettings] = useReducer(
     stitchSettingsReducer,
@@ -160,8 +202,62 @@ export default function Page() {
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // MULTI-PROJECTOR (CAL-09). Everything below is inert unless a region is set.
+  const tableShift = useMemo(
+    () =>
+      region
+        ? (() => {
+            const o = regionOffsetPt(region, unitOfMeasure);
+            return translate({ x: -o.x, y: -o.y });
+          })()
+        : null,
+    [region, unitOfMeasure],
+  );
+  const tableOffset = useMemo(
+    () => (region ? regionOffsetPt(region, unitOfMeasure) : { x: 0, y: 0 }),
+    [region, unitOfMeasure],
+  );
+  // Grid space -> screen, with table coordinates (the shared frame) as input.
+  const effCalibration = useMemo(
+    () =>
+      tableShift ? calibrationTransform.mmul(tableShift) : calibrationTransform,
+    [tableShift, calibrationTransform],
+  );
+  const effPerspective = useMemo(
+    () => (tableShift ? inverse(effCalibration) : perspective),
+    [tableShift, effCalibration, perspective],
+  );
+  const effCalibrationRef = useRef(effCalibration);
+  effCalibrationRef.current = effCalibration;
+  const setEffCalibration = useCallback(
+    (v: React.SetStateAction<Matrix>) => {
+      const nv = typeof v === "function" ? v(effCalibrationRef.current) : v;
+      setCalibrationTransform(tableShift ? nv.mmul(inverse(tableShift)) : nv);
+    },
+    [tableShift],
+  );
+  const noopSetPerspective = useCallback(() => {}, []);
+
+  const gridCenter = useMemo(() => {
+    const c = getCalibrationCenterPoint(width, height, unitOfMeasure);
+    return { x: c.x + tableOffset.x, y: c.y + tableOffset.y };
+  }, [width, height, unitOfMeasure, tableOffset]);
+
+  const syncRef = useRef<SyncEndpoint | null>(null);
+  const [remoteState, setRemoteState] = useState<SyncState | null>(null);
+  const remoteStateRef = useRef<SyncState | null>(null);
+  const [controllerTransform, setControllerTransform] = useState<Matrix | null>(
+    null,
+  );
+  const fileBytesRef = useRef<{ id: string; payload: FilePayload } | null>(
+    null,
+  );
+  const loadedFileIdRef = useRef<string | null>(null);
+  const requestedFileIdRef = useRef<string | null>(null);
+
   const t = useTranslations("Header");
   const g = useTranslations("General");
+  const mp = useTranslations("MultiProjector");
 
   const IDLE_TIMEOUT = 8000;
 
@@ -223,6 +319,27 @@ export default function Page() {
     localStorage.setItem("canvasSettings", JSON.stringify(merged));
   }
 
+  const setSeamCheck = useCallback((on: boolean) => {
+    setSeamCheckState(on);
+    syncRef.current?.sendSeam(on);
+  }, []);
+
+  // The unit of the shared table frame wins while multi-projector is on.
+  useEffect(() => {
+    if (multi.active && multi.config && multi.config.unit !== unitOfMeasure) {
+      setUnitOfMeasure(multi.config.unit);
+    }
+  }, [multi.active, multi.config, unitOfMeasure]);
+
+  // Keep the width/height inputs in step with the region.
+  useEffect(() => {
+    if (region) {
+      setWidthInput(String(region.width));
+      setHeightInput(String(region.height));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [region?.width, region?.height]);
+
   // CALLBACKS
 
   // Get the calibration and perspective transform matrices from the user's calibration grid points, width x height, and unit of measure.
@@ -272,6 +389,14 @@ export default function Page() {
   function handleHeightChange(e: ChangeEvent<HTMLInputElement>) {
     const h = removeNonDigits(e.target.value, heightInput);
     setHeightInput(h);
+    if (region && multi.config && multi.profile) {
+      if (Number(h) > 0) {
+        multi.updateConfig(
+          updateRegion(multi.config, multi.profile.id, { height: Number(h) }),
+        );
+      }
+      return;
+    }
     updateLocalSettings({ height: h });
   }
 
@@ -279,6 +404,14 @@ export default function Page() {
   function handleWidthChange(e: ChangeEvent<HTMLInputElement>) {
     const w = removeNonDigits(e.target.value, widthInput);
     setWidthInput(w);
+    if (region && multi.config && multi.profile) {
+      if (Number(w) > 0) {
+        multi.updateConfig(
+          updateRegion(multi.config, multi.profile.id, { width: Number(w) }),
+        );
+      }
+      return;
+    }
     updateLocalSettings({ width: w });
   }
 
@@ -290,6 +423,11 @@ export default function Page() {
       return;
     }
     const saved = Number(file && localStorage.getItem(`svgDpi:${file.name}`));
+    if (isFollower) {
+      // Followers never prompt: they use the controller's choice.
+      setSvgDpi(remoteStateRef.current?.svgDpi || saved || dpi);
+      return;
+    }
     setSvgDpi(saved || dpi);
     setSvgDpiPromptOpen(!saved && !confident);
   }
@@ -305,6 +443,17 @@ export default function Page() {
     const { files } = e.target;
 
     if (files && files[0] && isValidFile(files[0])) {
+      loadFileState(files[0]);
+      calibrationCallback();
+    }
+    restoreFullScreenAfterFilePicker();
+  }
+
+  // Set new file and reset the state that depends on it.
+  function loadFileState(newFile: File) {
+    loadedFileIdRef.current = fileIdentity(newFile);
+    {
+      const files = [newFile];
       setFile(files[0]);
       setFileLoadStatus(LoadStatusEnum.LOADING);
       setRestoreTransforms(null);
@@ -347,12 +496,12 @@ export default function Page() {
           },
         });
       }
-
-      calibrationCallback();
     }
+  }
 
+  function restoreFullScreenAfterFilePicker() {
     // If the user calibrated in full screen, try to go back into full screen after opening the file: some browsers pop users out of full screen when selecting a file
-    const expectedContext = localStorage.getItem("calibrationContext");
+    const expectedContext = localStorage.getItem(calibrationContextKey());
     if (expectedContext !== null) {
       const expected = JSON.parse(expectedContext) as CalibrationContext;
       try {
@@ -374,7 +523,7 @@ export default function Page() {
     // Check if the calibration context (e.g. viewport location, device pixel ratio, etc.) has changed since the last calibration
     // Used to prompt the user if there has been a context change so they can verify that the calibration is still accurate
     if (calibrationValidated) {
-      const expectedContext = localStorage.getItem("calibrationContext");
+      const expectedContext = localStorage.getItem(calibrationContextKey());
       if (expectedContext === null) {
         setCalibrationValidated(false);
       } else {
@@ -441,12 +590,17 @@ export default function Page() {
 
   // Load data from localStorage
   useEffect(() => {
-    const localPoints = localStorage.getItem("points");
+    if (!multi.loaded) return;
+    const localPoints = localStorage.getItem(pointsStorageKey);
     if (localPoints !== null) {
       dispatch({ type: "set", points: JSON.parse(localPoints) });
     } else {
       dispatch({ type: "set", points: getDefaultPoints() });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [multi.loaded, pointsStorageKey]);
+
+  useEffect(() => {
     const localSettingString = localStorage.getItem("canvasSettings");
     if (localSettingString !== null) {
       const localSettings = JSON.parse(localSettingString);
@@ -473,6 +627,222 @@ export default function Page() {
       });
     }
   }, []);
+
+  // MULTI-PROJECTOR SYNC
+
+  const remoteTransform = useMemo(
+    () =>
+      remoteState ? Matrix.from1DArray(3, 3, remoteState.transform) : null,
+    [remoteState],
+  );
+  const throttledSend = useMemo(
+    () => createThrottle<SyncState>((st) => syncRef.current?.sendState(st), 40),
+    [],
+  );
+  const stateToSend = useRef<(() => SyncState | null) | null>(null);
+  const fileRef = useRef<File | null>(null);
+  fileRef.current = file;
+
+  // Open the channel, and say hello so the controller sends what we're missing.
+  useEffect(() => {
+    if (
+      !multi.active ||
+      !multi.scope ||
+      typeof BroadcastChannel === "undefined"
+    )
+      return;
+    const isController = multi.scope.isController;
+    const sendFile = async (wanted?: string) => {
+      const f = fileRef.current;
+      if (!f) return;
+      const id = fileIdentity(f);
+      if (wanted && wanted !== id) return;
+      if (fileBytesRef.current?.id !== id) {
+        const buffer = await f.arrayBuffer();
+        fileBytesRef.current = {
+          id,
+          payload: {
+            fileId: id,
+            name: f.name,
+            type: f.type,
+            lastModified: f.lastModified,
+            buffer,
+          },
+        };
+      }
+      syncRef.current?.sendFile(fileBytesRef.current.payload);
+    };
+    const ep = new SyncEndpoint(
+      new BroadcastChannel(SYNC_CHANNEL_NAME),
+      newWindowId(),
+      isController,
+      {
+        onHello: () => {
+          sendFile().then(() => {
+            const st = stateToSend.current?.();
+            if (st) syncRef.current?.sendState(st);
+          });
+        },
+        onNeedFile: (id) => void sendFile(id),
+        onState: (st) => {
+          remoteStateRef.current = st;
+          setRemoteState(st);
+        },
+        onFile: (payload) => {
+          if (loadedFileIdRef.current === payload.fileId) return;
+          const f = new File([payload.buffer], payload.name, {
+            type: payload.type,
+            lastModified: payload.lastModified,
+          });
+          loadFileState(f);
+        },
+        onSeam: setSeamCheckState,
+      },
+    );
+    syncRef.current = ep;
+    if (!isController) ep.hello(multi.scope.profileId);
+    else {
+      // A controller that was reloaded tells followers to look again.
+      const st = stateToSend.current?.();
+      if (st) ep.sendState(st);
+    }
+    return () => {
+      ep.close();
+      syncRef.current = null;
+    };
+    // loadFileState only uses stable setters and refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [multi.active, multi.scope?.isController, multi.scope?.profileId]);
+
+  // Controller: publish state whenever something that followers show changes.
+  useEffect(() => {
+    if (!multi.active || isFollower || controllerTransform === null) return;
+    const visible = Object.entries(layers)
+      .filter(([, l]) => l.visible)
+      .map(([k]) => k);
+    const build = (): SyncState => ({
+      fileId: file ? fileIdentity(file) : null,
+      transform: controllerTransform.to1DArray(),
+      stitchSettings,
+      visibleLayers: Object.keys(layers).length > 0 ? visible : null,
+      theme: displaySettings.theme,
+      overlay: displaySettings.overlay,
+      patternScale,
+      lineThickness,
+      svgDpi,
+      seamCheck,
+    });
+    stateToSend.current = build;
+    // Send the file first so it is on its way before state names it.
+    if (file && fileBytesRef.current?.id !== fileIdentity(file)) {
+      file.arrayBuffer().then((buffer) => {
+        const id = fileIdentity(file);
+        fileBytesRef.current = {
+          id,
+          payload: {
+            fileId: id,
+            name: file.name,
+            type: file.type,
+            lastModified: file.lastModified,
+            buffer,
+          },
+        };
+        syncRef.current?.sendFile(fileBytesRef.current.payload);
+        throttledSend(build());
+      });
+    } else {
+      throttledSend(build());
+    }
+  }, [
+    multi.active,
+    isFollower,
+    controllerTransform,
+    file,
+    stitchSettings,
+    layers,
+    displaySettings,
+    patternScale,
+    lineThickness,
+    svgDpi,
+    seamCheck,
+    throttledSend,
+  ]);
+
+  // Follower: apply what the controller sent.
+  useEffect(() => {
+    if (!isFollower || !remoteState) return;
+    const same = (a: unknown, b: unknown) =>
+      JSON.stringify(a) === JSON.stringify(b);
+    setDisplaySettings((prev) =>
+      prev.theme === remoteState.theme &&
+      same(prev.overlay, remoteState.overlay)
+        ? prev
+        : {
+            theme: remoteState.theme as Theme,
+            overlay: remoteState.overlay as DisplaySettings["overlay"],
+          },
+    );
+    if (remoteState.fileId === null && fileRef.current) {
+      loadedFileIdRef.current = null;
+      setFile(null);
+    }
+    if (
+      remoteState.fileId !== null &&
+      loadedFileIdRef.current !== remoteState.fileId &&
+      requestedFileIdRef.current !== remoteState.fileId
+    ) {
+      const wanted = remoteState.fileId;
+      requestedFileIdRef.current = wanted;
+      setTimeout(() => {
+        if (loadedFileIdRef.current !== wanted)
+          syncRef.current?.needFile(wanted);
+      }, 1500);
+    }
+    dispatchPatternScaleAction({
+      type: "set",
+      scale: remoteState.patternScale,
+    });
+    setLineThickness(remoteState.lineThickness);
+    if (remoteState.svgDpi) setSvgDpi(remoteState.svgDpi);
+    setSeamCheckState(remoteState.seamCheck);
+    if (
+      fileLoadStatus !== LoadStatusEnum.LOADING &&
+      remoteState.stitchSettings &&
+      loadedFileIdRef.current === remoteState.fileId
+    ) {
+      dispatchStitchSettings({
+        type: "set",
+        stitchSettings: remoteState.stitchSettings as StitchSettings,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFollower, remoteState, fileLoadStatus]);
+
+  useEffect(() => {
+    if (!isFollower || !remoteState?.visibleLayers) return;
+    const keys = Object.keys(layers);
+    if (keys.length === 0) return;
+    const want = new Set(remoteState.visibleLayers);
+    const differs = keys.some((k) => layers[k].visible !== want.has(k));
+    if (differs) {
+      dispatchLayersAction({ type: "update-visibility", visibleLayers: want });
+    }
+  }, [isFollower, remoteState, layers, dispatchLayersAction]);
+
+  // Windows opened with &fs=1 go full screen on the first click or key press
+  // (browsers require a gesture).
+  useEffect(() => {
+    if (!isFollower || !/[?&]fs=1/.test(window.location.search)) return;
+    const go = () => {
+      try {
+        fullScreenHandle.enter();
+      } catch (e) {}
+      window.removeEventListener("pointerdown", go);
+    };
+    window.addEventListener("pointerdown", go);
+    return () => window.removeEventListener("pointerdown", go);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFollower]);
 
   // Set button color style based on URL: blue for the beta site and gray for old site
   useEffect(() => {
@@ -516,7 +886,7 @@ export default function Page() {
   // Continually check the calibration context because the user could change the viewport size at any time and ruin their calibration
   useEffect(() => {
     const interval = setInterval(() => {
-      const calibrationContext = localStorage.getItem("calibrationContext");
+      const calibrationContext = localStorage.getItem(calibrationContextKey());
       if (calibrationContext === null) {
         if (calibrationValidated) {
           setCalibrationValidated(false);
@@ -610,19 +980,22 @@ export default function Page() {
           )}
 
           <Transformable fileName={file?.name ?? "default"}>
+            <MultiProjectorBridge
+              role={
+                multi.active ? (isFollower ? "follower" : "controller") : null
+              }
+              remoteTransform={remoteTransform}
+              onTransform={setControllerTransform}
+            />
             <MeasureCanvas
               className={visible(!isCalibrating)}
-              perspective={perspective}
-              calibrationTransform={calibrationTransform}
+              perspective={effPerspective}
+              calibrationTransform={effCalibration}
               unitOfMeasure={unitOfMeasure}
               measuring={measuring}
               setMeasuring={setMeasuring}
               file={file}
-              gridCenter={getCalibrationCenterPoint(
-                width,
-                height,
-                unitOfMeasure,
-              )}
+              gridCenter={gridCenter}
               zoomedOut={zoomedOut}
               magnifying={magnifying}
               menusHidden={menusHidden}
@@ -630,12 +1003,16 @@ export default function Page() {
             >
               <Draggable
                 className={`absolute ${menusHidden && "!cursor-none"} `}
-                perspective={perspective}
+                perspective={effPerspective}
                 isCalibrating={isCalibrating}
                 unitOfMeasure={unitOfMeasure}
-                calibrationTransform={calibrationTransform}
-                setCalibrationTransform={setCalibrationTransform}
-                setPerspective={setPerspective}
+                calibrationTransform={effCalibration}
+                setCalibrationTransform={
+                  tableShift ? setEffCalibration : setCalibrationTransform
+                }
+                setPerspective={
+                  tableShift ? noopSetPerspective : setPerspective
+                }
                 magnifying={magnifying}
                 setMagnifying={setMagnifying}
                 setRestoreTransforms={setRestoreTransforms}
@@ -644,11 +1021,7 @@ export default function Page() {
                 setZoomedOut={setZoomedOut}
                 layoutWidth={layoutWidth}
                 layoutHeight={layoutHeight}
-                calibrationCenter={getCalibrationCenterPoint(
-                  width,
-                  height,
-                  unitOfMeasure,
-                )}
+                calibrationCenter={gridCenter}
                 menuStates={menuStates}
                 file={file}
               >
@@ -668,11 +1041,7 @@ export default function Page() {
                     setLineThicknessStatus={setLineThicknessStatus}
                     setFileLoadStatus={setFileLoadStatus}
                     magnifying={magnifying}
-                    gridCenter={getCalibrationCenterPoint(
-                      width,
-                      height,
-                      unitOfMeasure,
-                    )}
+                    gridCenter={gridCenter}
                     patternScale={patternScaleFactor}
                     setMenuStates={setMenuStates}
                   />
@@ -710,7 +1079,7 @@ export default function Page() {
             </MeasureCanvas>
 
             <menu
-              className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
+              className={`absolute w-screen ${multi.active ? "z-[30]" : ""} ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
             >
               <menu className="pointer-events-auto">
                 <Header
@@ -724,7 +1093,7 @@ export default function Page() {
                   handleWidthChange={handleWidthChange}
                   handleResetCalibration={() => {
                     localStorage.setItem(
-                      "calibrationContext",
+                      calibrationContextKey(),
                       JSON.stringify(
                         getCalibrationContext(fullScreenHandle.active),
                       ),
@@ -735,6 +1104,11 @@ export default function Page() {
                   fullScreenHandle={fullScreenHandle}
                   unitOfMeasure={unitOfMeasure}
                   setUnitOfMeasure={(newUnit) => {
+                    if (multi.active && multi.config) {
+                      multi.updateConfig(
+                        convertConfigUnit(multi.config, newUnit),
+                      );
+                    }
                     setUnitOfMeasure(newUnit);
                     updateLocalSettings({ unitOfMeasure: newUnit });
                   }}
@@ -779,6 +1153,9 @@ export default function Page() {
                   setMailOpen={setMailOpen}
                   invalidCalibration={checkIsConcave(points)}
                   file={file}
+                  multiProjectorActive={multi.active}
+                  tableOffset={tableOffset}
+                  onOpenMultiProjector={() => setPanelOpen(!panelOpen)}
                 />
                 {isCalibrating && menuStates.nav && (
                   <TroubleshootingButton
@@ -788,7 +1165,7 @@ export default function Page() {
                 <MailModal open={mailOpen} setOpen={setMailOpen} />
               </menu>
 
-              {!isCalibrating && file !== null && (
+              {!isCalibrating && file !== null && !isFollower && (
                 <SideMenu
                   menuStates={menuStates}
                   setMenuStates={setMenuStates}
@@ -819,6 +1196,50 @@ export default function Page() {
               />
             ) : null}
           </Transformable>
+          {multi.active && multi.config && multi.profile && !isCalibrating && (
+            <>
+              {seamCheck && (
+                <SeamCheckCanvas
+                  config={multi.config}
+                  profile={multi.profile}
+                  calibrationTransform={calibrationTransform}
+                />
+              )}
+              <BlendMaskCanvas
+                config={multi.config}
+                profile={multi.profile}
+                perspective={perspective}
+                calibrationTransform={calibrationTransform}
+              />
+            </>
+          )}
+          {multi.active && multi.profile && isCalibrating && (
+            <p className="absolute left-2 bottom-2 z-[30] text-sm dark:text-white pointer-events-none">
+              {mp("followerBadge", {
+                name: multi.profile.name,
+                role: isFollower ? mp("follower") : mp("controller"),
+              })}
+            </p>
+          )}
+          {panelOpen && (
+            <MultiProjectorPanel
+              config={multi.config}
+              updateConfig={multi.updateConfig}
+              profileId={multi.scope?.profileId ?? null}
+              isController={multi.scope?.isController ?? true}
+              unitOfMeasure={unitOfMeasure}
+              width={width}
+              height={height}
+              seamCheck={seamCheck}
+              setSeamCheck={setSeamCheck}
+              onCalibrate={() => {
+                setIsCalibrating(true);
+                setPanelOpen(false);
+              }}
+              onClose={() => setPanelOpen(false)}
+              buttonColor={buttonColor}
+            />
+          )}
           <SvgDpiModal
             open={svgDpiPromptOpen && svgDpi !== null}
             suggestedDpi={svgDpi ?? 96}

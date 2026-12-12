@@ -228,6 +228,48 @@
     "close": "Close",
     "error": "Error"
   },
+  "MultiProjector": {
+    "title": "Multi-projector",
+    "close": "Close",
+    "intro": "Cover a long table with several projectors, each driven by its own browser window on its own display. Every window calibrates to a region of the table, measured from the table's top left corner.",
+    "enable": "Use several projectors",
+    "projectors": "Projector regions",
+    "name": "Name",
+    "controller": "Controller",
+    "follower": "Follower",
+    "thisWindow": "this window",
+    "region": {
+      "x": "Left",
+      "y": "Top",
+      "width": "Width",
+      "height": "Height"
+    },
+    "calibrate": "Calibrate this window",
+    "calibrateInWindow": "Open its window, then calibrate there.",
+    "openWindow": "Open window",
+    "remove": "Remove",
+    "add": "Add projector",
+    "display": "Display",
+    "displayAny": "Choose by hand",
+    "overlap": "Overlap {a} and {b}: {size}",
+    "gap": "Gap between {a} and {b}: {size} of table is not covered.",
+    "blending": "Edge blending",
+    "blendEnable": "Blend the overlap (otherwise a hard cut at its middle)",
+    "curve": "Ramp",
+    "curveLinear": "Linear",
+    "curveSmooth": "Smooth",
+    "gamma": "Gamma",
+    "gammaHelp": "Gamma 1 ramps pixel values linearly. About 2.2 makes the light from both projectors add up to even brightness.",
+    "seam": "Seam check",
+    "seamShow": "Show seam check on all windows",
+    "seamSpacing": "Crosshair spacing",
+    "seamHelp": "Each window draws the same crosshairs in its own colour. Where the seam is right the colours add up to white. A coloured double line means that window is off by that much. Every window must be in Project mode (not Calibrate) to show it.",
+    "windows": "Windows and displays",
+    "detectDisplays": "Detect displays",
+    "displaysDenied": "Display details were not allowed.",
+    "manual": "This browser cannot place windows on displays. Click Open window, drag the new window onto its projector, then press the full screen button in that window. Calibrate each window separately.",
+    "followerBadge": "Projector {name} ({role})"
+  },
   "Header": {
     "openPDF": "Open",
     "height": "H:",
@@ -277,7 +319,8 @@
     "magnify": "Magnify (M)",
     "zoomOut": "Zoom out (Z)",
     "mail": "Mail from Courtney",
-    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again."
+    "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again.",
+    "multiProjector": "Multi-projector"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",

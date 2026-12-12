@@ -24,6 +24,8 @@ export interface ScreenHint {
   label: string;
   left: number;
   top: number;
+  width?: number;
+  height?: number;
 }
 
 export interface ProjectorProfile {

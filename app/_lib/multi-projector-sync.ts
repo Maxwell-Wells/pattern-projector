@@ -162,7 +162,9 @@ export class SyncEndpoint {
     this.channel.close();
   }
 
-  private send(message: Omit<SyncMessage, "v" | "from"> & { type: string }) {
+  private send(
+    message: { type: SyncMessage["type"] } & Record<string, unknown>,
+  ) {
     this.channel.postMessage({
       v: SYNC_PROTOCOL_VERSION,
       from: this.windowId,

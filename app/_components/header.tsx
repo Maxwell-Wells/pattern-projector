@@ -1,3 +1,4 @@
+import { calibrationContextKey } from "@/_lib/multi-projector";
 import { useTranslations } from "next-intl";
 import {
   ChangeEvent,
@@ -32,6 +33,7 @@ import {
   themes,
 } from "@/_lib/display-settings";
 import { CM, IN } from "@/_lib/unit";
+import MultiProjectorIcon from "@/_icons/multi-projector-icon";
 import RecenterIcon from "@/_icons/recenter-icon";
 import { getCalibrationCenterPoint } from "@/_lib/geometry";
 import { visible } from "@/_components/theme/css-functions";
@@ -108,6 +110,9 @@ export default function Header({
   setMailOpen,
   invalidCalibration,
   file,
+  multiProjectorActive = false,
+  tableOffset = { x: 0, y: 0 },
+  onOpenMultiProjector,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -147,12 +152,24 @@ export default function Header({
   setMailOpen: Dispatch<SetStateAction<boolean>>;
   invalidCalibration: boolean;
   file: File | null;
+  /** Multi-projector tiling is on for this window. */
+  multiProjectorActive?: boolean;
+  /** Offset of this window's region from the table origin, in CSS points. */
+  tableOffset?: { x: number; y: number };
+  onOpenMultiProjector?: () => void;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
   const transformer = useTransformerContext();
   const t = useTranslations("Header");
+
+  // Centre of the calibration grid in table space (equal to the grid centre
+  // when multi-projector is off).
+  const centerPoint = () => {
+    const c = getCalibrationCenterPoint(width, height, unitOfMeasure);
+    return { x: c.x + tableOffset.x, y: c.y + tableOffset.y };
+  };
 
   const fileInputClassNames = useMemo(() => {
     if (!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING) {
@@ -165,7 +182,7 @@ export default function Header({
       e,
       fullScreenHandle.active,
     );
-    localStorage.setItem("calibrationContext", JSON.stringify(current));
+    localStorage.setItem(calibrationContextKey(), JSON.stringify(current));
     setCalibrationValidated(true);
     setIsCalibrating(false);
 
@@ -178,7 +195,7 @@ export default function Header({
     e: React.PointerEvent<HTMLButtonElement>,
   ) {
     if (isCalibrating) {
-      const expectedContext = localStorage.getItem("calibrationContext");
+      const expectedContext = localStorage.getItem(calibrationContextKey());
       if (invalidCalibration) {
         setCalibrationAlert(t("invalidCalibration"));
       } else if (expectedContext) {
@@ -206,30 +223,19 @@ export default function Header({
   }
 
   const handleRotate90 = () => {
-    transformer.rotate(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-      90,
-    );
+    transformer.rotate(centerPoint(), 90);
   };
 
   const handleFlipHorizontal = () => {
-    transformer.flipHorizontal(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-    );
+    transformer.flipHorizontal(centerPoint());
   };
 
   const handleFlipVertical = () => {
-    transformer.flipVertical(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-    );
+    transformer.flipVertical(centerPoint());
   };
 
   const handleRecenter = () => {
-    transformer.recenter(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-      layoutWidth,
-      layoutHeight,
-    );
+    transformer.recenter(centerPoint(), layoutWidth, layoutHeight);
   };
 
   const handleOpenMail = () => {
@@ -336,11 +342,11 @@ export default function Header({
   }, [KeyCode.KeyL]);
 
   useKeyDown(() => {
-    setMagnifying(!magnifying);
+    if (!multiProjectorActive) setMagnifying(!magnifying);
   }, [KeyCode.KeyM]);
 
   useKeyDown(() => {
-    setZoomedOut(!zoomedOut);
+    if (!multiProjectorActive) setZoomedOut(!zoomedOut);
   }, [KeyCode.KeyZ]);
 
   return (
@@ -415,6 +421,16 @@ export default function Header({
                 <ExpandLessIcon ariaLabel={t("menuHide")} />
               </IconButton>
             </Tooltip>
+            {onOpenMultiProjector && (
+              <Tooltip description={t("multiProjector")}>
+                <IconButton
+                  onClick={onOpenMultiProjector}
+                  active={multiProjectorActive}
+                >
+                  <MultiProjectorIcon ariaLabel={t("multiProjector")} />
+                </IconButton>
+              </Tooltip>
+            )}
             <Tooltip description={t("invertColor")}>
               <IconButton
                 onClick={() => {
@@ -560,7 +576,7 @@ export default function Header({
                 onClick={() => {
                   transformer.reset();
                   transformer.recenter(
-                    getCalibrationCenterPoint(width, height, unitOfMeasure),
+                    centerPoint(),
                     layoutWidth,
                     layoutHeight,
                   );
@@ -573,7 +589,7 @@ export default function Header({
               <IconButton
                 onClick={() => setMagnifying(!magnifying)}
                 active={magnifying}
-                disabled={zoomedOut}
+                disabled={zoomedOut || multiProjectorActive}
               >
                 <ZoomInIcon ariaLabel={t("magnify")} />
               </IconButton>
@@ -582,7 +598,7 @@ export default function Header({
               <IconButton
                 onClick={() => setZoomedOut(!zoomedOut)}
                 active={zoomedOut}
-                disabled={magnifying}
+                disabled={magnifying || multiProjectorActive}
               >
                 <ZoomOutIcon ariaLabel={t("zoomOut")} />
               </IconButton>
