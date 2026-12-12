@@ -15,6 +15,8 @@ import {
   newCutRequirement,
   resizeCutAt,
 } from "./model";
+import { sanitizeSeamSpec } from "./seam";
+import { sanitizeDerived, sanitizeMarks } from "./derive";
 
 export const PIECES_STORAGE_VERSION = 1;
 
@@ -201,6 +203,8 @@ export function sanitizePiece(v: any): Piece | null {
     const shape = sanitizeShape(s.shape);
     if (!shape) return null;
     source = { kind: "shape", shape };
+  } else if (s.kind === "vector") {
+    source = { kind: "vector", origin: str(s.origin) };
   } else {
     source = {
       kind: "raster",
@@ -243,7 +247,20 @@ export function sanitizePiece(v: any): Piece | null {
     nap: oneOf(v.nap, Object.values(Nap), Nap.Any),
     notes: str(v.notes),
     createdAt: num(v.createdAt, 0),
+    ...optionalExtensions(v),
   };
+}
+
+/** Optional fields added by later features; omitted when absent. */
+function optionalExtensions(v: any): Partial<Piece> {
+  const out: Partial<Piece> = {};
+  const seam = sanitizeSeamSpec(v.seam);
+  if (seam) out.seam = seam;
+  const derived = sanitizeDerived(v.derived);
+  if (derived) out.derived = derived;
+  const marks = sanitizeMarks(v.designMarks);
+  if (marks && marks.length) out.designMarks = marks;
+  return out;
 }
 
 // ---------------------------------------------------------------------------
