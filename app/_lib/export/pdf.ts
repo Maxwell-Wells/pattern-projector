@@ -471,7 +471,7 @@ export async function buildTiledPdf(
   out.setSubject(model.credits.join(" | "));
   const font = await out.embedFont(StandardFonts.Helvetica);
   const bold = await out.embedFont(StandardFonts.HelveticaBold);
-  const [embedded] = await out.embedPdf(contentDoc);
+  const [embedded] = await out.embedPdf(await contentDoc.save());
 
   const rects = model.pieces.map((p) => p.bounds);
   const printed = opts.skipBlank ? tilesWithContent(plan, rects) : plan.tiles;

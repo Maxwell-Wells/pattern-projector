@@ -214,6 +214,10 @@ export async function detectCopyright(
       return findCopyright(text.split(/<[^>]*>/));
     }
     const { pdfjs } = await import("react-pdf");
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+      "pdfjs-dist/build/pdf.worker.min.js",
+      import.meta.url,
+    ).toString();
     const data = new Uint8Array(await file.arrayBuffer());
     const pdf = await pdfjs.getDocument({ data, password }).promise;
     const lines: string[] = [];
@@ -244,7 +248,8 @@ export async function detectCopyright(
       if (cur) lines.push(cur);
     }
     return findCopyright(lines);
-  } catch {
+  } catch (e) {
+    console.warn("Copyright detection failed", e);
     return [];
   }
 }

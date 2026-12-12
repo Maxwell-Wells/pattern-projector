@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { describe, expect, it } from "@jest/globals";
 import { PDFDocument, rgb } from "@cantoo/pdf-lib";
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");

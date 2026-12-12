@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Export panel (side menu): true-scale PDF projector file (source page embedded as clipped vector content, raster fallback) with 10 cm and 4" test squares; tiled PDF for Letter or A4 with margins, overlap, page labels (A1, A2…), alignment marks, a page map and a test-square page; SVG in mm with layers for outline, grainline, labels and markings; DXF with AAMA-style layers (1 outline, 7 grainline) and piece blocks with name, size and quantity; layout image (PNG). Exports keep the designer's copyright text detected on the source page and always credit the source file; they are personal copies
 - Pattern pieces: separate a page into pieces with a lasso/outline tool or by clicking inside a piece (auto-detect of the closed outline); pieces show the page's true lines and can be moved, rotated (with grain lock) and flipped on their own at true scale
 - Piece details: name, number, size, materials with cut quantity and pair/identical copies, cut on fold with fold line, grainline (2-point tool or a line-tool line), nap and notes, saved per file
 - Pieces given only by measurements: rectangles, strips (incl. bias), circles and full/half/quarter circle skirts (waist radius from the waist measurement)
