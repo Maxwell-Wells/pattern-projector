@@ -99,7 +99,7 @@
       },
       "pieces": {
         "title": "Pattern pieces",
-        "description": "Separate the page into pieces with the lasso or auto-detect, or add pieces by size. Each piece can be moved, rotated (with grain lock) and flipped on its own, and has a name, size, materials, cut quantity, grainline, fold and notes. The pieces menu also has the cutting list per material and cut tracking. Shortcuts: F focus mode, PageDown/N next piece, PageUp/B previous piece, X mark a copy as cut, U undo the last cut mark, [ and ] rotate, Shift+H and Shift+V flip, G align grain, arrow keys nudge the selected piece, Escape deselect."
+        "description": "Separate the page into pieces with the lasso or auto-detect, or add pieces by size. Each piece can be moved, rotated (with grain lock) and flipped on its own, and has a name, size, materials, cut quantity, grainline, fold and notes. The pieces menu also has the cutting list per material and cut tracking. Shortcuts: F focus mode, PageDown/N next piece, PageUp/B previous piece, X mark a copy as cut, U undo the last cut mark, [ and ] rotate, Shift+H and Shift+V flip, G align grain, arrow keys nudge the selected piece, Escape deselect. Marking (Marks tab): Shift+M marking mode, K tick the current mark and go on, J previous mark, W wrong side."
       }
     },
     "tools": "Tools",
@@ -351,7 +351,8 @@
       "pieces": "Pieces",
       "cutting": "Cutting list",
       "shape": "Add by size",
-      "display": "Display"
+      "display": "Display",
+      "marks": "Marks"
     },
     "tool": {
       "polygon": "Lasso / outline",
@@ -516,6 +517,125 @@
       "nudge": "Nudge step",
       "detectGap": "Auto-detect gap tolerance (pt)",
       "grainNote": "The grainline is always shown on every piece and can't be hidden."
+    }
+  },
+  "Marking": {
+    "title": "Marking",
+    "modeOn": "Marking mode",
+    "modeHelp": "Cut pieces (and the selected piece) show only their markings, large and high-contrast, with the outline kept faint. Shortcuts: Shift+M marking mode, K tick the current mark and go to the next, J previous mark, W wrong side.",
+    "exit": "Leave marking mode",
+    "selectPiece": "Select a piece to see its marks.",
+    "notCutYet": "This piece is not marked as cut yet.",
+    "view": {
+      "marks": "Marks (wrong side)",
+      "placement": "Placement (right side)"
+    },
+    "placementHelp": "Right-side view: only pockets, buttonholes and placement lines. Pin or baste in place under the projection without marking.",
+    "wrongSide": "Piece flipped to wrong side",
+    "wrongSideHelp": "Mirror the marks to match the flipped piece (W)",
+    "wrongSideOn": "Marks are mirrored. Turn the piece over and line it up with the faint outline.",
+    "toolbar": "Add marks",
+    "textLabel": "Text",
+    "pointsDone": "Points: {done}/{total}.",
+    "checklist": "Checklist",
+    "progress": "{done}/{total} done",
+    "noMarks": "No marks yet.",
+    "allDone": "All marks done",
+    "tick": "Tick off",
+    "delete": "Delete mark",
+    "previousMark": "Previous mark (J)",
+    "nextMark": "Next mark",
+    "testFirst": "Test on a scrap first.",
+    "note": "Note",
+    "length": "Length",
+    "notchCount": "Notches",
+    "pleatKind": "Kind",
+    "tool": {
+      "notch1": "Notch",
+      "notch2": "Double notch",
+      "notch3": "Triple notch",
+      "dot": "Dot",
+      "drill": "Drill hole",
+      "dart": "Dart",
+      "pleat": "Pleat",
+      "tuck": "Tuck",
+      "buttonhole": "Buttonhole",
+      "pocket": "Pocket",
+      "placement": "Placement line",
+      "fold": "Fold line",
+      "text": "Text"
+    },
+    "help": {
+      "notch1": "Click near the edge: the notch snaps to the outline.",
+      "notch2": "Click near the edge: a double notch snaps to the outline.",
+      "notch3": "Click near the edge: a triple notch snaps to the outline.",
+      "dot": "Click the exact position of the dot.",
+      "drill": "Click the exact position of the drill hole.",
+      "dart": "Click the two leg ends (they snap to the outline), then the dart point.",
+      "pleat": "Click both ends of the fold line, then both ends of the placement line. The fold goes towards the placement line.",
+      "tuck": "Click both ends of the fold line, then both ends of the placement line. The fold goes towards the placement line.",
+      "buttonhole": "Click the two ends of the buttonhole.",
+      "pocket": "Click the four corners of the pocket.",
+      "placement": "Click both ends of the placement line.",
+      "fold": "Click both ends of the fold line.",
+      "text": "Type the text above, then click where it goes."
+    },
+    "type": {
+      "notch1": "Notch",
+      "notch2": "Double notch",
+      "notch3": "Triple notch",
+      "dot": "Dot",
+      "drill": "Drill hole",
+      "pleat": "Pleat",
+      "tuck": "Tuck",
+      "buttonhole": "Buttonhole",
+      "dart": "Dart",
+      "pocket": "Pocket",
+      "placement": "Placement line",
+      "fold": "Fold line",
+      "text": "Text",
+      "notch": "Notch"
+    },
+    "method": {
+      "snip": "Snip",
+      "triangle": "Outward triangle",
+      "tack": "Tailor's tack",
+      "chalk": "Chalk",
+      "heatPen": "Heat-erase pen",
+      "threadTrace": "Thread trace",
+      "awl": "Awl"
+    },
+    "tip": {
+      "snip": "Cut a short snip, no deeper than half the seam allowance.",
+      "triangle": "Cut a small triangle outwards from the edge; it does not weaken the seam allowance.",
+      "tack": "Sew a loose double-thread tack and snip between the layers.",
+      "chalk": "Mark lightly with tailor's chalk or a wax pencil.",
+      "heatPen": "Marks vanish with an iron.",
+      "threadTrace": "Baste along the line with a contrasting thread.",
+      "awl": "Prick a small hole through the leather with an awl."
+    },
+    "fabric": {
+      "any": "Any / not set",
+      "cotton": "Cotton / linen",
+      "wool": "Wool",
+      "silk": "Silk / delicate",
+      "knit": "Knit",
+      "pile": "Velvet / pile",
+      "leather": "Leather"
+    },
+    "settings": {
+      "title": "Marking settings",
+      "notchStyle": "Notch style",
+      "snip": "Short snip into the allowance",
+      "triangle": "Outward triangle",
+      "pattern": "Single / double / triple as on the pattern",
+      "snipDepth": "Snip depth (mm)",
+      "allowance": "Seam allowance (mm)",
+      "snipTooDeep": "A snip deeper than half the allowance cuts into the seam. It is shortened to {max} mm.",
+      "symbolScale": "Symbol size",
+      "symbolScaleHelp": "Symbols are drawn larger so they show on fabric. Their positions and the lengths of lines stay exact.",
+      "fabric": "Fabric",
+      "showTips": "Show marking method tips"
     }
   }
 }
