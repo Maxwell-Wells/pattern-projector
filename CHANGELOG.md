@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional beginner guide in a collapsible side panel (size, fabric, verify calibration, layout, cut, mark, label), which experts can turn off for good
+- Small dismissible warnings for classic mistakes (pattern scale not 1, mirrored pattern, calibration not checked this session, very thick lines, grainline more than 1 degree off, SVG with an assumed DPI), each of which can be silenced
+- Searchable sewing glossary (about 40 terms, with diagrams) on the info page and behind a "?" button in the header
+- Teaching mode: pen and highlighter drawn in pattern space, slides per file saved as a lesson, and a spotlight
+
 ## [1.3.0] - 2025-06-25
 
 ### Added
