@@ -380,7 +380,7 @@ describe("reducer", () => {
     const s = piecesReducer(initialPiecesState("f"), {
       type: "load",
       doc: {
-        version: 1,
+        version: 2,
         fileName: "g",
         pieces: [p],
         currentId: "p",

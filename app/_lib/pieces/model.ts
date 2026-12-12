@@ -6,6 +6,8 @@
  * with the origin at the layout's top-left corner. See docs/piece-model.md.
  */
 
+import type { Marking } from "./markings";
+
 /** A point in pattern points (pt). */
 export interface Pt {
   readonly x: number;
@@ -148,6 +150,13 @@ export interface Piece {
   grainline: PtLine | null;
   nap: Nap;
   notes: string;
+
+  /** Markings in piece-local pt (MARK-01..06). See markings.ts. */
+  markings?: Marking[];
+  /** Ids of the markings ticked off in the checklist (MARK-03). */
+  markingsDone?: string[];
+  /** The piece was turned over for wrong-side marking (MARK-02). */
+  wrongSide?: boolean;
 
   /** Creation time, ms since epoch. */
   createdAt: number;
