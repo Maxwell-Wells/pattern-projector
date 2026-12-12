@@ -695,8 +695,8 @@ export function rayPolygonHit(
   d: Pt,
   poly: Pt[],
   tMin = 0,
-): { t: number; seg: number; point: Pt } | null {
-  let best: { t: number; seg: number; point: Pt } | null = null;
+): { t: number; seg: number; u: number; point: Pt } | null {
+  let best: { t: number; seg: number; u: number; point: Pt } | null = null;
   const n = poly.length;
   for (let i = 0; i < n; i++) {
     const a = poly[i];
@@ -707,7 +707,8 @@ export function rayPolygonHit(
     const t = cross(sub(a, p), s) / den;
     const u = cross(sub(a, p), d) / den;
     if (u < -1e-12 || u > 1 + 1e-12 || t < tMin - 1e-9) continue;
-    if (!best || t < best.t) best = { t, seg: i, point: add(p, mul(d, t)) };
+    if (!best || t < best.t)
+      best = { t, seg: i, u, point: add(p, mul(d, t)) };
   }
   return best;
 }
@@ -743,18 +744,12 @@ export function applyDartCap(cut: Pt[], dart: DartGeometry): Pt[] | null {
     cut,
     distance(dart.apex, legFar) * 0.98,
   );
-  if (!hNear || !hFar || hNear.seg === hFar.seg) {
-    if (!hNear || !hFar) return null;
-  }
-  // Direction of the cut line just outside the dart on the near side: walk
-  // away from the far leg.
-  const forwardFromNear = ((): boolean => {
-    // Going forward from near's segment, do we reach far's segment within
-    // fewer steps than going backward?
-    const fwd = (hFar.seg - hNear.seg + n) % n;
-    const bwd = (hNear.seg - hFar.seg + n) % n;
-    return fwd <= bwd;
-  })();
+  if (!hNear || !hFar) return null;
+  // Position along the boundary, in segments.
+  const posNear = hNear.seg + hNear.u;
+  const posFar = hFar.seg + hFar.u;
+  // The dart opening is the shorter way round from near to far.
+  const forwardFromNear = (posFar - posNear + n) % n <= (posNear - posFar + n) % n;
   const sa = cut[hNear.seg];
   const sb = cut[(hNear.seg + 1) % n];
   // Direction along the cut line pointing away from the dart.
@@ -769,26 +764,26 @@ export function applyDartCap(cut: Pt[], dart: DartGeometry): Pt[] | null {
   const farMirror = reflectPoint(hNear.point, dart.apex, centre);
   const span = distance(hNear.point, hFar.point);
   if (distance(peak, hNear.point) > 6 * span + 1e-6) return null;
-  // Rebuild: keep the polygon outside the dart opening, insert the cap.
-  const out: Pt[] = [];
-  if (forwardFromNear) {
-    // ... near point, cap, far point ... (walking forward near → far)
-    let i = (hFar.seg + 1) % n;
-    out.push(hFar.point);
-    while (i !== (hNear.seg + 1) % n) {
-      out.push(cut[i]);
+  // Rebuild: keep the boundary outside the dart opening, insert the cap.
+  const walk = (
+    from: { seg: number; u: number; point: Pt },
+    to: { seg: number; u: number; point: Pt },
+  ): Pt[] => {
+    // Boundary from `from` forward (increasing index) to `to`.
+    const pts: Pt[] = [from.point];
+    if (from.seg === to.seg && to.u > from.u) return [...pts, to.point];
+    let i = (from.seg + 1) % n;
+    for (let k = 0; k < n; k++) {
+      pts.push(cut[i]);
+      if (i === to.seg) break;
       i = (i + 1) % n;
     }
-    out.push(hNear.point, peak, farMirror);
-  } else {
-    let i = (hNear.seg + 1) % n;
-    out.push(hNear.point);
-    while (i !== (hFar.seg + 1) % n) {
-      out.push(cut[i]);
-      i = (i + 1) % n;
-    }
-    out.push(hFar.point, farMirror, peak);
-  }
+    pts.push(to.point);
+    return pts;
+  };
+  const out: Pt[] = forwardFromNear
+    ? [...walk(hFar, hNear), peak, farMirror]
+    : [...walk(hNear, hFar), farMirror, peak];
   return cleanPolyline(out, true);
 }
 
