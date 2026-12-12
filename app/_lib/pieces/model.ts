@@ -6,6 +6,13 @@
  * with the origin at the layout's top-left corner. See docs/piece-model.md.
  */
 
+import type {
+  AlterationState,
+  DerivedInfo,
+  Mark,
+  ReviewFlag,
+} from "./alter/types";
+
 /** A point in pattern points (pt). */
 export interface Pt {
   readonly x: number;
@@ -148,6 +155,15 @@ export interface Piece {
   grainline: PtLine | null;
   nap: Nap;
   notes: string;
+
+  /** Notches, darts and other markings that move with the geometry. */
+  marks?: Mark[];
+  /** Non-destructive alteration history; the original is in `base`. */
+  alteration?: AlterationState;
+  /** Warnings from alterations to related pieces, until dismissed. */
+  reviewFlags?: ReviewFlag[];
+  /** Set for pieces produced by blending, grading or scaling. */
+  derived?: DerivedInfo;
 
   /** Creation time, ms since epoch. */
   createdAt: number;
