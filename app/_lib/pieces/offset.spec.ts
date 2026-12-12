@@ -278,6 +278,45 @@ describe("curves", () => {
   });
 });
 
+describe("traced outlines", () => {
+  it("doesn't turn stair-step noise into spikes", () => {
+    // Trapezoid whose right side (100,0)→(150,200) is traced as 1-pt stairs.
+    const shape: Pt[] = [{ x: 0, y: 0 }];
+    for (let y = 0; y < 200; y += 1) {
+      const x = 100 + Math.floor((y + 1) / 4);
+      shape.push({ x, y }, { x, y: y + 1 });
+    }
+    shape.push({ x: 150, y: 200 }, { x: 0, y: 200 });
+    const clean = shape.filter((p, i) => i === 0 || i >= shape.length - 2);
+    clean.splice(1, 0, { x: 100, y: 0 });
+    const cs = detectCorners(shape);
+    expect(cs.length).toBe(4);
+    const r = offsetOutline(shape, cs, all(4, 20));
+    const ideal = offsetOutline(clean, [0, 1, 2, 3], all(4, 20)).polygon;
+    // Every point is within 1.5 pt of the ideal cut line.
+    const distToPoly = (p: Pt, poly: Pt[]) =>
+      Math.min(
+        ...poly.map((a, i) => {
+          const b = poly[(i + 1) % poly.length];
+          const abx = b.x - a.x;
+          const aby = b.y - a.y;
+          const t = Math.max(
+            0,
+            Math.min(
+              1,
+              ((p.x - a.x) * abx + (p.y - a.y) * aby) / (abx * abx + aby * aby),
+            ),
+          );
+          return Math.hypot(p.x - a.x - abx * t, p.y - a.y - aby * t);
+        }),
+      );
+    const worst = Math.max(...r.polygon.map((p) => distToPoly(p, ideal)));
+
+    expect(worst).toBeLessThan(1.5);
+    expect(hasSelfIntersection(r.polygon)).toBe(false);
+  });
+});
+
 describe("hem fold-back", () => {
   // Flared skirt (y down): waist 10..30 at y = 0, hem 0..40 at y = 100.
   const skirt: Pt[] = [

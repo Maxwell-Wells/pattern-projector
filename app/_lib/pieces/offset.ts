@@ -27,7 +27,7 @@
  *            the point would stick out more than 3 widths.
  */
 import { Pt } from "./model";
-import { signedArea } from "./geometry";
+import { signedArea, simplifyPolyline } from "./geometry";
 
 export type CornerStyle =
   | "auto"
@@ -65,6 +65,8 @@ export interface OffsetOptions {
 }
 
 const EPS = 1e-9;
+/** Tracing noise removed before offsetting, in pt (≈ 0.26 mm). */
+export const NOISE = 0.75;
 
 // ---------------------------------------------------------------------------
 // Vector helpers
@@ -352,6 +354,13 @@ export function offsetPolyline(
   if (p.length < 2) return p.slice();
   if (Math.abs(w) < EPS) return p;
   const out: Pt[] = [];
+  // Traced outlines have stair-step noise much smaller than the allowance.
+  // At vertices where the curve is straight-ish over a window, offset along
+  // the windowed normal instead of intersecting the tiny segments.
+  const window = Math.max(4, Math.min(Math.abs(w) * 0.6, 16));
+  const arc: number[] = [0];
+  for (let i = 1; i < p.length; i++)
+    arc.push(arc[i - 1] + distance(p[i - 1], p[i]));
   const segs = [];
   for (let i = 0; i + 1 < p.length; i++) {
     const d = unit(sub(p[i + 1], p[i]));
@@ -363,6 +372,19 @@ export function offsetPolyline(
     const s1 = segs[i - 1];
     const s2 = segs[i];
     const v = p[i];
+    const back = pointAtLength(p, arc[i] - window);
+    const fwd = pointAtLength(p, arc[i] + window);
+    const d1 = sub(v, back);
+    const d2 = sub(fwd, v);
+    if (len(d1) > EPS && len(d2) > EPS) {
+      const wTurn = Math.abs(
+        (Math.atan2(cross(d1, d2), dot(d1, d2)) * 180) / Math.PI,
+      );
+      if (wTurn < 25) {
+        out.push(add(v, mul(outwardNormal(sub(fwd, back), o), w)));
+        continue;
+      }
+    }
     const t = intersectLines(s1.b, s1.d, s2.a, s2.d);
     const turn = Math.abs(
       (Math.atan2(cross(s1.d, s2.d), dot(s1.d, s2.d)) * 180) / Math.PI,
@@ -390,21 +412,22 @@ export function offsetPolyline(
   return out;
 }
 
-/** Direction of the first chord of length ≈ `l` along a polyline. */
+/**
+ * Direction at the start / end of an edge, over a short chord so that
+ * stair-step noise of traced outlines doesn't skew corners.
+ */
 function startDir(pts: Pt[]): Pt {
+  const L = polylineLength(pts);
+  const d = sub(pointAtLength(pts, Math.min(12, L / 3)), pts[0]);
+  if (len(d) > EPS) return unit(d);
   for (let i = 1; i < pts.length; i++) {
-    const d = sub(pts[i], pts[0]);
-    if (len(d) > EPS) return unit(d);
+    const e = sub(pts[i], pts[0]);
+    if (len(e) > EPS) return unit(e);
   }
   return { x: 1, y: 0 };
 }
 function endDir(pts: Pt[]): Pt {
-  const n = pts.length;
-  for (let i = n - 2; i >= 0; i--) {
-    const d = sub(pts[n - 1], pts[i]);
-    if (len(d) > EPS) return unit(d);
-  }
-  return { x: 1, y: 0 };
+  return mul(startDir([...pts].reverse()), -1);
 }
 
 export function resolveCornerStyle(
@@ -575,7 +598,11 @@ export function offsetOutline(
     return { polygon: removeLoops(ring, o), cornerPoints: [] };
   }
 
-  const parts = splitEdges(poly, cs);
+  // Remove sub-millimetre tracing noise (stair steps) from each edge; the
+  // ends (corners) are kept exactly.
+  const parts = splitEdges(poly, cs).map((e) =>
+    e.length > 2 ? simplifyPolyline(e, NOISE) : e,
+  );
   const k = parts.length;
   const widths = parts.map((_, i) => edges[i]?.width ?? 0);
   const offs = parts.map((e, i) => offsetPolyline(e, widths[i], o, roundAbove));
