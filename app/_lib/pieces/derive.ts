@@ -27,7 +27,6 @@ import {
   len,
   mul,
   offsetOutline,
-  offsetPolyline,
   orientationOf,
   outwardNormal,
   pointAtLength,
