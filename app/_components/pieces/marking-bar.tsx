@@ -72,7 +72,7 @@ export default function MarkingBar({ menusHidden }: { menusHidden: boolean }) {
 
   return (
     <menu
-      className={`absolute bottom-2 left-2 z-20 flex flex-col gap-1 p-1.5 rounded-lg max-w-[22rem] bg-white/85 dark:bg-black/75 border border-gray-300 dark:border-gray-700 pointer-events-auto text-sm ${visible(show)}`}
+      className={`absolute bottom-2 left-16 z-20 flex flex-col gap-1 p-1.5 rounded-lg max-w-[22rem] bg-white/85 dark:bg-black/75 border border-gray-300 dark:border-gray-700 pointer-events-auto text-sm ${visible(show)}`}
       aria-label={t("title")}
     >
       <div className="flex items-center gap-2 font-bold">
