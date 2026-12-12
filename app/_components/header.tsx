@@ -74,6 +74,9 @@ import ZoomInIcon from "@/_icons/zoom-in-icon";
 import { acceptedMimeTypes } from "@/_lib/is-valid-file";
 import { toggleFullScreen } from "@/_lib/full-screen";
 import DisplayStyleMenu from "@/_components/display-style-menu";
+import UnitPreferencesMenu from "@/_components/menus/unit-preferences-menu";
+import { UnitPreferences } from "@/_lib/measure-units";
+import SetSquareIcon from "@/_icons/set-square-icon";
 
 export default function Header({
   isCalibrating,
@@ -89,6 +92,10 @@ export default function Header({
   fullScreenHandle,
   unitOfMeasure,
   setUnitOfMeasure,
+  unitPreferences,
+  setUnitPreferences,
+  measureToolsOpen,
+  setMeasureToolsOpen,
   displaySettings,
   setDisplaySettings,
   layoutWidth,
@@ -128,6 +135,10 @@ export default function Header({
   fullScreenHandle: FullScreenHandle;
   unitOfMeasure: string;
   setUnitOfMeasure: (newUnit: string) => void;
+  unitPreferences: UnitPreferences;
+  setUnitPreferences: (prefs: UnitPreferences) => void;
+  measureToolsOpen: boolean;
+  setMeasureToolsOpen: Dispatch<SetStateAction<boolean>>;
   displaySettings: DisplaySettings;
   setDisplaySettings: (newDisplaySettings: DisplaySettings) => void;
   layoutWidth: number;
@@ -447,6 +458,10 @@ export default function Header({
               displaySettings={displaySettings}
               setDisplaySettings={setDisplaySettings}
             />
+            <UnitPreferencesMenu
+              unitPreferences={unitPreferences}
+              setUnitPreferences={setUnitPreferences}
+            />
             {!isCalibrating && (
               <DropdownCheckboxIconButton
                 description={t("overlayOptions")}
@@ -482,27 +497,25 @@ export default function Header({
             <div className="flex gap-1">
               <InlineInput
                 className="relative flex flex-col"
-                inputClassName="pl-6 pr-7 w-24"
+                inputClassName="pl-6 pr-7 w-28"
                 handleChange={handleWidthChange}
                 id="width"
                 label={t("width")}
                 labelRight={unitOfMeasure.toLocaleLowerCase()}
                 name="width"
                 value={widthInput}
-                type="number"
-                min="0"
+                type="text"
               />
               <InlineInput
                 className="relative flex flex-col"
-                inputClassName="pl-6 pr-7 w-24"
+                inputClassName="pl-6 pr-7 w-28"
                 handleChange={handleHeightChange}
                 id="height"
                 label={t("height")}
                 labelRight={unitOfMeasure.toLocaleLowerCase()}
                 name="height"
                 value={heightInput}
-                type="number"
-                min="0"
+                type="text"
               />
               <InlineSelect
                 handleChange={(e) => setUnitOfMeasure(e.target.value)}
@@ -614,6 +627,15 @@ export default function Header({
                 disabled={magnifying}
               >
                 <MarkAndMeasureIcon ariaLabel={t("measure")} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip description={t("measureTools")}>
+              <IconButton
+                onClick={() => setMeasureToolsOpen(!measureToolsOpen)}
+                active={measureToolsOpen}
+                disabled={magnifying}
+              >
+                <SetSquareIcon ariaLabel={t("measureTools")} />
               </IconButton>
             </Tooltip>
           </div>

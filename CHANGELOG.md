@@ -32,6 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shadow aid: dimmed extensions of straight horizontal/vertical lines past their ends and corners
 - Fabric contrast helper: pick the fabric colour and get the highest-contrast line colours with a preview, optionally checked for a colour-vision deficiency
 - Accessibility: overlay and tool colour choice, larger projected text and larger menus
+- Unit preferences: inch fractions (1/8, 1/16 or 1/32) or decimals, and cm or mm, for all measurement labels
+- Fraction input for lengths such as 5/8, 1 3/8 and 24 1/2, including the calibration width and height
+- Measuring tools panel: measure curves on the pattern net of seam allowance and darts, doubled for fold pieces, with a tally for finished circumference
+- Measure distances and trace edges on the table, shown in large text on the projection
+- Rotate the selected line to a typed angle, 45° bias guides from a reference line, and a continuous bias calculator
 
 ## [1.3.0] - 2025-06-25
 

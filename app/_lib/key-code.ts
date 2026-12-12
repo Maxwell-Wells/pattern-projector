@@ -13,6 +13,7 @@ export enum KeyCode {
   Escape = "Escape",
   Tab = "Tab",
   Backspace = "Backspace",
+  Enter = "Enter",
   Shift = "Shift",
   ShiftLeft = "ShiftLeft",
   ShiftRight = "ShiftRight",

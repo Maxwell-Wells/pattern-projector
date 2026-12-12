@@ -104,6 +104,14 @@
       "autosave": {
         "title": "Autosave and recovery",
         "description": "Your work is saved on this device as you go: the pattern's position, lines, scale, layers, stitch settings and undo history. Reopening the same file, or reloading the page after a crash, restores it exactly. A small notice appears in the corner when a previous session is restored."
+      },
+      "measureTools": {
+        "title": "Measuring and bias tools",
+        "description": "Measure curves on the pattern, distances and edges on the table, add up a finished circumference, and show 45° bias guides. See the <measureToolsLink>measuring tools section</measureToolsLink>."
+      },
+      "units": {
+        "title": "Units",
+        "description": "Choose how lengths are shown: inch fractions to 1/8, 1/16 (default) or 1/32, decimal inches, or centimetres or millimetres. Lengths can be typed as fractions such as 5/8, 1 3/8 or 24 1/2."
       }
     },
     "tools": "Tools",
@@ -133,6 +141,15 @@
         "title": "Move PDF by line length",
         "description": "Moves the PDF by the length of the line.",
         "use": "For lengthening/shortening pattern pieces: draw a line perpendicular the lengthen/shorten line of a pattern piece, cut to the lengthen/shorten line, then click (or tap) the move by line length button, and then continue cutting the piece. The direction of the line drawn will depend on whether you are lengthening or shortening the pattern piece."
+      },
+      "rotateToAngle": {
+        "title": "Rotate to angle",
+        "description": "Type an angle next to the line menu buttons, then rotate the PDF so the selected line is at that angle (counter-clockwise) from the horizontal, or from the reference line if one is set, and centered on your mat.",
+        "use": "For cutting on the bias: draw a line on the pattern's grainline, type 45, then press the button."
+      },
+      "bias": {
+        "title": "Bias guides",
+        "description": "Uses the selected line as the reference (for example the selvage or grainline) and projects dashed lines at 45° to it. The reference stays fixed on the table when the PDF moves. Set the spacing in the measuring tools."
       }
     },
     "overlayOptions": {
@@ -193,7 +210,19 @@
       "translate": "Translate this tool into more languages using <weblateLink>Weblate</weblateLink>.",
       "feedback": "Feedback and feature requests are welcome!"
     },
-    "contact": "Contact"
+    "contact": "Contact",
+    "measureTools": {
+      "title": "Measuring Tools",
+      "description": "Open the measuring tools with the set square button in the top menu. Choose a mode; the result is shown in large text on the projection.",
+      "curve": "Curve on pattern: tap points along a seam line or curve, such as a neckline or armhole, to get its length. Enter a seam allowance to subtract at one or both ends, dart intakes to subtract (separated by +), and tick “Cut on fold” to double it. The curve moves with the pattern and is saved with the file.",
+      "distance": "Distance on table: tap two points to measure between them, for example the usable width of your fabric.",
+      "trace": "Trace edge on table: tap points along an edge to measure its length. Table measurements stay put when the pattern moves.",
+      "tally": "Tally: add measurements (such as front and back waist) to get a finished circumference.",
+      "bias": "Bias guides: set a reference line from a selected line, then show 45° guides at the spacing you choose.",
+      "calculator": "Continuous bias calculator: the square you need for a strip width and length, or the length a square will make.",
+      "keys": "While tapping points, Backspace removes the last point and Enter finishes. Drag a point to adjust it.",
+      "units": "Lengths follow your unit preferences, and typed lengths accept fractions (5/8, 1 3/8) and units (1.5 cm, 15 mm)."
+    }
   },
   "InstallButton": {
     "title": "Install App",
@@ -287,7 +316,8 @@
     "mail": "Mail from Courtney",
     "invalidCalibration": "The calibration grid is not valid. Press 'Reset calibration' to try again.",
     "undo": "Undo (Ctrl+Z)",
-    "redo": "Redo (Ctrl+Shift+Z)"
+    "redo": "Redo (Ctrl+Shift+Z)",
+    "measureTools": "Measuring and bias tools"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",
@@ -337,7 +367,11 @@
     "flipAlong": "Flip along line",
     "translate": "Move pattern by line length",
     "line": "line",
-    "lines": "lines"
+    "lines": "lines",
+    "angle": "Angle in degrees",
+    "rotateToAngle": "Rotate line to typed angle (counter-clockwise from horizontal) and center",
+    "rotateToAngleReference": "Rotate line to typed angle (counter-clockwise from the reference line) and center",
+    "biasGuides": "Show 45° bias guides from this line (sets it as the reference)"
   },
   "OverlayCanvas": {
     "zoomedOut": "click pattern to zoom in",
@@ -464,5 +498,66 @@
       "denim": "Denim"
     },
     "contrastNote": "Estimates how projected light mixes with the fabric colour. Busy prints: add a halo."
+  },
+  "UnitPreferences": {
+    "title": "Units",
+    "imperial": "Inches",
+    "metric": "Metric",
+    "fraction": "Fractions to 1/{denominator}\" ({example})",
+    "decimal": "Decimal inches ({example})",
+    "cm": "Centimetres (cm)",
+    "mm": "Millimetres (mm)",
+    "inputHelp": "Lengths can be typed as 5/8, 1 3/8, 24 1/2 or 0.625. In the measuring tools you can also add a unit, such as 1.5 cm or 15 mm."
+  },
+  "MeasureTools": {
+    "title": "Measuring and bias tools",
+    "close": "Close",
+    "mode": "Measuring mode",
+    "modeLine": "Line",
+    "modeCurve": "Curve on pattern",
+    "modeDistance": "Distance on table",
+    "modeTrace": "Trace edge on table",
+    "helpLine": "Drag on the pattern to draw a line. Select a line to align, rotate to an angle, flip, or show bias guides.",
+    "helpCurve": "Tap points along a seam or curve (neckline, armhole). The curve moves with the pattern. Drag a point to adjust it. Backspace removes the last point, Enter finishes.",
+    "helpDistance": "Tap two points on the table to measure the distance between them, such as the usable width of your fabric.",
+    "helpTrace": "Tap points along an edge on the table to measure its length. It stays on the table if the pattern moves. Backspace removes the last point, Enter finishes.",
+    "done": "Done",
+    "resume": "Add points",
+    "undoPoint": "Undo point",
+    "clear": "Clear",
+    "breakdown": "Measured {raw} − seam allowance {sa} − darts {darts} × {multiplier}",
+    "curveOptions": "Finished length",
+    "seamAllowance": "Seam allowance",
+    "seamAllowanceEnds": "Subtract at",
+    "ends0": "Neither end",
+    "ends1": "One end",
+    "ends2": "Both ends",
+    "darts": "Dart intakes (separate with +)",
+    "onFold": "Cut on fold (×2)",
+    "smooth": "Follow a smooth curve through the points",
+    "tally": "Tally",
+    "tallyLabel": "Name for this measurement",
+    "tallyLabelPlaceholder": "e.g. Front waist",
+    "tallyDefaultLabel": "Measurement {n}",
+    "addToTally": "Add",
+    "removeTallyItem": "Remove {label}",
+    "finishedCircumference": "Finished circumference",
+    "clearTally": "Clear tally",
+    "biasGuides": "45° bias guides",
+    "referenceHelp": "Select a line drawn on the grainline or selvage, then set it as the reference. The reference stays on the table.",
+    "referenceSet": "A reference line is set. Rotate to angle measures from it.",
+    "setReference": "Use selected line",
+    "clearReference": "Remove reference",
+    "showBiasGuides": "Show bias guides",
+    "biasSpacing": "Spacing",
+    "biasDirection": "Direction",
+    "biasBoth": "Both",
+    "continuousBias": "Continuous bias calculator",
+    "stripWidth": "Strip width",
+    "lengthNeeded": "Length of bias needed",
+    "squareNeeded": "Square needed:",
+    "squareSize": "Square size",
+    "lengthYield": "Approximate bias length:",
+    "continuousBiasNote": "Based on square × square = width × length. Seams and trimming use a little, so allow some extra."
   }
 }

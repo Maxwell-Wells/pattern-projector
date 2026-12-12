@@ -25,6 +25,10 @@ import { PointAction } from "@/_reducers/pointsReducer";
 import { FullScreenHandle } from "react-full-screen";
 import Matrix from "ml-matrix";
 import { getCalibrationContextUpdatedWithEvent } from "@/_lib/calibration-context";
+import {
+  getDefaultUnitPreferences,
+  UnitPreferences,
+} from "@/_lib/measure-units";
 
 const maxPoints = 4; // One point per vertex in rectangle
 const cornerMargin = 96;
@@ -37,6 +41,7 @@ export default function CalibrationCanvas({
   height,
   isCalibrating,
   unitOfMeasure,
+  unitPreferences = getDefaultUnitPreferences(),
   displaySettings,
   corners,
   setCorners,
@@ -49,6 +54,7 @@ export default function CalibrationCanvas({
   height: number;
   isCalibrating: boolean;
   unitOfMeasure: string;
+  unitPreferences?: UnitPreferences;
   displaySettings: DisplaySettings;
   corners: Set<number>;
   setCorners: Dispatch<SetStateAction<Set<number>>>;
@@ -101,6 +107,7 @@ export default function CalibrationCanvas({
           null,
           null,
         );
+        cs.unitPreferences = unitPreferences;
         draw(cs);
       }
     }
@@ -112,6 +119,7 @@ export default function CalibrationCanvas({
     corners,
     hoverCorners,
     unitOfMeasure,
+    unitPreferences,
     displaySettings,
   ]);
 
