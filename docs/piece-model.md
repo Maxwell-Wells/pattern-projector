@@ -166,3 +166,7 @@ Shortcuts are ignored while typing in a text field.
 - Pieces spanning two pages work when the pages are stitched, because detection runs on the stitched layout. There is no separate joining tool.
 - Zoom-out (Z) frames the page layout, not pieces moved far outside it.
 - Bias strips are a single strip. Total-length and join calculation is left to a later branch.
+
+## Alterations, marks and derived pieces
+
+`Piece.alteration` holds `{base, ops, cursor, links}`: `base` is the untouched original snapshot, `ops` the ordered alterations and `cursor` how many are applied. The piece's own `outline`, `marks`, `grainline` and `foldLine` always hold the current result; undo/redo move the cursor and replay from `base`. `Piece.marks` (notch, point, line, dart, gap, gather) travel with the geometry, `reviewFlags` record related pieces needing review, and `derived` marks graded, blended or proportional-approximation pieces. Pure geometry lives in `app/_lib/pieces/alter/`. Raster pieces that are altered or derived render as vector outlines. localStorage keys: `alterationRecipes`, `measurementProfiles`, `sizeCharts` (global) and `seamPairs:`, `muslin:`, `gradeRules:` (per file).
