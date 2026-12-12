@@ -413,7 +413,7 @@ export default function Page() {
     requestWakeLock();
     if ("launchQueue" in window) {
       window.launchQueue.setConsumer(
-        async (launchParams: { files: [FileSystemHandle] }) => {
+        async (launchParams: LaunchParams) => {
           for (const handle of launchParams.files) {
             if (handle.kind == "file") {
               const file = await (handle as FileSystemFileHandle).getFile();

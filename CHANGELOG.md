@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Google Analytics tracking and unused analytics packages (@next/third-parties, @vercel/analytics, @vercel/speed-insights)
+
 ## [1.3.0] - 2025-06-25
 
 ### Added
