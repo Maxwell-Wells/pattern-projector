@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - YouTube videos are click-to-load (via youtube-nocookie.com) instead of loading on page open, and the Buy Me a Coffee widget script is removed. The donation links remain as plain links; no third-party requests are made until you click.
 - Flip lines are dash-dot and unselected line-tool lines are dashed, so they don't rely on colour alone
+- "Save window size and continue" now marks the calibration as unverified (shown prominently in the badge and on the projection) and logs the override
+- Verification resets when the calibration points or the display context change
+- Errors no longer open a modal over the projection while projecting
 
 ### Fixed
 
@@ -37,6 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Measuring tools panel: measure curves on the pattern net of seam allowance and darts, doubled for fold pieces, with a tally for finished circumference
 - Measure distances and trace edges on the table, shown in large text on the projection
 - Rotate the selected line to a typed angle, 45° bias guides from a reference line, and a continuous bias calculator
+- Calibration test kit overlay (T): draggable true-scale test squares (10 cm or 4 in, or a custom size) with crosshairs and diagonals, long rulers with mm or 1/8 in ticks across the full calibration width and height, an optional check grid, and an edge check preset with squares in all four corners and the centre
+- Calibration status badge in the menu and on the projection: calibration size, "Verified at hh:mm" or "Not verified this session", and any pattern scale, with a "Mark as verified" action
+- Display checks explain browser zoom, OS display scaling, resolution changes, leaving full screen, moving the window to another screen (using the Window Management API where available) and single or mirrored displays
 
 ## [1.3.0] - 2025-06-25
 

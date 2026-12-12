@@ -43,6 +43,7 @@ import { Button } from "@/_components/buttons/button";
 import { ButtonStyle } from "@/_components/theme/styles";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import TuneIcon from "@/_icons/tune-icon";
+import TestKitIcon from "@/_icons/test-kit-icon";
 
 const DynamicInstallButton = dynamic(
   () => import("@/_components/buttons/install-button"),
@@ -369,6 +370,20 @@ export default function Home() {
             title={t("overlayOptions.flippedPattern.title")}
           >
             {t("overlayOptions.flippedPattern.description")}
+          </Definition>
+
+          <Definition
+            icon={<TestKitIcon ariaLabel="" />}
+            title={t("overlayOptions.testKit.title")}
+          >
+            {t("overlayOptions.testKit.description")}
+          </Definition>
+
+          <Definition
+            icon={<CheckIcon ariaLabel="" />}
+            title={t("overlayOptions.calibrationStatus.title")}
+          >
+            {t("overlayOptions.calibrationStatus.description")}
           </Definition>
         </dl>
 
