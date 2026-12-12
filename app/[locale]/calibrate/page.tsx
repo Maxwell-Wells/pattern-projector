@@ -82,6 +82,11 @@ import PiecesLayer from "@/_components/pieces/pieces-layer";
 import PiecesInteraction from "@/_components/pieces/pieces-interaction";
 import PieceMenu from "@/_components/pieces/piece-menu";
 import { layoutSignature } from "@/_lib/pieces";
+import { LayoutProvider } from "@/_hooks/use-layout";
+import LayoutProjection, {
+  LayoutInteraction,
+} from "@/_components/layout/layout-projection";
+import LayoutPlanner from "@/_components/layout/layout-planner";
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -129,6 +134,8 @@ export default function Page() {
   const [svgDpi, setSvgDpi] = useState<number | null>(null);
   const [svgDpiPromptOpen, setSvgDpiPromptOpen] = useState(false);
   const [measuring, setMeasuring] = useState<boolean>(false);
+  // Fabric layout projection (opt-in, LAY-01): replaces the piece view.
+  const [layoutProjecting, setLayoutProjecting] = useState<boolean>(false);
   const [magnifying, setMagnifying] = useState<boolean>(false);
   const [zoomedOut, setZoomedOut] = useState<boolean>(false);
   const [menusHidden, setMenusHidden] = useState<boolean>(false);
@@ -647,9 +654,18 @@ export default function Page() {
               unitOfMeasure={unitOfMeasure}
               renderVersion={renderVersion}
               interactionDisabled={
-                isCalibrating || zoomedOut || magnifying || measuring
+                isCalibrating ||
+                zoomedOut ||
+                magnifying ||
+                measuring ||
+                layoutProjecting
               }
             >
+              <LayoutProvider
+                projecting={layoutProjecting && !isCalibrating}
+                setProjecting={setLayoutProjecting}
+                tableLengthPx={width * getPtDensity(unitOfMeasure)}
+              >
               <MeasureCanvas
                 className={visible(!isCalibrating)}
                 perspective={perspective}
@@ -669,6 +685,9 @@ export default function Page() {
                 menuStates={menuStates}
               >
                 <PiecesInteraction calibrationTransform={calibrationTransform}>
+                  <LayoutInteraction
+                    calibrationTransform={calibrationTransform}
+                  >
                   <Draggable
                     className={`absolute ${menusHidden && "!cursor-none"} `}
                     perspective={perspective}
@@ -736,8 +755,13 @@ export default function Page() {
                         />
                       )}
                     </PieceSource>
-                    <PiecesLayer theme={displaySettings.theme} />
+                    {layoutProjecting && !isCalibrating ? (
+                      <LayoutProjection theme={displaySettings.theme} />
+                    ) : (
+                      <PiecesLayer theme={displaySettings.theme} />
+                    )}
                   </Draggable>
+                  </LayoutInteraction>
                 </PiecesInteraction>
                 <OverlayCanvas
                   className={`absolute top-0 pointer-events-none`}
@@ -869,6 +893,8 @@ export default function Page() {
                   className="absolute left-1/2 top-1/2"
                 />
               ) : null}
+              {!isCalibrating && file !== null && <LayoutPlanner />}
+              </LayoutProvider>
             </PiecesProvider>
           </Transformable>
           <SvgDpiModal

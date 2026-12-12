@@ -23,6 +23,11 @@ import {
   useState,
 } from "react";
 import { usePieces } from "@/_hooks/use-pieces";
+import {
+  useTransformContext,
+  useTransformerContext,
+} from "@/_hooks/use-transform-context";
+import Matrix from "ml-matrix";
 import { Piece, materialKey } from "@/_lib/pieces";
 import {
   FABRIC_LIBRARY_KEY,
@@ -123,6 +128,8 @@ export interface LayoutContextType {
   setPlannerOpen: (open: boolean) => void;
   projecting: boolean;
   setProjecting: (on: boolean) => void;
+  /** Put the fabric's start corner on the calibrated table corner (a press). */
+  placeFabricAtCorner: () => void;
   section: number;
   setSection: (i: number) => void;
   sections: number;
@@ -197,6 +204,10 @@ export function LayoutProvider({
   const [undoStack, setUndoStack] = useState<
     { key: string; instances: LayoutInstance[] }[]
   >([]);
+  const transform = useTransformContext();
+  const transformer = useTransformerContext();
+  // Whole-page transform before projecting, restored when leaving.
+  const savedTransform = useRef<Matrix | null>(null);
   const pendingPlacements = useRef(new Map<string, { x: number; y: number }>());
   // File whose stored doc is in `doc` (set in the same batch as the doc).
   const [loadedFile, setLoadedFile] = useState<string | null>(null);
@@ -543,10 +554,20 @@ export function LayoutProvider({
       setPlannerOpen,
       projecting,
       setProjecting: (on) => {
+        if (on === projecting) return;
+        if (on) {
+          savedTransform.current = transform.clone();
+          pieces.select(null);
+        } else {
+          setTool("none");
+          if (savedTransform.current) {
+            transformer.setLocalTransform(savedTransform.current);
+            savedTransform.current = null;
+          }
+        }
         setProjecting(on);
-        if (!on) setTool("none");
-        if (on) pieces.select(null);
       },
+      placeFabricAtCorner: () => transformer.setLocalTransform(Matrix.eye(3)),
       section: Math.min(section, sections - 1),
       setSection: (i) => setSectionState(Math.max(0, Math.min(sections - 1, i))),
       sections,
@@ -592,6 +613,8 @@ export function LayoutProvider({
     plannerOpen,
     projecting,
     setProjecting,
+    transform,
+    transformer,
     pieces,
     section,
     sections,

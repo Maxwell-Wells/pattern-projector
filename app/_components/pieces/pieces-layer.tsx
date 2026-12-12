@@ -53,7 +53,7 @@ function unitLinear(m: Affine): Affine {
   return [m[0] / s, m[1] / s, m[2] / s, m[3] / s, 0, 0];
 }
 
-function RasterPiece({
+export function RasterPiece({
   piece,
   matrix,
   style,
