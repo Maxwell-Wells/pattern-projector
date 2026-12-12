@@ -66,17 +66,22 @@ export function leftoverRegions(
 ): LeftoverResult {
   const totalArea = Math.max(0, length * width);
   // Aim for at most ~120k cells.
-  const cell =
-    options.cell ?? Math.max(9, Math.sqrt(totalArea / 120_000) || 9);
+  const cell = options.cell ?? Math.max(9, Math.sqrt(totalArea / 120_000) || 9);
   const nx = Math.max(1, Math.ceil(length / cell));
   const ny = Math.max(1, Math.ceil(width / cell));
   const grow = (options.gap ?? 0) / 2;
   const free = new Uint8Array(nx * ny).fill(1);
   for (const s of shapes) {
     const x0 = Math.max(0, Math.floor((s.box.x - grow) / cell));
-    const x1 = Math.min(nx - 1, Math.floor((s.box.x + s.box.width + grow) / cell));
+    const x1 = Math.min(
+      nx - 1,
+      Math.floor((s.box.x + s.box.width + grow) / cell),
+    );
     const y0 = Math.max(0, Math.floor((s.box.y - grow) / cell));
-    const y1 = Math.min(ny - 1, Math.floor((s.box.y + s.box.height + grow) / cell));
+    const y1 = Math.min(
+      ny - 1,
+      Math.floor((s.box.y + s.box.height + grow) / cell),
+    );
     for (let j = y0; j <= y1; j++) {
       for (let i = x0; i <= x1; i++) {
         const k = j * nx + i;
@@ -151,7 +156,12 @@ export function leftoverRegions(
     const r = largestRectangle(mask.data, bw, bh);
     regions.push({
       area,
-      box: { x: mx0 * cell, y: my0 * cell, width: bw * cell, height: bh * cell },
+      box: {
+        x: mx0 * cell,
+        y: my0 * cell,
+        width: bw * cell,
+        height: bh * cell,
+      },
       outline,
       rect: {
         x: (r.x + mx0) * cell,

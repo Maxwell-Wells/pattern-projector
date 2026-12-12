@@ -73,24 +73,40 @@ export function repeatGridLines(
   };
   const { repeatV: rv, repeatH: rh } = fabric;
   // Extend so skewed lines still cover the canvas.
-  const pad = Math.abs(Math.tan((fabric.skewDeg * Math.PI) / 180)) * Math.max(length, width);
+  const pad =
+    Math.abs(Math.tan((fabric.skewDeg * Math.PI) / 180)) *
+    Math.max(length, width);
   if (rv > 0) {
     const cols =
-      fabric.repeatType === "halfDrop" && rh > 0 ? Math.ceil(width / rh) + 1 : 1;
+      fabric.repeatType === "halfDrop" && rh > 0
+        ? Math.ceil(width / rh) + 1
+        : 1;
     for (let c = 0; c < cols && lines.length < maxLines; c++) {
       const y0 = cols === 1 ? -pad : c * rh;
       const y1 = cols === 1 ? width + pad : (c + 1) * rh;
       const shift = cols > 1 && c % 2 === 1 ? rv / 2 : 0;
-      for (let x = -Math.ceil(pad / rv) * rv + shift; x <= length + pad; x += rv) {
+      for (
+        let x = -Math.ceil(pad / rv) * rv + shift;
+        x <= length + pad;
+        x += rv
+      ) {
         if (lines.length >= maxLines) break;
-        lines.push({ a: rot({ x, y: y0 }), b: rot({ x, y: Math.min(y1, width + pad) }), major: true });
+        lines.push({
+          a: rot({ x, y: y0 }),
+          b: rot({ x, y: Math.min(y1, width + pad) }),
+          major: true,
+        });
       }
     }
   }
   if (rh > 0) {
     for (let y = -Math.ceil(pad / rh) * rh; y <= width + pad; y += rh) {
       if (lines.length >= maxLines) break;
-      lines.push({ a: rot({ x: -pad, y }), b: rot({ x: length + pad, y }), major: true });
+      lines.push({
+        a: rot({ x: -pad, y }),
+        b: rot({ x: length + pad, y }),
+        major: true,
+      });
     }
   }
   return lines;

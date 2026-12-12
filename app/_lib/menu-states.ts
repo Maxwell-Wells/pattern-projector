@@ -49,7 +49,7 @@ export function getMenuStatesFromPageCount(
       scale: false,
       stitch: true,
       pieces: false,
-    layout: false,
+      layout: false,
     };
   } else {
     return menuStates;
@@ -68,7 +68,7 @@ export function getMenuStatesFromLayers(
       stitch: false,
       scale: false,
       pieces: false,
-    layout: false,
+      layout: false,
       layers: Object.keys(layers).length > 0,
     };
   }

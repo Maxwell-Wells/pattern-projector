@@ -8,7 +8,14 @@
  */
 import { PointerEvent, useMemo, useRef } from "react";
 import { useLayout } from "@/_hooks/use-layout";
-import { Affine, apply, applyAll, invert, pointInPolygon, toPathData } from "@/_lib/pieces/geometry";
+import {
+  Affine,
+  apply,
+  applyAll,
+  invert,
+  pointInPolygon,
+  toPathData,
+} from "@/_lib/pieces/geometry";
 import {
   LeftoverRegion,
   borderLineY,
@@ -56,7 +63,8 @@ export default function LayoutCanvas({
   const geoms = useMemo(() => {
     const m = new Map<string, ReturnType<typeof geometryOf>>();
     if (!layout || !ctx) return m;
-    for (const i of layout.instances) if (i.placed) m.set(i.id, geometryOf(ctx, i));
+    for (const i of layout.instances)
+      if (i.placed) m.set(i.id, geometryOf(ctx, i));
     return m;
   }, [layout, ctx]);
 
@@ -75,7 +83,7 @@ export default function LayoutCanvas({
   const used = stats?.usedLength ?? 0;
   const len = Math.max(
     fabric.length > 0 ? fabric.length : 0,
-    used + 30 * 72 / 2.54,
+    used + (30 * 72) / 2.54,
     L.diagram?.length ?? 0,
     W,
   );
@@ -111,7 +119,13 @@ export default function LayoutCanvas({
     if (e.button > 0 || !layout) return;
     const p = toFabric(e);
     if (mode === "flaw") {
-      L.addFlaw({ x: p.x, y: p.y, radius: 1 * 72 / 2.54, severity: "avoid", note: "" });
+      L.addFlaw({
+        x: p.x,
+        y: p.y,
+        radius: (1 * 72) / 2.54,
+        severity: "avoid",
+        note: "",
+      });
       return;
     }
     const id = hit(p);
@@ -169,20 +183,65 @@ export default function LayoutCanvas({
       aria-label={t("canvasLabel")}
     >
       <defs>
-        <pattern id="lay-off" patternUnits="userSpaceOnUse" width={12 / zoom} height={12 / zoom} patternTransform="rotate(45)">
-          <line x1={0} y1={0} x2={0} y2={12 / zoom} stroke="#9ca3af" strokeWidth={stroke} />
+        <pattern
+          id="lay-off"
+          patternUnits="userSpaceOnUse"
+          width={12 / zoom}
+          height={12 / zoom}
+          patternTransform="rotate(45)"
+        >
+          <line
+            x1={0}
+            y1={0}
+            x2={0}
+            y2={12 / zoom}
+            stroke="#9ca3af"
+            strokeWidth={stroke}
+          />
         </pattern>
       </defs>
       {/* Fabric */}
-      <rect x={0} y={0} width={fabric.length > 0 ? fabric.length : len} height={W} fill="#fef9c3" className="dark:opacity-30" stroke="#a16207" strokeWidth={stroke} />
+      <rect
+        x={0}
+        y={0}
+        width={fabric.length > 0 ? fabric.length : len}
+        height={W}
+        fill="#fef9c3"
+        className="dark:opacity-30"
+        stroke="#a16207"
+        strokeWidth={stroke}
+      />
       {fabric.length > 0 && fabric.length < len && (
-        <rect x={fabric.length} y={0} width={len - fabric.length} height={W} fill="url(#lay-off)" />
+        <rect
+          x={fabric.length}
+          y={0}
+          width={len - fabric.length}
+          height={W}
+          fill="url(#lay-off)"
+        />
       )}
       {L.diagram && (
-        <image href={L.diagram.dataUrl} x={0} y={0} width={L.diagram.length} height={W} preserveAspectRatio="none" opacity={L.diagram.opacity} />
+        <image
+          href={L.diagram.dataUrl}
+          x={0}
+          y={0}
+          width={L.diagram.length}
+          height={W}
+          preserveAspectRatio="none"
+          opacity={L.diagram.opacity}
+        />
       )}
       {grid.map((g, i) => (
-        <line key={i} x1={g.a.x} y1={g.a.y} x2={g.b.x} y2={g.b.y} stroke="#0ea5e9" strokeWidth={stroke * 0.7} strokeDasharray={`${4 / zoom} ${4 / zoom}`} />
+        <line
+          key={i}
+          x1={g.a.x}
+          y1={g.a.y}
+          x2={g.b.x}
+          y2={g.b.y}
+          stroke="#0ea5e9"
+          strokeWidth={stroke * 0.7}
+          strokeDasharray={`${4 / zoom} ${4 / zoom}`}
+        />
       ))}
       {/* Edges */}
       <text x={0} y={-6 / zoom} fontSize={fontSize} fill="currentColor">
@@ -193,21 +252,64 @@ export default function LayoutCanvas({
         {fabric.fold === "lengthwise" ? ` (${t("folded")})` : ""}
       </text>
       {fabric.fold === "lengthwise" && (
-        <line x1={0} y1={0} x2={len} y2={0} stroke="#a16207" strokeWidth={stroke * 2.5} strokeDasharray={`${16 / zoom} ${4 / zoom} ${3 / zoom} ${4 / zoom}`} />
+        <line
+          x1={0}
+          y1={0}
+          x2={len}
+          y2={0}
+          stroke="#a16207"
+          strokeWidth={stroke * 2.5}
+          strokeDasharray={`${16 / zoom} ${4 / zoom} ${3 / zoom} ${4 / zoom}`}
+        />
       )}
       {borderY !== null && (
-        <line x1={0} y1={borderY} x2={len} y2={borderY} stroke="#db2777" strokeWidth={stroke * 2} />
+        <line
+          x1={0}
+          y1={borderY}
+          x2={len}
+          y2={borderY}
+          stroke="#db2777"
+          strokeWidth={stroke * 2}
+        />
       )}
       {fabric.nap === "oneWay" && (
-        <text x={len / 2} y={-6 / zoom} fontSize={fontSize} fill="currentColor" textAnchor="middle">
+        <text
+          x={len / 2}
+          y={-6 / zoom}
+          fontSize={fontSize}
+          fill="currentColor"
+          textAnchor="middle"
+        >
           {fabric.napDirection === 1 ? t("napRight") : t("napLeft")}
         </text>
       )}
       {/* Leftovers (NICHE-06) */}
       {leftovers?.map((r, i) => (
-        <g key={`lo${i}`} onPointerDown={(e) => { if (onSelectLeftover) { e.stopPropagation(); onSelectLeftover(i); } }}>
-          <path d={toPathData(r.outline)} fill="rgba(34,197,94,0.25)" stroke="#16a34a" strokeWidth={stroke} />
-          <rect x={r.rect.x} y={r.rect.y} width={r.rect.width} height={r.rect.height} fill="none" stroke="#15803d" strokeWidth={stroke} strokeDasharray={`${6 / zoom} ${3 / zoom}`} />
+        <g
+          key={`lo${i}`}
+          onPointerDown={(e) => {
+            if (onSelectLeftover) {
+              e.stopPropagation();
+              onSelectLeftover(i);
+            }
+          }}
+        >
+          <path
+            d={toPathData(r.outline)}
+            fill="rgba(34,197,94,0.25)"
+            stroke="#16a34a"
+            strokeWidth={stroke}
+          />
+          <rect
+            x={r.rect.x}
+            y={r.rect.y}
+            width={r.rect.width}
+            height={r.rect.height}
+            fill="none"
+            stroke="#15803d"
+            strokeWidth={stroke}
+            strokeDasharray={`${6 / zoom} ${3 / zoom}`}
+          />
         </g>
       ))}
       {/* Pieces */}
@@ -219,14 +321,32 @@ export default function LayoutCanvas({
         const err = errorIds.has(inst.id);
         const h = hue(piece.id);
         const halves = g.matrices.map((m: Affine, k: number) => (
-          <path key={k} d={toPathData(applyAll(m, piece.outline), (piece.holes ?? []).map((ho) => applyAll(m, ho)))} fillRule="evenodd" fill={`hsla(${h},70%,60%,0.45)`} stroke={err ? "#dc2626" : selected ? "#9333ea" : `hsl(${h},60%,30%)`} strokeWidth={stroke * (selected || err ? 2.5 : 1)} strokeDasharray={err ? `${5 / zoom} ${3 / zoom}` : undefined} />
+          <path
+            key={k}
+            d={toPathData(
+              applyAll(m, piece.outline),
+              (piece.holes ?? []).map((ho) => applyAll(m, ho)),
+            )}
+            fillRule="evenodd"
+            fill={`hsla(${h},70%,60%,0.45)`}
+            stroke={
+              err ? "#dc2626" : selected ? "#9333ea" : `hsl(${h},60%,30%)`
+            }
+            strokeWidth={stroke * (selected || err ? 2.5 : 1)}
+            strokeDasharray={err ? `${5 / zoom} ${3 / zoom}` : undefined}
+          />
         ));
         const m = g.matrices[0];
-        const c = { x: g.shape.box.x + g.shape.box.width / 2, y: g.shape.box.y + g.shape.box.height / 2 };
+        const c = {
+          x: g.shape.box.x + g.shape.box.width / 2,
+          y: g.shape.box.y + g.shape.box.height / 2,
+        };
         const gl = piece.grainline ? applyAll(m, piece.grainline) : null;
         const cut = piece.cuts.find((x) => x.id === inst.cutId);
         const pair =
-          fabric.fold === "single" && !piece.onFold && cut?.mirrorRule === "pair";
+          fabric.fold === "single" &&
+          !piece.onFold &&
+          cut?.mirrorRule === "pair";
         const lr = pair
           ? inst.mirrored
             ? t("right")
@@ -238,45 +358,115 @@ export default function LayoutCanvas({
           <g key={inst.id}>
             {halves}
             {g.matrices.length > 1 && g.fold && (
-              <line x1={g.fold[0].x} y1={g.fold[0].y} x2={g.fold[1].x} y2={g.fold[1].y} stroke="currentColor" strokeWidth={stroke} strokeDasharray={`${8 / zoom} ${3 / zoom} ${2 / zoom} ${3 / zoom}`} />
+              <line
+                x1={g.fold[0].x}
+                y1={g.fold[0].y}
+                x2={g.fold[1].x}
+                y2={g.fold[1].y}
+                stroke="currentColor"
+                strokeWidth={stroke}
+                strokeDasharray={`${8 / zoom} ${3 / zoom} ${2 / zoom} ${3 / zoom}`}
+              />
             )}
             {gl && (
               <g stroke="currentColor" strokeWidth={stroke * 1.5}>
                 <line x1={gl[0].x} y1={gl[0].y} x2={gl[1].x} y2={gl[1].y} />
-                <circle cx={gl[1].x} cy={gl[1].y} r={3 / zoom} fill="currentColor" />
+                <circle
+                  cx={gl[1].x}
+                  cy={gl[1].y}
+                  r={3 / zoom}
+                  fill="currentColor"
+                />
               </g>
             )}
             {L.optionsOf(piece.id).matchPoints.map((mp) => {
               const q = apply(m, mp);
               const s = 5 / zoom;
-              return <path key={mp.id} d={`M${q.x} ${q.y - s}L${q.x + s} ${q.y}L${q.x} ${q.y + s}L${q.x - s} ${q.y}Z`} fill="#0ea5e9" stroke="#0c4a6e" strokeWidth={stroke * 0.6} />;
+              return (
+                <path
+                  key={mp.id}
+                  d={`M${q.x} ${q.y - s}L${q.x + s} ${q.y}L${q.x} ${q.y + s}L${q.x - s} ${q.y}Z`}
+                  fill="#0ea5e9"
+                  stroke="#0c4a6e"
+                  strokeWidth={stroke * 0.6}
+                />
+              );
             })}
-            <text x={c.x} y={c.y} fontSize={fontSize} textAnchor="middle" fill="currentColor" stroke="white" strokeWidth={fontSize * 0.15} paintOrder="stroke" pointerEvents="none">
-              {(piece.number || piece.name || "?") + (lr ? ` ${lr}` : "") + (inst.flip180 ? " ↻" : "") + (inst.locked ? " 🔒" : "")}
+            <text
+              x={c.x}
+              y={c.y}
+              fontSize={fontSize}
+              textAnchor="middle"
+              fill="currentColor"
+              stroke="white"
+              strokeWidth={fontSize * 0.15}
+              paintOrder="stroke"
+              pointerEvents="none"
+            >
+              {(piece.number || piece.name || "?") +
+                (lr ? ` ${lr}` : "") +
+                (inst.flip180 ? " ↻" : "") +
+                (inst.locked ? " 🔒" : "")}
             </text>
           </g>
         );
       })}
       {/* Flaws (FAB-02) */}
       {fabric.flaws.map((f) => (
-        <g key={f.id} stroke={f.severity === "avoid" ? "#dc2626" : "#d97706"} strokeWidth={stroke * 1.5} fill="none">
+        <g
+          key={f.id}
+          stroke={f.severity === "avoid" ? "#dc2626" : "#d97706"}
+          strokeWidth={stroke * 1.5}
+          fill="none"
+        >
           <circle cx={f.x} cy={f.y} r={f.radius} />
-          <line x1={f.x - f.radius * 0.7} y1={f.y - f.radius * 0.7} x2={f.x + f.radius * 0.7} y2={f.y + f.radius * 0.7} />
-          <line x1={f.x - f.radius * 0.7} y1={f.y + f.radius * 0.7} x2={f.x + f.radius * 0.7} y2={f.y - f.radius * 0.7} />
+          <line
+            x1={f.x - f.radius * 0.7}
+            y1={f.y - f.radius * 0.7}
+            x2={f.x + f.radius * 0.7}
+            y2={f.y + f.radius * 0.7}
+          />
+          <line
+            x1={f.x - f.radius * 0.7}
+            y1={f.y + f.radius * 0.7}
+            x2={f.x + f.radius * 0.7}
+            y2={f.y - f.radius * 0.7}
+          />
         </g>
       ))}
       {/* Used length */}
       {used > 0 && (
         <g>
-          <line x1={used} y1={-pad} x2={used} y2={W + pad * 0.5} stroke="#2563eb" strokeWidth={stroke * 1.5} />
-          <text x={used + 4 / zoom} y={-pad * 0.6} fontSize={fontSize} fill="#2563eb">
+          <line
+            x1={used}
+            y1={-pad}
+            x2={used}
+            y2={W + pad * 0.5}
+            stroke="#2563eb"
+            strokeWidth={stroke * 1.5}
+          />
+          <text
+            x={used + 4 / zoom}
+            y={-pad * 0.6}
+            fontSize={fontSize}
+            fill="#2563eb"
+          >
             {t("usedLength", { length: fmtLen(used, u) })}
           </text>
         </g>
       )}
       {shrinkageActive(fabric) && (
-        <text x={0} y={-pad * 1.1} fontSize={fontSize} fill="#b45309" fontWeight="bold">
-          {t("shrinkActive", { length: fabric.shrinkLength, width: fabric.shrinkWidth })}
+        <text
+          x={0}
+          y={-pad * 1.1}
+          fontSize={fontSize}
+          fill="#b45309"
+          fontWeight="bold"
+        >
+          {t("shrinkActive", {
+            length: fabric.shrinkLength,
+            width: fabric.shrinkWidth,
+          })}
         </text>
       )}
     </svg>

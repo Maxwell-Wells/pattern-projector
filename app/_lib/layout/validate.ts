@@ -255,7 +255,10 @@ export function validateLayout(
       if (cut.mirrorRule !== MirrorRule.Pair || piece.onFold) continue;
       const mirrored = list.filter((i) => i.mirrored).length;
       const normal = list.length - mirrored;
-      if (Math.abs(normal - mirrored) > 1 || (list.length % 2 === 0 && normal !== mirrored)) {
+      if (
+        Math.abs(normal - mirrored) > 1 ||
+        (list.length % 2 === 0 && normal !== mirrored)
+      ) {
         issues.push({
           key: `pair:${k}`,
           severity: "error",
@@ -278,7 +281,9 @@ export function validateLayout(
   // Matching (LAY-05).
   const refs: MatchPointRef[] = [];
   for (const inst of placed) {
-    refs.push(...matchRefsOf(ctx, inst, geoms.get(inst.id) as InstanceGeometry));
+    refs.push(
+      ...matchRefsOf(ctx, inst, geoms.get(inst.id) as InstanceGeometry),
+    );
   }
   const byInst = new Map<string, number>();
   for (const e of matchErrors(refs, fabric)) {

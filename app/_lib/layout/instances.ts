@@ -75,7 +75,9 @@ export function requiredInstances(
   fabric: FabricProfile,
   production: ProductionSettings,
 ): RequiredInstance[] {
-  const plies = production.enabled ? Math.max(1, Math.floor(production.plies)) : 1;
+  const plies = production.enabled
+    ? Math.max(1, Math.floor(production.plies))
+    : 1;
   const out: RequiredInstance[] = [];
   for (const piece of pieces) {
     for (const cut of piece.cuts) {
@@ -260,7 +262,10 @@ const simplifyCache = new WeakMap<Pt[], Pt[]>();
 export function collisionOutline(piece: Piece): Pt[] {
   let s = simplifyCache.get(piece.outline);
   if (!s) {
-    s = piece.outline.length > 12 ? simplifyPolygon(piece.outline, 1) : piece.outline;
+    s =
+      piece.outline.length > 12
+        ? simplifyPolygon(piece.outline, 1)
+        : piece.outline;
     if (s.length < 3) s = piece.outline;
     simplifyCache.set(piece.outline, s);
   }
@@ -342,7 +347,9 @@ export function snapToFold(
 export function isOnFold(geom: InstanceGeometry, tol = 1): boolean {
   if (!geom.fold) return false;
   const [a, b] = geom.fold;
-  return Math.abs(a.y) <= tol && Math.abs(b.y) <= tol && geom.shape.box.y >= -tol;
+  return (
+    Math.abs(a.y) <= tol && Math.abs(b.y) <= tol && geom.shape.box.y >= -tol
+  );
 }
 
 /** y of the border feature on the canvas, or null (LAY-07). */

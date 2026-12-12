@@ -19,10 +19,20 @@ const sq = (x: number, y: number, s: number) => [
 describe("collision", () => {
   it("detects segment intersections", () => {
     expect(
-      segmentsIntersect({ x: 0, y: 0 }, { x: 2, y: 2 }, { x: 0, y: 2 }, { x: 2, y: 0 }),
+      segmentsIntersect(
+        { x: 0, y: 0 },
+        { x: 2, y: 2 },
+        { x: 0, y: 2 },
+        { x: 2, y: 0 },
+      ),
     ).toBe(true);
     expect(
-      segmentsIntersect({ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 1 }),
+      segmentsIntersect(
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 0, y: 1 },
+        { x: 1, y: 1 },
+      ),
     ).toBe(false);
   });
   it("detects overlap and containment", () => {

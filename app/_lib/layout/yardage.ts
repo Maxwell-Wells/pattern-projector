@@ -78,7 +78,11 @@ interface NestArgs {
 export function estimateForWidth(
   args: NestArgs & { width: number; unit: "cm" | "in"; matching: boolean },
 ): YardageEstimate {
-  const fabric: FabricProfile = { ...args.fabric, width: args.width, length: 0 };
+  const fabric: FabricProfile = {
+    ...args.fabric,
+    width: args.width,
+    length: 0,
+  };
   const ctx = planContext(
     args.pieces,
     args.options,

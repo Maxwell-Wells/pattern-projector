@@ -325,7 +325,10 @@ export function nest(input: NestInput): NestResult {
     const r = runOrder(order, input);
     run++;
     if (better(r, best)) best = r;
-    if (input.timeBudgetMs !== undefined && now() - start > input.timeBudgetMs) {
+    if (
+      input.timeBudgetMs !== undefined &&
+      now() - start > input.timeBudgetMs
+    ) {
       break;
     }
   }

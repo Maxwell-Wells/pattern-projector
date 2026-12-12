@@ -41,7 +41,12 @@ import {
   sectionRelation,
   shrinkFactors,
 } from "@/_lib/layout";
-import { Theme, fillColor, strokeColor, themeFilter } from "@/_lib/display-settings";
+import {
+  Theme,
+  fillColor,
+  strokeColor,
+  themeFilter,
+} from "@/_lib/display-settings";
 import { CSS_PIXELS_PER_INCH } from "@/_lib/pixels-per-inch";
 import { RasterPiece } from "@/_components/pieces/pieces-layer";
 import { pieceTitle, usePiecesT } from "@/_components/pieces/piece-text";
@@ -108,7 +113,13 @@ export function LayoutInteraction({
     if (L.tool === "flaw") {
       e.stopPropagation();
       e.preventDefault();
-      L.addFlaw({ x: p.x, y: p.y, radius: 72 / 2.54, severity: "avoid", note: "" });
+      L.addFlaw({
+        x: p.x,
+        y: p.y,
+        radius: 72 / 2.54,
+        severity: "avoid",
+        note: "",
+      });
       return;
     }
     for (let k = geoms.length - 1; k >= 0; k--) {
@@ -179,7 +190,12 @@ export default function LayoutProjection({ theme }: { theme: Theme }) {
   const visible = geoms.filter(
     ({ g }) => sectionRelation(g.shape.box, section) !== "outside",
   );
-  const step = section.start - (L.section > 0 ? sectionAt(L.section - 1, L.tableLength, L.doc.settings.sectionOverlap).start : 0);
+  const step =
+    section.start -
+    (L.section > 0
+      ? sectionAt(L.section - 1, L.tableLength, L.doc.settings.sectionOverlap)
+          .start
+      : 0);
   const header = [
     materialLabel(pt, L.activeKey ?? ""),
     fabric.name,
@@ -226,7 +242,9 @@ export default function LayoutProjection({ theme }: { theme: Theme }) {
             y1={0}
             x2={x1}
             y2={0}
-            strokeDasharray={fabric.fold === "lengthwise" ? "24 6 4 6" : undefined}
+            strokeDasharray={
+              fabric.fold === "lengthwise" ? "24 6 4 6" : undefined
+            }
           />
           <line x1={x0} y1={y(W)} x2={x1} y2={y(W)} />
           <line x1={x0} y1={0} x2={x0} y2={y(W)} strokeDasharray="6 10" />
@@ -244,25 +262,71 @@ export default function LayoutProjection({ theme }: { theme: Theme }) {
           />
         )}
         {borderY !== null && (
-          <line x1={x0} y1={y(borderY)} x2={x1} y2={y(borderY)} stroke={stroke} strokeWidth={2} strokeDasharray="12 4" />
+          <line
+            x1={x0}
+            y1={y(borderY)}
+            x2={x1}
+            y2={y(borderY)}
+            stroke={stroke}
+            strokeWidth={2}
+            strokeDasharray="12 4"
+          />
         )}
         {grid.map((l, i) => {
           const a = { x: (l.a.x - section.start) * PT_TO_PX, y: y(l.a.y) };
           const b = { x: (l.b.x - section.start) * PT_TO_PX, y: y(l.b.y) };
-          return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={stroke} strokeOpacity={0.35} strokeWidth={1} strokeDasharray="4 6" />;
+          return (
+            <line
+              key={i}
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              stroke={stroke}
+              strokeOpacity={0.35}
+              strokeWidth={1}
+              strokeDasharray="4 6"
+            />
+          );
         })}
         {/* Header and always-visible scale notes (D#1) */}
-        <text x={x0 + 4} y={-font * 0.6} fontSize={font} fill={stroke} fontFamily="sans-serif" fontWeight="bold">
+        <text
+          x={x0 + 4}
+          y={-font * 0.6}
+          fontSize={font}
+          fill={stroke}
+          fontFamily="sans-serif"
+          fontWeight="bold"
+        >
           {header}
-          {L.section > 0 ? ` · ${t("proj.advance", { length: fmtLen(step, u) })}` : ""}
+          {L.section > 0
+            ? ` · ${t("proj.advance", { length: fmtLen(step, u) })}`
+            : ""}
         </text>
         {shrinkOn && (
-          <text x={x0 + 4} y={-font * 1.9} fontSize={font} fill={stroke} fontFamily="sans-serif" fontWeight="bold">
-            {t("shrinkActive", { length: fabric.shrinkLength, width: fabric.shrinkWidth })}
+          <text
+            x={x0 + 4}
+            y={-font * 1.9}
+            fontSize={font}
+            fill={stroke}
+            fontFamily="sans-serif"
+            fontWeight="bold"
+          >
+            {t("shrinkActive", {
+              length: fabric.shrinkLength,
+              width: fabric.shrinkWidth,
+            })}
           </text>
         )}
         {fabric.nap === "oneWay" && (
-          <text x={x1 - 4} y={-font * 0.6} fontSize={font} textAnchor="end" fill={stroke} fontFamily="sans-serif">
+          <text
+            x={x1 - 4}
+            y={-font * 0.6}
+            fontSize={font}
+            textAnchor="end"
+            fill={stroke}
+            fontFamily="sans-serif"
+          >
             {fabric.napDirection === 1 ? t("napRight") : t("napLeft")}
           </text>
         )}
@@ -273,30 +337,50 @@ export default function LayoutProjection({ theme }: { theme: Theme }) {
           const ms = g.matrices.map((m) => compose(base, m));
           const rel = sectionRelation(g.shape.box, section);
           const selected = L.selectedInstance === id;
-          const grain = grainDecoration(piece, ms[0], pieces.settings.grainExtension * ppi, 0.35 * ppi);
+          const grain = grainDecoration(
+            piece,
+            ms[0],
+            pieces.settings.grainExtension * ppi,
+            0.35 * ppi,
+          );
           const label = labelPlacement(piece, ms[0]);
           const cut = piece.cuts.find((c) => c.id === inst.cutId);
           const lines = [pieceTitle(pt, piece).toLocaleUpperCase()];
           if (inst.size) lines.push(inst.size);
-          if (fabric.fold === "single" && cut?.mirrorRule === "pair" && !piece.onFold) {
+          if (
+            fabric.fold === "single" &&
+            cut?.mirrorRule === "pair" &&
+            !piece.onFold
+          ) {
             lines.push(inst.mirrored ? t("proj.right") : t("proj.left"));
           } else if (fabric.fold === "lengthwise" && !piece.onFold) {
             lines.push(t("proj.pair"));
           }
-          if (piece.onFold && fabric.fold === "lengthwise") lines.push(t("proj.onFold"));
-          if (rel === "continuesAfter" || rel === "both") lines.push(t("proj.continues"));
+          if (piece.onFold && fabric.fold === "lengthwise")
+            lines.push(t("proj.onFold"));
+          if (rel === "continuesAfter" || rel === "both")
+            lines.push(t("proj.continues"));
           if (rel === "startsBefore") lines.push(t("proj.continued"));
-          const fs = fitFontSize(lines, (pieces.settings.labelSize * ppi) / 0.72, label.radius);
+          const fs = fitFontSize(
+            lines,
+            (pieces.settings.labelSize * ppi) / 0.72,
+            label.radius,
+          );
           return (
             <g key={id}>
               {ms.map((m, k) => (
                 <path
                   key={k}
-                  d={toPathData(applyAll(m, piece.outline), (piece.holes ?? []).map((h) => applyAll(m, h)))}
+                  d={toPathData(
+                    applyAll(m, piece.outline),
+                    (piece.holes ?? []).map((h) => applyAll(m, h)),
+                  )}
                   fill="none"
                   fillRule="evenodd"
                   stroke={selected ? "#9333ea" : stroke}
-                  strokeWidth={selected ? 4 : piece.source.kind === "shape" ? 2 : 0}
+                  strokeWidth={
+                    selected ? 4 : piece.source.kind === "shape" ? 2 : 0
+                  }
                   strokeDasharray={selected ? "10 6" : undefined}
                 />
               ))}
@@ -314,16 +398,41 @@ export default function LayoutProjection({ theme }: { theme: Theme }) {
               {grain && (
                 // D#7: the grainline is always drawn.
                 <g>
-                  <line x1={grain.line[0].x} y1={grain.line[0].y} x2={grain.line[1].x} y2={grain.line[1].y} stroke={fill} strokeWidth={9} strokeLinecap="round" />
-                  <line x1={grain.line[0].x} y1={grain.line[0].y} x2={grain.line[1].x} y2={grain.line[1].y} stroke={stroke} strokeWidth={4} />
+                  <line
+                    x1={grain.line[0].x}
+                    y1={grain.line[0].y}
+                    x2={grain.line[1].x}
+                    y2={grain.line[1].y}
+                    stroke={fill}
+                    strokeWidth={9}
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={grain.line[0].x}
+                    y1={grain.line[0].y}
+                    x2={grain.line[1].x}
+                    y2={grain.line[1].y}
+                    stroke={stroke}
+                    strokeWidth={4}
+                  />
                   {grain.arrows.map((a, i) => (
-                    <path key={i} d={arrowPath(a)} fill={stroke} stroke={fill} strokeWidth={2} />
+                    <path
+                      key={i}
+                      d={arrowPath(a)}
+                      fill={stroke}
+                      stroke={fill}
+                      strokeWidth={2}
+                    />
                   ))}
                 </g>
               )}
               <text
                 x={label.point.x}
-                y={label.point.y - ((lines.length - 1) * 1.2 * fs) / 2 + fs * 0.35}
+                y={
+                  label.point.y -
+                  ((lines.length - 1) * 1.2 * fs) / 2 +
+                  fs * 0.35
+                }
                 textAnchor="middle"
                 fontFamily="sans-serif"
                 fontWeight="bold"
@@ -353,7 +462,13 @@ export default function LayoutProjection({ theme }: { theme: Theme }) {
               <line x1={cx - r} y1={cy - r} x2={cx + r} y2={cy + r} />
               <line x1={cx - r} y1={cy + r} x2={cx + r} y2={cy - r} />
               {f.severity === "hiddenOk" && (
-                <text x={cx + r + 4} y={cy} fontSize={font * 0.7} fill={stroke} stroke="none">
+                <text
+                  x={cx + r + 4}
+                  y={cy}
+                  fontSize={font * 0.7}
+                  fill={stroke}
+                  stroke="none"
+                >
                   {t("flaws.hiddenOkShort")}
                 </text>
               )}

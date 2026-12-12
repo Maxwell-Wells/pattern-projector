@@ -10,7 +10,14 @@ import { PT_PER_MM } from "./model";
 
 export interface QuiltCut {
   /** Message key suffix (Layout.quilt.cut.<kind>). */
-  kind: "hstSquare" | "qstSquare" | "geeseLarge" | "geeseSmall" | "geeseRect" | "geeseSky" | "strip";
+  kind:
+    | "hstSquare"
+    | "qstSquare"
+    | "geeseLarge"
+    | "geeseSmall"
+    | "geeseRect"
+    | "geeseSky"
+    | "strip";
   /** "A" / "B" for the two fabrics of a unit; "" for strips. */
   fabric: "A" | "B" | "";
   shape: ShapeSpec;

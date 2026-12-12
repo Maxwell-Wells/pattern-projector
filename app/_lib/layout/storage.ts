@@ -78,7 +78,11 @@ export function parsePieceOptions(v: unknown): PieceLayoutOptions {
   const d = defaultPieceLayoutOptions();
   if (!isObj(v)) return d;
   return {
-    grain: oneOf(v.grain, ["lengthwise", "crosswise", "bias"] as const, d.grain),
+    grain: oneOf(
+      v.grain,
+      ["lengthwise", "crosswise", "bias"] as const,
+      d.grain,
+    ),
     allowNapFlip: bool(v.allowNapFlip),
     hidden: bool(v.hidden),
     alignToBorder: bool(v.alignToBorder),
@@ -142,7 +146,10 @@ function parseMaterialLayout(key: string, v: unknown): MaterialLayout | null {
   };
 }
 
-export function parseLayoutDoc(json: string | null, fileName: string): LayoutDoc {
+export function parseLayoutDoc(
+  json: string | null,
+  fileName: string,
+): LayoutDoc {
   const doc = emptyLayoutDoc(fileName);
   if (!json) return doc;
   let raw: unknown;
@@ -201,7 +208,11 @@ export function parseFabric(v: unknown): FabricProfile | null {
     napDirection: v.napDirection === -1 ? -1 : 1,
     repeatH: Math.max(0, num(v.repeatH, 0)),
     repeatV: Math.max(0, num(v.repeatV, 0)),
-    repeatType: oneOf(v.repeatType, ["straight", "halfDrop"] as const, "straight"),
+    repeatType: oneOf(
+      v.repeatType,
+      ["straight", "halfDrop"] as const,
+      "straight",
+    ),
     stretchDirection: oneOf(
       v.stretchDirection,
       ["none", "width", "length", "both"] as const,
@@ -281,7 +292,8 @@ export function rankSavedLayouts(
     .map((layout) => ({
       layout,
       matches:
-        Math.abs(layout.fabricWidth - width) <= tolerance && layout.fold === fold,
+        Math.abs(layout.fabricWidth - width) <= tolerance &&
+        layout.fold === fold,
       d: Math.abs(layout.fabricWidth - width),
     }))
     .sort((a, b) => Number(b.matches) - Number(a.matches) || a.d - b.d)

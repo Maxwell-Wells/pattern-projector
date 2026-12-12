@@ -5,7 +5,10 @@ import { newMaterialLayout, defaultLayoutSettings } from "./model";
 import { autoNest, geometryOf, layoutStats, planContext } from "./plan";
 import { CM, ctxFor, fabric, rectPiece } from "./test-helpers";
 
-function nestAll(pieces: ReturnType<typeof rectPiece>[], f: ReturnType<typeof fabric>) {
+function nestAll(
+  pieces: ReturnType<typeof rectPiece>[],
+  f: ReturnType<typeof fabric>,
+) {
   const ctx = ctxFor(pieces, f);
   const inst = syncInstances(newMaterialLayout("shell"), pieces, f);
   const out = autoNest(ctx, inst, { mode: "all", trials: 4 });
@@ -25,15 +28,21 @@ describe("auto-nesting (LAY-04)", () => {
     const geoms = instances.map((i) => geometryOf(ctx, i)!);
     for (let i = 0; i < geoms.length; i++) {
       for (let j = i + 1; j < geoms.length; j++) {
-        expect(clearance(geoms[i].shape, geoms[j].shape, ctx.settings.gap)).toBe("ok");
+        expect(
+          clearance(geoms[i].shape, geoms[j].shape, ctx.settings.gap),
+        ).toBe("ok");
       }
       expect(geoms[i].shape.box.y).toBeGreaterThanOrEqual(-0.01);
-      expect(geoms[i].shape.box.y + geoms[i].shape.box.height).toBeLessThanOrEqual(150 * CM + 0.01);
+      expect(
+        geoms[i].shape.box.y + geoms[i].shape.box.height,
+      ).toBeLessThanOrEqual(150 * CM + 0.01);
     }
     const stats = layoutStats(ctx, instances);
     expect(stats.efficiency).toBeGreaterThan(0.3);
     // Lower bound: total area / width.
-    expect(stats.usedLength).toBeGreaterThanOrEqual(stats.pieceArea / (150 * CM));
+    expect(stats.usedLength).toBeGreaterThanOrEqual(
+      stats.pieceArea / (150 * CM),
+    );
   });
 
   it("keeps grain: never rotates 90° to save fabric (D#13)", () => {
@@ -51,20 +60,32 @@ describe("auto-nesting (LAY-04)", () => {
   });
 
   it("avoids flaws (FAB-02)", () => {
-    const flaw = { id: "x", x: 10 * CM, y: 10 * CM, radius: 2 * CM, severity: "avoid" as const, note: "" };
+    const flaw = {
+      id: "x",
+      x: 10 * CM,
+      y: 10 * CM,
+      radius: 2 * CM,
+      severity: "avoid" as const,
+      note: "",
+    };
     const f = fabric({ flaws: [flaw] });
     const pieces = [rectPiece(20, 20, { id: "a" })];
     const { ctx, instances } = nestAll(pieces, f);
     const g = geometryOf(ctx, instances[0])!;
     const b = g.shape.box;
     const inside =
-      flaw.x > b.x - flaw.radius && flaw.x < b.x + b.width + flaw.radius &&
-      flaw.y > b.y - flaw.radius && flaw.y < b.y + b.height + flaw.radius;
+      flaw.x > b.x - flaw.radius &&
+      flaw.x < b.x + b.width + flaw.radius &&
+      flaw.y > b.y - flaw.radius &&
+      flaw.y < b.y + b.height + flaw.radius;
     expect(inside).toBe(false);
   });
 
   it("puts fold pieces on the fold of folded fabric", () => {
-    const pieces = [rectPiece(25, 60, { id: "back", onFold: true }), rectPiece(20, 40, { id: "x", quantity: 2, pair: true })];
+    const pieces = [
+      rectPiece(25, 60, { id: "back", onFold: true }),
+      rectPiece(20, 40, { id: "x", quantity: 2, pair: true }),
+    ];
     const { ctx, instances } = nestAll(pieces, fabric({ fold: "lengthwise" }));
     const back = instances.find((i) => i.pieceId === "back")!;
     const g = geometryOf(ctx, back)!;
@@ -80,11 +101,20 @@ describe("auto-nesting (LAY-04)", () => {
   });
 
   it("keeps locked pieces where they are", () => {
-    const pieces = [rectPiece(20, 20, { id: "a" }), rectPiece(20, 20, { id: "b" })];
+    const pieces = [
+      rectPiece(20, 20, { id: "a" }),
+      rectPiece(20, 20, { id: "b" }),
+    ];
     const f = fabric();
     const ctx = planContext(pieces, {}, f, 1, defaultLayoutSettings());
     const inst = syncInstances(newMaterialLayout("shell"), pieces, f);
-    inst[0] = { ...inst[0], placed: true, locked: true, x: 100 * CM, y: 50 * CM };
+    inst[0] = {
+      ...inst[0],
+      placed: true,
+      locked: true,
+      x: 100 * CM,
+      y: 50 * CM,
+    };
     const out = autoNest(ctx, inst, { mode: "all", trials: 2 });
     expect(out.instances[0]).toMatchObject({ x: 100 * CM, y: 50 * CM });
     expect(out.instances[1].placed).toBe(true);
@@ -99,7 +129,9 @@ describe("auto-nesting (LAY-04)", () => {
         allowNapFlip: false,
         hidden: false,
         alignToBorder: false,
-        matchPoints: [{ id: "m", x: 3 * CM, y: 0, label: "side", axis: "length" as const }],
+        matchPoints: [
+          { id: "m", x: 3 * CM, y: 0, label: "side", axis: "length" as const },
+        ],
       },
     };
     const ctx = planContext([a], options, f, 1, defaultLayoutSettings());
@@ -128,16 +160,20 @@ describe("snapToMatch", () => {
         allowNapFlip: false,
         hidden: false,
         alignToBorder: false,
-        matchPoints: [{ id: "m", x: 0, y: 0, label: "cf", axis: "length" as const }],
+        matchPoints: [
+          { id: "m", x: 0, y: 0, label: "cf", axis: "length" as const },
+        ],
       },
     };
     const ctx = planContext([a], options, f, 1, defaultLayoutSettings());
-    const inst = syncInstances(newMaterialLayout("shell"), [a], f).map((i, k) => ({
-      ...i,
-      placed: true,
-      x: k === 0 ? 20 * CM : 53 * CM,
-      y: 20 * CM,
-    }));
+    const inst = syncInstances(newMaterialLayout("shell"), [a], f).map(
+      (i, k) => ({
+        ...i,
+        placed: true,
+        x: k === 0 ? 20 * CM : 53 * CM,
+        y: 20 * CM,
+      }),
+    );
     const out = snapToMatch(ctx, inst, inst[1].id);
     expect(out[1].x).toBeCloseTo(50 * CM);
   });

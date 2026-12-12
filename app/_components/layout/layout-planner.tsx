@@ -9,11 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLayout } from "@/_hooks/use-layout";
 import { usePieces } from "@/_hooks/use-pieces";
 import { isEditableTarget } from "@/_hooks/use-key-down";
-import {
-  canvasWidth,
-  geometryOf,
-  leftoverRegions,
-} from "@/_lib/layout";
+import { canvasWidth, geometryOf, leftoverRegions } from "@/_lib/layout";
 import { usePiecesT } from "@/_components/pieces/piece-text";
 import LayoutCanvas, { CanvasMode } from "./layout-canvas";
 import FabricEditor from "./fabric-editor";
@@ -32,8 +28,23 @@ import {
   SavedTab,
 } from "./planner-tabs";
 
-type Tab = "layout" | "fabric" | "pieces" | "check" | "estimate" | "quilt" | "saved";
-const TABS: Tab[] = ["layout", "fabric", "pieces", "check", "estimate", "quilt", "saved"];
+type Tab =
+  | "layout"
+  | "fabric"
+  | "pieces"
+  | "check"
+  | "estimate"
+  | "quilt"
+  | "saved";
+const TABS: Tab[] = [
+  "layout",
+  "fabric",
+  "pieces",
+  "check",
+  "estimate",
+  "quilt",
+  "saved",
+];
 
 export default function LayoutPlanner() {
   const L = useLayout();
@@ -44,7 +55,9 @@ export default function LayoutPlanner() {
   const [zoomFactor, setZoomFactor] = useState(1);
   const [mode, setMode] = useState<CanvasMode>("select");
   const [matchLabel, setMatchLabel] = useState("A");
-  const [matchAxis, setMatchAxis] = useState<"length" | "width" | "both">("length");
+  const [matchAxis, setMatchAxis] = useState<"length" | "width" | "both">(
+    "length",
+  );
   const [viewport, setViewport] = useState({ w: 1000, h: 600 });
 
   useEffect(() => {
@@ -92,13 +105,14 @@ export default function LayoutPlanner() {
   }, [L, mode]);
 
   const leftovers = useMemo(() => {
-    if (!L.showLeftovers || !L.layout || !L.ctx || !L.fabric || !L.stats) return null;
+    if (!L.showLeftovers || !L.layout || !L.ctx || !L.fabric || !L.stats)
+      return null;
     const shapes = L.layout.instances
       .filter((i) => i.placed)
       .map((i) => L.ctx && geometryOf(L.ctx, i))
       .filter(Boolean)
       .map((g) => g!.shape);
-    const minSide = 5 * 72 / 2.54;
+    const minSide = (5 * 72) / 2.54;
     return leftoverRegions(shapes, L.stats.usedLength, canvasWidth(L.fabric), {
       gap: L.doc.settings.gap,
       minArea: minSide * minSide,
@@ -140,10 +154,34 @@ export default function LayoutPlanner() {
             })}
           </span>
         )}
-        <button type="button" className={buttonClass} onClick={() => setZoomFactor((z) => z / 1.25)} aria-label={t("zoomOut")}>−</button>
-        <button type="button" className={buttonClass} onClick={() => setZoomFactor(1)}>{t("zoomFit")}</button>
-        <button type="button" className={buttonClass} onClick={() => setZoomFactor((z) => z * 1.25)} aria-label={t("zoomIn")}>+</button>
-        <button type="button" className={buttonClass} onClick={() => L.setPlannerOpen(false)}>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => setZoomFactor((z) => z / 1.25)}
+          aria-label={t("zoomOut")}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => setZoomFactor(1)}
+        >
+          {t("zoomFit")}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => setZoomFactor((z) => z * 1.25)}
+          aria-label={t("zoomIn")}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => L.setPlannerOpen(false)}
+        >
           {t("close")}
         </button>
       </header>
@@ -161,7 +199,9 @@ export default function LayoutPlanner() {
               <>
                 {mode !== "select" && (
                   <p className="text-xs font-bold mb-1">
-                    {mode === "flaw" ? t("flaws.toolHelp") : t("match.toolHelp")}
+                    {mode === "flaw"
+                      ? t("flaws.toolHelp")
+                      : t("match.toolHelp")}
                   </p>
                 )}
                 <LayoutCanvas
@@ -201,7 +241,11 @@ export default function LayoutPlanner() {
                   {t(`tab.${x}`)}
                   {x === "check" && L.fabric && (
                     <span className="ml-1">
-                      {L.status === "green" ? "✓" : L.status === "amber" ? "!" : "✗"}
+                      {L.status === "green"
+                        ? "✓"
+                        : L.status === "amber"
+                          ? "!"
+                          : "✗"}
                     </span>
                   )}
                 </button>

@@ -6,7 +6,11 @@ import {
   Piece,
   newCutRequirement,
 } from "@/_lib/pieces/model";
-import { FabricProfile, defaultLayoutSettings, newFabricProfile } from "./model";
+import {
+  FabricProfile,
+  defaultLayoutSettings,
+  newFabricProfile,
+} from "./model";
 import { PlanContext, planContext } from "./plan";
 
 export const CM = 72 / 2.54;

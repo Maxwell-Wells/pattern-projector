@@ -41,10 +41,7 @@ export function fmtBuy(pt: number, u: LenUnit): string {
 }
 
 /** Material key → display name. */
-export function materialLabel(
-  pt: (k: string) => string,
-  key: string,
-): string {
+export function materialLabel(pt: (k: string) => string, key: string): string {
   if (key.startsWith("custom:")) return key.slice(7) || pt("material.custom");
   return pt(`material.${key}`);
 }
@@ -69,6 +66,7 @@ export const inputClass =
   "p-1 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-2 focus:outline-none focus:ring-blue-300 dark:bg-black dark:border-gray-600 dark:text-white w-full";
 export const buttonClass =
   "px-2 py-1 text-sm rounded-md border border-gray-400 dark:border-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-40";
-export const activeButtonClass = "!bg-purple-600 !text-white !border-purple-600";
+export const activeButtonClass =
+  "!bg-purple-600 !text-white !border-purple-600";
 export const labelClass =
   "flex flex-col gap-0.5 text-xs font-medium text-gray-600 dark:text-gray-300 w-full";

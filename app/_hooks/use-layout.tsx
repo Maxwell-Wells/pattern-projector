@@ -92,7 +92,10 @@ export interface LayoutContextType {
   addFlaw: (flaw: Omit<Flaw, "id">) => void;
   removeFlaw: (id: string) => void;
   setSettings: (s: Partial<LayoutSettings>) => void;
-  setPieceOptions: (pieceId: string, patch: Partial<PieceLayoutOptions>) => void;
+  setPieceOptions: (
+    pieceId: string,
+    patch: Partial<PieceLayoutOptions>,
+  ) => void;
   optionsOf: (pieceId: string) => PieceLayoutOptions;
   setProduction: (p: Partial<ProductionSettings>) => void;
   acceptIssue: (key: string, accept: boolean) => void;
@@ -142,7 +145,9 @@ export interface LayoutContextType {
   setShowLeftovers: (on: boolean) => void;
   /** LAY-10 diagram underlay (in memory; persisted best-effort). */
   diagram: { dataUrl: string; length: number; opacity: number } | null;
-  setDiagram: (d: { dataUrl: string; length: number; opacity: number } | null) => void;
+  setDiagram: (
+    d: { dataUrl: string; length: number; opacity: number } | null,
+  ) => void;
 }
 
 const LayoutContext = createContext<LayoutContextType | null>(null);
@@ -200,7 +205,8 @@ export function LayoutProvider({
   const [section, setSectionState] = useState(0);
   const [tool, setTool] = useState<LayoutTool>("none");
   const [showLeftovers, setShowLeftovers] = useState(false);
-  const [diagram, setDiagramState] = useState<LayoutContextType["diagram"]>(null);
+  const [diagram, setDiagramState] =
+    useState<LayoutContextType["diagram"]>(null);
   const [undoStack, setUndoStack] = useState<
     { key: string; instances: LayoutInstance[] }[]
   >([]);
@@ -214,8 +220,15 @@ export function LayoutProvider({
 
   // Load per-file data and the global fabric library.
   useEffect(() => {
-    setDoc(parseLayoutDoc(localStorage.getItem(layoutStorageKey(fileName)), fileName));
-    setSaved(parseSavedLayouts(localStorage.getItem(savedLayoutsKey(fileName))));
+    setDoc(
+      parseLayoutDoc(
+        localStorage.getItem(layoutStorageKey(fileName)),
+        fileName,
+      ),
+    );
+    setSaved(
+      parseSavedLayouts(localStorage.getItem(savedLayoutsKey(fileName))),
+    );
     setFabrics(parseFabricLibrary(localStorage.getItem(FABRIC_LIBRARY_KEY)));
     setUndoStack([]);
     selectInstance(null);
@@ -294,8 +307,8 @@ export function LayoutProvider({
   const activeKey =
     doc.activeMaterial && materials.includes(doc.activeMaterial)
       ? doc.activeMaterial
-      : (materials[0] ?? null);
-  const rawLayout = activeKey ? (doc.layouts[activeKey] ?? null) : null;
+      : materials[0] ?? null;
+  const rawLayout = activeKey ? doc.layouts[activeKey] ?? null : null;
   const fabric = useMemo(
     () => fabrics.find((f) => f.id === rawLayout?.fabricId) ?? null,
     [fabrics, rawLayout?.fabricId],
@@ -316,7 +329,8 @@ export function LayoutProvider({
         return { ...i, placed: true, x: at.x, y: at.y };
       });
     }
-    if (doc.layouts[activeKey] && sameInstances(layout.instances, synced)) return;
+    if (doc.layouts[activeKey] && sameInstances(layout.instances, synced))
+      return;
     update((d) => ({
       ...d,
       layouts: { ...d.layouts, [activeKey]: { ...layout, instances: synced } },
@@ -337,7 +351,13 @@ export function LayoutProvider({
   const ctx = useMemo(
     () =>
       fabric
-        ? planContext(pieces.pieces, doc.pieceOptions, fabric, patternScale, doc.settings)
+        ? planContext(
+            pieces.pieces,
+            doc.pieceOptions,
+            fabric,
+            patternScale,
+            doc.settings,
+          )
         : null,
     [fabric, pieces.pieces, doc.pieceOptions, patternScale, doc.settings],
   );
@@ -385,7 +405,9 @@ export function LayoutProvider({
       if (!activeKey) return;
       if (undoable && layout) {
         setUndoStack((s) =>
-          [...s, { key: activeKey, instances: layout.instances }].slice(-UNDO_DEPTH),
+          [...s, { key: activeKey, instances: layout.instances }].slice(
+            -UNDO_DEPTH,
+          ),
         );
       }
       setLayout((l) => ({ ...l, instances }));
@@ -426,27 +448,39 @@ export function LayoutProvider({
       saveFabric: (f) => {
         const exists = fabrics.some((x) => x.id === f.id);
         persistFabrics(
-          exists ? fabrics.map((x) => (x.id === f.id ? f : x)) : [...fabrics, f],
+          exists
+            ? fabrics.map((x) => (x.id === f.id ? f : x))
+            : [...fabrics, f],
         );
       },
       deleteFabric: (id) => persistFabrics(fabrics.filter((x) => x.id !== id)),
       addFlaw: (flaw) => {
         if (!fabric) return;
-        const next = { ...fabric, flaws: [...fabric.flaws, { ...flaw, id: newLayoutId() }] };
+        const next = {
+          ...fabric,
+          flaws: [...fabric.flaws, { ...flaw, id: newLayoutId() }],
+        };
         persistFabrics(fabrics.map((x) => (x.id === next.id ? next : x)));
       },
       removeFlaw: (id) => {
         if (!fabric) return;
-        const next = { ...fabric, flaws: fabric.flaws.filter((f) => f.id !== id) };
+        const next = {
+          ...fabric,
+          flaws: fabric.flaws.filter((f) => f.id !== id),
+        };
         persistFabrics(fabrics.map((x) => (x.id === next.id ? next : x)));
       },
-      setSettings: (s) => update((d) => ({ ...d, settings: { ...d.settings, ...s } })),
+      setSettings: (s) =>
+        update((d) => ({ ...d, settings: { ...d.settings, ...s } })),
       setPieceOptions: (id, patch) =>
         update((d) => ({
           ...d,
           pieceOptions: {
             ...d.pieceOptions,
-            [id]: { ...(d.pieceOptions[id] ?? defaultPieceLayoutOptions()), ...patch },
+            [id]: {
+              ...(d.pieceOptions[id] ?? defaultPieceLayoutOptions()),
+              ...patch,
+            },
           },
         })),
       optionsOf,
@@ -569,7 +603,8 @@ export function LayoutProvider({
       },
       placeFabricAtCorner: () => transformer.setLocalTransform(Matrix.eye(3)),
       section: Math.min(section, sections - 1),
-      setSection: (i) => setSectionState(Math.max(0, Math.min(sections - 1, i))),
+      setSection: (i) =>
+        setSectionState(Math.max(0, Math.min(sections - 1, i))),
       sections,
       tableLength,
       tool,
@@ -632,7 +667,11 @@ export function LayoutProvider({
       const d = raw ? JSON.parse(raw) : null;
       setDiagramState(
         d && typeof d.dataUrl === "string" && typeof d.length === "number"
-          ? { dataUrl: d.dataUrl, length: d.length, opacity: Number(d.opacity) || 0.4 }
+          ? {
+              dataUrl: d.dataUrl,
+              length: d.length,
+              opacity: Number(d.opacity) || 0.4,
+            }
           : null,
       );
     } catch {
@@ -640,5 +679,7 @@ export function LayoutProvider({
     }
   }, [fileName]);
 
-  return <LayoutContext.Provider value={api}>{children}</LayoutContext.Provider>;
+  return (
+    <LayoutContext.Provider value={api}>{children}</LayoutContext.Provider>
+  );
 }

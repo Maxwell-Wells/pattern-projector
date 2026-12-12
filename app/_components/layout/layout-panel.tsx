@@ -52,16 +52,27 @@ export default function LayoutPanel() {
               ? t("fabricLine", {
                   name: f.name || t("fabric.unnamed"),
                   width: fmtLen(f.width, u),
-                  fold: t(f.fold === "single" ? "fabric.foldSingle" : "fabric.foldLengthwise"),
+                  fold: t(
+                    f.fold === "single"
+                      ? "fabric.foldSingle"
+                      : "fabric.foldLengthwise",
+                  ),
                 })
               : t("chooseFabric")}
           </p>
           {f && shrinkageActive(f) && (
             <p className="text-xs font-bold text-amber-700">
-              {t("shrinkActive", { length: f.shrinkLength, width: f.shrinkWidth })}
+              {t("shrinkActive", {
+                length: f.shrinkLength,
+                width: f.shrinkWidth,
+              })}
             </p>
           )}
-          <button type="button" className={buttonClass} onClick={() => L.setPlannerOpen(true)}>
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => L.setPlannerOpen(true)}
+          >
             {t("openPlanner")}
           </button>
           {f && L.stats && (
@@ -77,68 +88,121 @@ export default function LayoutPanel() {
           {f && (
             <div className="text-xs" role="status">
               <p className="font-bold">
-                {L.status === "green" ? `✓ ${t("check.green")}` : L.status === "amber" ? `! ${t("check.amber")}` : `✗ ${t("check.red")}`}
+                {L.status === "green"
+                  ? `✓ ${t("check.green")}`
+                  : L.status === "amber"
+                    ? `! ${t("check.amber")}`
+                    : `✗ ${t("check.red")}`}
               </p>
               <ul className="list-disc pl-4">
                 {open.slice(0, 4).map((i) => (
                   <li key={i.key}>{t(`issue.${i.code}`, i.params)}</li>
                 ))}
-                {open.length > 4 && <li>{t("moreIssues", { count: open.length - 4 })}</li>}
+                {open.length > 4 && (
+                  <li>{t("moreIssues", { count: open.length - 4 })}</li>
+                )}
               </ul>
             </div>
           )}
           {f && (
             <fieldset className="border border-gray-300 dark:border-gray-600 rounded p-2 flex flex-col gap-1">
-              <legend className="text-xs font-bold px-1">{t("proj.title")}</legend>
+              <legend className="text-xs font-bold px-1">
+                {t("proj.title")}
+              </legend>
               <label className="flex gap-1 items-center">
-                <input type="checkbox" checked={L.projecting} onChange={(e) => L.setProjecting(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={L.projecting}
+                  onChange={(e) => L.setProjecting(e.target.checked)}
+                />
                 {t("proj.toggle")}
               </label>
               <p className="text-xs text-gray-500">{t("proj.help")}</p>
               {L.projecting && (
                 <>
-                  <button type="button" className={buttonClass} onClick={L.placeFabricAtCorner}>
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    onClick={L.placeFabricAtCorner}
+                  >
                     {t("proj.corner")}
                   </button>
                   <div className="flex items-center gap-1">
-                    <button type="button" className={buttonClass} disabled={L.section <= 0} onClick={() => L.setSection(L.section - 1)}>
+                    <button
+                      type="button"
+                      className={buttonClass}
+                      disabled={L.section <= 0}
+                      onClick={() => L.setSection(L.section - 1)}
+                    >
                       ‹ {t("proj.prev")}
                     </button>
                     <span className="flex-1 text-center text-xs">
-                      {t("proj.section", { n: L.section + 1, total: L.sections })}
+                      {t("proj.section", {
+                        n: L.section + 1,
+                        total: L.sections,
+                      })}
                     </span>
-                    <button type="button" className={buttonClass} disabled={L.section >= L.sections - 1} onClick={() => L.setSection(L.section + 1)}>
+                    <button
+                      type="button"
+                      className={buttonClass}
+                      disabled={L.section >= L.sections - 1}
+                      onClick={() => L.setSection(L.section + 1)}
+                    >
                       {t("proj.next")} ›
                     </button>
                   </div>
                   {L.sections > 1 && (
-                    <p className="text-xs">{t("proj.sectionHelp", { length: fmtLen(L.tableLength, u) })}</p>
+                    <p className="text-xs">
+                      {t("proj.sectionHelp", {
+                        length: fmtLen(L.tableLength, u),
+                      })}
+                    </p>
                   )}
                   <button
                     type="button"
                     className={`${buttonClass} ${L.tool === "flaw" ? activeButtonClass : ""}`}
-                    onClick={() => L.setTool(L.tool === "flaw" ? "none" : "flaw")}
+                    onClick={() =>
+                      L.setTool(L.tool === "flaw" ? "none" : "flaw")
+                    }
                   >
                     {t("flaws.tool")}
                   </button>
-                  {L.tool === "flaw" && <p className="text-xs">{t("flaws.toolHelpTable")}</p>}
+                  {L.tool === "flaw" && (
+                    <p className="text-xs">{t("flaws.toolHelpTable")}</p>
+                  )}
                   {inst && piece && (
                     <div className="flex flex-wrap gap-1 items-center">
-                      <span className="text-xs font-bold w-full">{piece.name || piece.number}</span>
+                      <span className="text-xs font-bold w-full">
+                        {piece.name || piece.number}
+                      </span>
                       <button
                         type="button"
                         className={buttonClass}
                         onClick={() => {
-                          if (!napLocked(piece, f, L.optionsOf(piece.id))) L.updateInstance(inst.id, { flip180: !inst.flip180 });
+                          if (!napLocked(piece, f, L.optionsOf(piece.id)))
+                            L.updateInstance(inst.id, {
+                              flip180: !inst.flip180,
+                            });
                         }}
                         disabled={napLocked(piece, f, L.optionsOf(piece.id))}
                       >
                         {t("rotate180")}
                       </button>
-                      <button type="button" className={buttonClass} onClick={() => L.updateInstance(inst.id, { locked: !inst.locked })}>
+                      <button
+                        type="button"
+                        className={buttonClass}
+                        onClick={() =>
+                          L.updateInstance(inst.id, { locked: !inst.locked })
+                        }
+                      >
                         {inst.locked ? t("unlock") : t("lock")}
                       </button>
-                      <button type="button" className={buttonClass} onClick={L.undo} disabled={!L.canUndo}>
+                      <button
+                        type="button"
+                        className={buttonClass}
+                        onClick={L.undo}
+                        disabled={!L.canUndo}
+                      >
                         {t("undo")}
                       </button>
                     </div>
@@ -148,7 +212,11 @@ export default function LayoutPanel() {
               )}
             </fieldset>
           )}
-          {L.storageError && <p className="text-xs font-bold text-red-600">{t("storageError")}</p>}
+          {L.storageError && (
+            <p className="text-xs font-bold text-red-600">
+              {t("storageError")}
+            </p>
+          )}
         </>
       )}
     </menu>

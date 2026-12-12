@@ -28,14 +28,28 @@ describe("requiredInstances (LAY-02)", () => {
   });
   it("folded: one instance gives a pair", () => {
     const p = rectPiece(20, 50, { id: "s", quantity: 2, pair: true });
-    const r = requiredInstances([p], "shell", fabric({ fold: "lengthwise" }), defaultProduction());
+    const r = requiredInstances(
+      [p],
+      "shell",
+      fabric({ fold: "lengthwise" }),
+      defaultProduction(),
+    );
     expect(r).toHaveLength(1);
     expect(r[0].mirrored).toBe(false);
   });
   it("fold pieces: on the fold when folded, unfolded on single layer", () => {
     const p = rectPiece(20, 50, { id: "b", quantity: 1, onFold: true });
-    expect(requiredInstances([p], "shell", fabric({ fold: "lengthwise" }), defaultProduction())[0].unfold).toBe(false);
-    expect(requiredInstances([p], "shell", fabric(), defaultProduction())[0].unfold).toBe(true);
+    expect(
+      requiredInstances(
+        [p],
+        "shell",
+        fabric({ fold: "lengthwise" }),
+        defaultProduction(),
+      )[0].unfold,
+    ).toBe(false);
+    expect(
+      requiredInstances([p], "shell", fabric(), defaultProduction())[0].unfold,
+    ).toBe(true);
   });
   it("production: sizes and plies (LAY-11)", () => {
     const s = rectPiece(20, 50, { id: "s", quantity: 2, size: "S" });
@@ -48,7 +62,9 @@ describe("requiredInstances (LAY-02)", () => {
   });
   it("ignores other materials", () => {
     const p = rectPiece(20, 50, { id: "s" });
-    expect(requiredInstances([p], "lining", fabric(), defaultProduction())).toHaveLength(0);
+    expect(
+      requiredInstances([p], "lining", fabric(), defaultProduction()),
+    ).toHaveLength(0);
   });
 });
 
@@ -60,8 +76,15 @@ describe("syncInstances", () => {
     expect(first).toHaveLength(1);
     expect(first[0].placed).toBe(false);
     const moved = [{ ...first[0], placed: true, x: 100, y: 50 }];
-    const p2 = { ...p, cuts: [{ ...p.cuts[0], quantity: 2, cutAt: [null, null] }] };
-    const second = syncInstances({ ...layout, instances: moved }, [p2], fabric());
+    const p2 = {
+      ...p,
+      cuts: [{ ...p.cuts[0], quantity: 2, cutAt: [null, null] }],
+    };
+    const second = syncInstances(
+      { ...layout, instances: moved },
+      [p2],
+      fabric(),
+    );
     expect(second).toHaveLength(2);
     expect(second[0]).toMatchObject({ placed: true, x: 100, y: 50 });
     expect(second[1].placed).toBe(false);
@@ -73,8 +96,12 @@ describe("orientation (LAY-01, LAY-03)", () => {
     const p = rectPiece(20, 50);
     const inst = { flip180: false, mirrored: false, extraRotation: 0 };
     expect(instanceRotation(p, inst, opts, fabric())).toBeCloseTo(90);
-    expect(instanceRotation(p, inst, { ...opts, grain: "crosswise" }, fabric())).toBeCloseTo(180);
-    expect(instanceRotation(p, inst, { ...opts, grain: "bias" }, fabric())).toBeCloseTo(135);
+    expect(
+      instanceRotation(p, inst, { ...opts, grain: "crosswise" }, fabric()),
+    ).toBeCloseTo(180);
+    expect(
+      instanceRotation(p, inst, { ...opts, grain: "bias" }, fabric()),
+    ).toBeCloseTo(135);
   });
   it("geometry: 50 cm along x, 20 cm across", () => {
     const p = rectPiece(20, 50);
@@ -88,10 +115,16 @@ describe("orientation (LAY-01, LAY-03)", () => {
     expect(napLocked(p, fabric(), opts)).toBe(false);
     expect(napLocked(p, fabric({ nap: "oneWay" }), opts)).toBe(true);
     expect(napLocked({ ...p, nap: Nap.OneWay }, fabric(), opts)).toBe(true);
-    expect(napLocked(p, fabric({ nap: "oneWay" }), { ...opts, allowNapFlip: true })).toBe(false);
+    expect(
+      napLocked(p, fabric({ nap: "oneWay" }), { ...opts, allowNapFlip: true }),
+    ).toBe(false);
   });
   it("compensates shrinkage per direction (FAB-05)", () => {
-    const f = fabric({ shrinkLength: 10, shrinkWidth: 0, compensateShrinkage: true });
+    const f = fabric({
+      shrinkLength: 10,
+      shrinkWidth: 0,
+      compensateShrinkage: true,
+    });
     expect(shrinkFactors(f).length).toBeCloseTo(1 / 0.9);
     expect(shrinkFactors({ ...f, compensateShrinkage: false }).length).toBe(1);
     const p = rectPiece(20, 50);
@@ -110,7 +143,11 @@ describe("orientation (LAY-01, LAY-03)", () => {
   it("snaps fold pieces to the fold", () => {
     const f = fabric({ fold: "lengthwise" });
     const p = rectPiece(20, 50, { onFold: true });
-    const inst = { ...syncInstances(newMaterialLayout("shell"), [p], f)[0], x: 30 * CM, y: 40 * CM };
+    const inst = {
+      ...syncInstances(newMaterialLayout("shell"), [p], f)[0],
+      x: 30 * CM,
+      y: 40 * CM,
+    };
     const s = snapToFold(p, inst, opts, f, 1);
     expect(s).not.toBeNull();
     const g = instanceGeometry(p, s!, opts, f, 1);
@@ -120,7 +157,11 @@ describe("orientation (LAY-01, LAY-03)", () => {
   it("snaps to a border print (LAY-07)", () => {
     const f = fabric({ border: { edge: "far", inset: 5 * CM } });
     const p = rectPiece(20, 50);
-    const inst = { ...syncInstances(newMaterialLayout("shell"), [p], f)[0], x: 30 * CM, y: 40 * CM };
+    const inst = {
+      ...syncInstances(newMaterialLayout("shell"), [p], f)[0],
+      x: 30 * CM,
+      y: 40 * CM,
+    };
     const g = instanceGeometry(p, inst, opts, f, 1);
     const s = snapToBorder(g, inst, f)!;
     const g2 = instanceGeometry(p, s, opts, f, 1);
