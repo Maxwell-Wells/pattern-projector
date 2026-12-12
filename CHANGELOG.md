@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Voice commands (opt-in, off by default): next, previous, mark cut, nudge, rotate, flip, center, invert, line colors, grid, magnify, zoom out and stop listening, with an optional wake word, listening indicator, on-screen confirmation and beep. Uses on-device speech recognition where the browser supports it; cloud recognition must be allowed explicitly. Commands that move the pattern need a clear match.
+
 ## [1.3.0] - 2025-06-25
 
 ### Added

@@ -57,6 +57,10 @@
         "title": "Show or hide overlay options",
         "description": "Grid, border, paper sheet, flip lines, or wrong side overlays can be shown on the PDF to help with calibration and cutting. For more information, see the <overlayOptionsLink>overlay options section</overlayOptionsLink>."
       },
+      "voice": {
+        "title": "Voice commands",
+        "description": "Optional and off by default. Turn on the microphone button to speak commands such as next, previous, mark cut, nudge left 2, rotate, flip horizontal, center, invert, lines white, grid on, magnify and zoom out. Commands that move the pattern only run on a clear match. Where your browser can, speech is recognised on your device; the voice settings explain what each browser does with audio."
+      },
       "lineWeight": {
         "title": "Line weight",
         "description": "Change the thickness of the lines in the PDF pattern."
