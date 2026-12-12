@@ -16,6 +16,8 @@ export interface OverlaySettings {
   testKit: boolean;
   /** Small calibration status line on the projection. */
   calibrationStatus: boolean;
+  guides: boolean;
+  minimap: boolean;
 }
 
 export function getDefaultOverlaySettings() {
@@ -28,6 +30,8 @@ export function getDefaultOverlaySettings() {
     flippedPattern: true,
     testKit: false,
     calibrationStatus: true,
+    guides: true,
+    minimap: false,
   };
 }
 

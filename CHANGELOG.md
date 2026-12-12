@@ -56,6 +56,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lock mode (K or the padlock button): ignores drag, touch and scroll on the pattern, disables moving buttons, shows a padlock on the projection, and only lets allowed actions through; unlocking by key takes two presses
 - Optional status strip on any projection edge, sized in mm on the table, showing lock state, line number, non-1 scale, calibration size and the last action
 - Nudge by a configurable step (1 mm or 1/16" by default; Shift for a larger step)
+- Fabric menu: mark the fabric edge (selvage or fold) with 2 or more taps, with a warning when the edge isn't straight, and align a line tool grainline parallel to it at an optional offset
+- Grain-to-edge aid: live distance from each end of the grainline to the marked edge, in mm or inch fractions, with a parallel check (within 1 mm)
+- Advance fabric helper: move the pattern by an exact distance in a chosen direction, with a section counter (Section 2 of N), back and reset
+- Re-registration after moving the fabric: mark 2 or more reference marks, then drag the crosshairs onto them; a least squares rotation and translation (never scaling) is applied and the residual is shown
+- Reference guides menu: selvage line parallel to a table edge, centre fold line, ruler along an edge and custom lines, shown with the new "Reference guides" overlay option
+- Optional minimap overlay showing the whole layout, the table, the projected area and completed sections
 
 ## [1.3.0] - 2025-06-25
 

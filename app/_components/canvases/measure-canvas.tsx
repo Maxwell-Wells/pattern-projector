@@ -33,6 +33,7 @@ import {
   useTransformContext,
   useTransformerContext,
 } from "@/_hooks/use-transform-context";
+import { useReportLines } from "@/_hooks/use-fabric-context";
 import { Line } from "@/_lib/interfaces/line";
 import { nextIndex, previousIndex } from "@/_lib/table-controls";
 
@@ -214,6 +215,8 @@ export default function MeasureCanvas({
 
   const transform = useTransformContext();
   const transformer = useTransformerContext();
+  // Share the line tool lines so a grainline can be used by the fabric tools.
+  useReportLines(lines, selectedLine);
 
   const toolMode = mode !== "line";
   const toolActive = measuring && toolMode;

@@ -46,6 +46,7 @@ import TuneIcon from "@/_icons/tune-icon";
 import TestKitIcon from "@/_icons/test-kit-icon";
 import LockIcon from "@/_icons/lock-icon";
 import KeyboardIcon from "@/_icons/keyboard-icon";
+import FabricIcon from "@/_icons/fabric-icon";
 
 const DynamicInstallButton = dynamic(
   () => import("@/_components/buttons/install-button"),
@@ -359,6 +360,20 @@ export default function Home() {
             title={t("project.scale.title")}
           >
             {t("project.scale.description")}
+          </Definition>
+
+          <Definition
+            icon={<FabricIcon ariaLabel="" />}
+            title={t("project.fabric.title")}
+          >
+            {t("project.fabric.description")}
+          </Definition>
+
+          <Definition
+            icon={<StraightenIcon ariaLabel="" />}
+            title={t("project.guides.title")}
+          >
+            {t("project.guides.description")}
           </Definition>
         </dl>
 

@@ -87,6 +87,8 @@ import DisplayStyleMenu from "@/_components/display-style-menu";
 import UnitPreferencesMenu from "@/_components/menus/unit-preferences-menu";
 import { UnitPreferences } from "@/_lib/measure-units";
 import SetSquareIcon from "@/_icons/set-square-icon";
+import StraightenIcon from "@/_icons/straighten-icon";
+import FabricIcon from "@/_icons/fabric-icon";
 
 export default function Header({
   isCalibrating,
@@ -323,6 +325,14 @@ export default function Header({
     calibrationStatus: {
       icon: <CheckIcon ariaLabel={t("overlayOptionCalibrationStatus")} />,
       text: t("overlayOptionCalibrationStatus"),
+    },
+    guides: {
+      icon: <StraightenIcon ariaLabel={t("overlayOptionGuides")} />,
+      text: t("overlayOptionGuides"),
+    },
+    minimap: {
+      icon: <FabricIcon ariaLabel={t("overlayOptionMinimap")} />,
+      text: t("overlayOptionMinimap"),
     },
   };
 
