@@ -36,12 +36,10 @@ export async function makeThumbnail(
       return canvasToBlob(c);
     }
     const { pdfjs } = await import("react-pdf");
-    if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-        "pdfjs-dist/build/pdf.worker.min.js",
-        import.meta.url,
-      ).toString();
-    }
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+      "pdfjs-dist/build/pdf.worker.min.js",
+      import.meta.url,
+    ).toString();
     const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() })
       .promise;
     const page = await doc.getPage(1);

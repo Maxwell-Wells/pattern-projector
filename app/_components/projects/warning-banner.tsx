@@ -64,7 +64,7 @@ export default function WarningBanner({
   return (
     <div
       role="alert"
-      className={`absolute bottom-24 left-1/2 -translate-x-1/2 z-20 max-w-[92vw] w-96 flex flex-col gap-1 pointer-events-auto ${visible(true)}`}
+      className={`absolute right-2 top-20 z-20 max-w-[92vw] w-80 flex flex-col gap-1 pointer-events-auto ${visible(true)}`}
     >
       {warnings.map((w) => (
         <div

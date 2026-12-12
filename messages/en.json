@@ -100,6 +100,10 @@
       "pieces": {
         "title": "Pattern pieces",
         "description": "Separate the page into pieces with the lasso or auto-detect, or add pieces by size. Each piece can be moved, rotated (with grain lock) and flipped on its own, and has a name, size, materials, cut quantity, grainline, fold and notes. The pieces menu also has the cutting list per material and cut tracking. Shortcuts: F focus mode, PageDown/N next piece, PageUp/B previous piece, X mark a copy as cut, U undo the last cut mark, [ and ] rotate, Shift+H and Shift+V flip, G align grain, arrow keys nudge the selected piece, Escape deselect."
+      },
+      "projects": {
+        "title": "Projects",
+        "description": "Open the Projects page from the home page to keep a pattern, its sizes, pieces, cut progress, notes and photos together on this device. Save versions, print piece labels with QR codes, bundle cut pieces for sewing, attach the instruction PDF and re-cut a single piece. Nothing leaves your device."
       }
     },
     "tools": "Tools",

@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Focus mode (F) with next/previous piece in cutting order (PageDown/N, PageUp/B) that brings the piece to the centre with its grain aligned
 - Shortcuts for the selected piece: X mark cut, U undo cut, [ ] rotate, Shift+H/Shift+V flip, G align grain, arrow keys nudge, Escape deselect
 
+- Projects page (reachable from the home page): list, create, open, rename, delete, search by name, designer, garment, fabric, tags and notes, with first-page thumbnails; export/import a project as one JSON file including its pattern files. Everything is stored locally (IndexedDB and localStorage)
+- Project panel in the side menu: sizes, session summary (cut this session, what is left per material, notes), bundles by garment unit or step with a checklist, notes and photos on the project, a piece or a seam, named versions with restore (the current state is saved first) and comparison
+- Printable label sheet (PDF) with piece name, size, material, quantity, L/R indicator, project name and an optional QR code deep link to the piece; label text for chalk or pen projected inside the cut line (e.g. BACK L 2/2 with a grain arrow)
+- Single-piece re-cut from the current pieces or any saved version, optionally over a true-size block-fused rectangle with a fit check; instruction PDF attached to the project, shown in a side panel or a second window with piece names and numbers highlighted
+- Rare, dismissible warnings for the selected piece: pair copy not mirrored on a single layer, grain more than 2 degrees off, nap reversed
+
 ### Fixed
 
 - Keyboard shortcuts no longer fire while typing in a text field

@@ -7,7 +7,7 @@ import { Piece } from "@/_lib/pieces";
 import { highlightHtml } from "@/_lib/projects/references";
 import { buttonClass, useProjectsT } from "./ui";
 
-if (typeof window !== "undefined" && !pdfjs.GlobalWorkerOptions.workerSrc) {
+if (typeof window !== "undefined") {
   pdfjs.GlobalWorkerOptions.workerSrc = new URL(
     "pdfjs-dist/build/pdf.worker.min.js",
     import.meta.url,
@@ -34,6 +34,7 @@ export default function InstructionViewer({
   const [pages, setPages] = useState(0);
   const [page, setPage] = useState(1);
   const [error, setError] = useState(false);
+  const [boxHeight, setBoxHeight] = useState<number | undefined>(undefined);
   const box = useRef<HTMLDivElement>(null);
   const file = useMemo(() => blob, [blob]);
   useEffect(() => setPage(1), [blob]);
@@ -71,12 +72,20 @@ export default function InstructionViewer({
           onLoadError={() => setError(true)}
           loading={t("instructions.loading")}
         >
-          <Page
-            pageNumber={page}
-            width={width}
-            renderAnnotationLayer={false}
-            customTextRenderer={({ str }) => highlightHtml(str, pieces)}
-          />
+          {/* The app patches react-pdf to draw the canvas at 96/72 of the
+              page size, so the page is requested at 3/4 of the width and the
+              text layer is scaled up to match the canvas. */}
+          <style>{`.pp-instr .react-pdf__Page__textContent{transform:scale(1.3333);transform-origin:0 0}`}</style>
+          <div className="pp-instr" style={{ width, height: boxHeight }}>
+            <Page
+              className="pp-instr"
+              onLoadSuccess={(p) => setBoxHeight(p.height * (4 / 3))}
+              pageNumber={page}
+              width={width * 0.75}
+              renderAnnotationLayer={false}
+              customTextRenderer={({ str }) => highlightHtml(str, pieces)}
+            />
+          </div>
         </Document>
       </div>
       {error && (
