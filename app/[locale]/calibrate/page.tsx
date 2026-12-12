@@ -22,6 +22,7 @@ import {
   getPerspectiveTransformFromPoints,
 } from "@/_lib/geometry";
 import isValidFile from "@/_lib/is-valid-file";
+import { takeHandoff } from "@/_lib/digitize/handoff";
 import removeNonDigits from "@/_lib/remove-non-digits";
 import {
   DisplaySettings,
@@ -407,6 +408,19 @@ export default function Page() {
   }
 
   // EFFECTS
+
+  // A pattern digitized from photos is handed over through IndexedDB
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("digitized")) return;
+    takeHandoff()
+      .then((f) => {
+        if (f) {
+          setFile(f);
+          setFileLoadStatus(LoadStatusEnum.LOADING);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Allow the user to open the file from their file browser, e.g., "Open With"
   useEffect(() => {

@@ -36,13 +36,15 @@ export interface SheetMarker {
   sizeMm: number;
 }
 
-export const SHEET_PAPERS: Record<string, { widthMm: number; heightMm: number }> =
-  {
-    A4: { widthMm: 210, heightMm: 297 },
-    Letter: { widthMm: 215.9, heightMm: 279.4 },
-    A3: { widthMm: 297, heightMm: 420 },
-    Tabloid: { widthMm: 279.4, heightMm: 431.8 },
-  };
+export const SHEET_PAPERS: Record<
+  string,
+  { widthMm: number; heightMm: number }
+> = {
+  A4: { widthMm: 210, heightMm: 297 },
+  Letter: { widthMm: 215.9, heightMm: 279.4 },
+  A3: { widthMm: 297, heightMm: 420 },
+  Tabloid: { widthMm: 279.4, heightMm: 431.8 },
+};
 
 export function sheetSpec(paper: keyof typeof SHEET_PAPERS): SheetSpec {
   const { widthMm, heightMm } = SHEET_PAPERS[paper];

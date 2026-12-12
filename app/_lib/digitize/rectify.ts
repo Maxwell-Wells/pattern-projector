@@ -97,7 +97,14 @@ export function rectifyPhotos(
         if (w * refW <= 0) continue;
         const ideal = applyHomography(inv, { x: wx, y: wy });
         const src: Point = distortPoint(ideal, calibration.lens);
-        if (!(src.x >= 0 && src.y >= 0 && src.x < image.width && src.y < image.height)) {
+        if (
+          !(
+            src.x >= 0 &&
+            src.y >= 0 &&
+            src.x < image.width &&
+            src.y < image.height
+          )
+        ) {
           continue;
         }
         const edge = Math.min(

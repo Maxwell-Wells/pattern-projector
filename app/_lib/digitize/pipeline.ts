@@ -150,7 +150,10 @@ export function runTrace(
             Math.max(5, Math.round(options.windowMm * pxPerMm)),
             options.offset,
           );
-  mask = removeSmallBlobs(mask, Math.max(2, Math.round(options.speckleMm * pxPerMm) ** 2));
+  mask = removeSmallBlobs(
+    mask,
+    Math.max(2, Math.round(options.speckleMm * pxPerMm) ** 2),
+  );
   if (options.source === "colour") mask = dilate(mask, 1); // bridge dashes
   const raw =
     options.shape === "outline"
@@ -163,7 +166,10 @@ export function runTrace(
   const out: TracedPath[] = [];
   for (const path of raw) {
     // Simplify in pixels first (the staircase), smooth, then simplify in mm.
-    let p = simplifyPath(path, Math.max(0.7, options.simplifyMm * pxPerMm * 0.5));
+    let p = simplifyPath(
+      path,
+      Math.max(0.7, options.simplifyMm * pxPerMm * 0.5),
+    );
     p = smoothPath(p, options.smoothing);
     p = { closed: p.closed, points: p.points.map(toMm) };
     p = simplifyPath(p, options.simplifyMm * 0.25);

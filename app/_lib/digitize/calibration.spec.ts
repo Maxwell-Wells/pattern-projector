@@ -226,9 +226,9 @@ describe("rectifyPhotos", () => {
       200,
     )!;
     expect(result.clamped).toBe(true);
-    expect(Math.max(result.image.width, result.image.height)).toBeLessThanOrEqual(
-      201,
-    );
+    expect(
+      Math.max(result.image.width, result.image.height),
+    ).toBeLessThanOrEqual(201);
     expect(result.dpi).toBeLessThan(600);
   });
 });

@@ -109,7 +109,9 @@ export function skeletonToPaths(skeleton: Mask): TracedPath[] {
     let cur = first;
     while (true) {
       if (!closed && isNode(cur)) break;
-      const next = nbrs.get(cur)!.find((n) => n !== prev && !used.has(key(cur, n)));
+      const next = nbrs
+        .get(cur)!
+        .find((n) => n !== prev && !used.has(key(cur, n)));
       if (next === undefined) break;
       used.add(key(cur, next));
       idx.push(next);
@@ -205,7 +207,10 @@ function pointSegmentDistance(p: Point, a: Point, b: Point): number {
   const dy = b.y - a.y;
   const len2 = dx * dx + dy * dy;
   if (len2 === 0) return Math.hypot(p.x - a.x, p.y - a.y);
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+  const t = Math.max(
+    0,
+    Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2),
+  );
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
@@ -292,7 +297,8 @@ export function smoothPath(
       const p = pts[i];
       const q = pts[(i + 1) % n];
       if (corner[i]) next.push(p);
-      else next.push({ x: 0.75 * p.x + 0.25 * q.x, y: 0.75 * p.y + 0.25 * q.y });
+      else
+        next.push({ x: 0.75 * p.x + 0.25 * q.x, y: 0.75 * p.y + 0.25 * q.y });
       if (!corner[(i + 1) % n]) {
         next.push({ x: 0.25 * p.x + 0.75 * q.x, y: 0.25 * p.y + 0.75 * q.y });
       }
@@ -316,6 +322,9 @@ export function pathLength(path: TracedPath): number {
 }
 
 /** Drops paths shorter than minLength (same units as the points). */
-export function dropShortPaths(paths: TracedPath[], minLength: number): TracedPath[] {
+export function dropShortPaths(
+  paths: TracedPath[],
+  minLength: number,
+): TracedPath[] {
   return paths.filter((p) => pathLength(p) >= minLength);
 }

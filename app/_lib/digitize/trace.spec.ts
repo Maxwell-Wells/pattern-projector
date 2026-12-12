@@ -26,10 +26,18 @@ import {
 import { buildDigitizedSvg } from "./svg-export";
 
 function fillRect(m: Mask, x0: number, y0: number, x1: number, y1: number) {
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) m.data[y * m.width + x] = 1;
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) m.data[y * m.width + x] = 1;
 }
 /** Hollow rectangle outline of line width t. */
-function frame(m: Mask, x0: number, y0: number, x1: number, y1: number, t: number) {
+function frame(
+  m: Mask,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  t: number,
+) {
   fillRect(m, x0, y0, x1, y0 + t);
   fillRect(m, x0, y1 - t, x1, y1);
   fillRect(m, x0, y0, x0 + t, y1);
@@ -51,7 +59,8 @@ describe("thresholding", () => {
     for (let y = 0; y < 40; y++)
       for (let x = 0; x < w; x++) g.data[y * w + x] = 60 + x * 1.5; // dark to light
     // a line 40 levels darker than the local paper, at both ends
-    for (const lx of [10, 100]) for (let y = 0; y < 40; y++) g.data[y * w + lx] -= 40;
+    for (const lx of [10, 100])
+      for (let y = 0; y < 40; y++) g.data[y * w + lx] -= 40;
     const m = adaptiveThreshold(g, 25, 12);
     expect(m.data[20 * w + 10]).toBe(1);
     expect(m.data[20 * w + 100]).toBe(1);
@@ -101,7 +110,8 @@ describe("tracing", () => {
   it("traces contours of a solid block and of a hole", () => {
     const m = createMask(40, 40);
     fillRect(m, 5, 5, 35, 35);
-    for (let y = 15; y < 25; y++) for (let x = 15; x < 25; x++) m.data[y * 40 + x] = 0;
+    for (let y = 15; y < 25; y++)
+      for (let x = 15; x < 25; x++) m.data[y * 40 + x] = 0;
     const paths = traceContours(m);
     expect(paths).toHaveLength(2);
     const areas = paths.map((p) => signedArea(p.points)).sort((a, b) => a - b);
@@ -109,7 +119,10 @@ describe("tracing", () => {
     expect(Math.abs(areas[0])).toBeCloseTo(100);
     expect(areas[1]).toBeCloseTo(900);
     expect(areas[0] * areas[1]).toBeLessThan(0);
-    const simple = simplifyPath(paths.find((p) => signedArea(p.points) > 0)!, 0.5);
+    const simple = simplifyPath(
+      paths.find((p) => signedArea(p.points) > 0)!,
+      0.5,
+    );
     expect(simple.points).toHaveLength(4);
   });
 
@@ -148,10 +161,34 @@ describe("tracing", () => {
 describe("editing", () => {
   // Horizontal line crossing a vertical line, as separate segments around a junction.
   const paths = [
-    { closed: false, points: [{ x: 0, y: 50 }, { x: 48, y: 50 }] },
-    { closed: false, points: [{ x: 52, y: 50 }, { x: 100, y: 50 }] },
-    { closed: false, points: [{ x: 50, y: 0 }, { x: 50, y: 48 }] },
-    { closed: false, points: [{ x: 50, y: 52 }, { x: 50, y: 100 }] },
+    {
+      closed: false,
+      points: [
+        { x: 0, y: 50 },
+        { x: 48, y: 50 },
+      ],
+    },
+    {
+      closed: false,
+      points: [
+        { x: 52, y: 50 },
+        { x: 100, y: 50 },
+      ],
+    },
+    {
+      closed: false,
+      points: [
+        { x: 50, y: 0 },
+        { x: 50, y: 48 },
+      ],
+    },
+    {
+      closed: false,
+      points: [
+        { x: 50, y: 52 },
+        { x: 50, y: 100 },
+      ],
+    },
   ];
 
   it("follows a line straight through a crossing, ignoring the other line", () => {
@@ -175,7 +212,10 @@ describe("editing", () => {
   it("straightens part of a wiggly open path", () => {
     const path = {
       closed: false,
-      points: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ x: i * 10, y: i % 2 ? 4 : 0 })),
+      points: [0, 1, 2, 3, 4, 5, 6].map((i) => ({
+        x: i * 10,
+        y: i % 2 ? 4 : 0,
+      })),
     };
     const a = snapToPaths([path], { x: 10, y: 4 })!;
     const b = snapToPaths([path], { x: 50, y: 4 })!;
@@ -188,7 +228,13 @@ describe("editing", () => {
   it("straightens the short arc of a closed path", () => {
     const sq = {
       closed: true,
-      points: [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }],
+      points: [
+        { x: 0, y: 0 },
+        { x: 50, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 100 },
+        { x: 0, y: 100 },
+      ],
     };
     const a = snapToPaths([sq], { x: 50, y: -1 })!;
     const b = snapToPaths([sq], { x: 100, y: 50 })!;
@@ -210,20 +256,36 @@ describe("svg export", () => {
       widthMm: 210,
       heightMm: 297,
       imageHref: "data:image/png;base64,AAAA",
-      paths: [{ closed: true, points: [{ x: 1, y: 1 }, { x: 5, y: 1 }, { x: 5, y: 5 }] }],
+      paths: [
+        {
+          closed: true,
+          points: [
+            { x: 1, y: 1 },
+            { x: 5, y: 1 },
+            { x: 5, y: 5 },
+          ],
+        },
+      ],
       notches: [{ from: { x: 1, y: 1 }, to: { x: 1, y: 6 } }],
       grainline: { a: { x: 10, y: 10 }, b: { x: 10, y: 100 } },
     });
     expect(svg).toContain('width="210mm"');
     expect(svg).toContain('viewBox="0 0 210 297"');
-    for (const name of ["Traced outline", "Notches", "Grainline", "Reference photo"]) {
+    for (const name of [
+      "Traced outline",
+      "Notches",
+      "Grainline",
+      "Reference photo",
+    ]) {
       expect(svg).toContain(`inkscape:label="${name}"`);
     }
     expect(svg).toContain("M1 1 L5 1 L5 5 Z");
     if (typeof DOMParser !== "undefined") {
       const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
       expect(doc.querySelector("parsererror")).toBeNull();
-      expect(doc.querySelectorAll('g[*|groupmode="layer"]').length).toBeGreaterThanOrEqual(0);
+      expect(
+        doc.querySelectorAll('g[*|groupmode="layer"]').length,
+      ).toBeGreaterThanOrEqual(0);
     }
   });
 });

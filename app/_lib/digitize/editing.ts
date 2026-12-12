@@ -29,7 +29,13 @@ export function snapToPaths(
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const len2 = dx * dx + dy * dy;
-      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+      const t =
+        len2 === 0
+          ? 0
+          : Math.max(
+              0,
+              Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2),
+            );
       const q = { x: a.x + t * dx, y: a.y + t * dy };
       const distance = Math.hypot(p.x - q.x, p.y - q.y);
       if (distance <= maxDistance && (!best || distance < best.distance)) {
@@ -151,7 +157,11 @@ export function straightenWhole(path: TracedPath): TracedPath {
 
 /* ---------------- follow a line through crossings ---------------- */
 
-function directionAt(path: TracedPath, atStart: boolean, length: number): Point {
+function directionAt(
+  path: TracedPath,
+  atStart: boolean,
+  length: number,
+): Point {
   const pts = atStart ? path.points : [...path.points].reverse();
   const origin = pts[0];
   let acc = 0;
@@ -204,7 +214,10 @@ export function followLine(
           if (Math.hypot(q.x - e.x, q.y - e.y) > joinTolerance) continue;
           const d = directionAt(cand, candAtStart, dirLen);
           // d points into cand, away from the junction.
-          const dot = Math.max(-1, Math.min(1, d.x * outward.x + d.y * outward.y));
+          const dot = Math.max(
+            -1,
+            Math.min(1, d.x * outward.x + d.y * outward.y),
+          );
           const turn = (Math.acos(dot) * 180) / Math.PI;
           if (turn <= maxTurnDegrees && (!best || turn < best.turn)) {
             best = { i, atStart: candAtStart, turn };
@@ -224,7 +237,11 @@ export function followLine(
 }
 
 /** Index of the path nearest to p within maxDistance, else -1. */
-export function pickPath(paths: TracedPath[], p: Point, maxDistance: number): number {
+export function pickPath(
+  paths: TracedPath[],
+  p: Point,
+  maxDistance: number,
+): number {
   const hit = snapToPaths(paths, p, maxDistance);
   return hit ? hit.pathIndex : -1;
 }

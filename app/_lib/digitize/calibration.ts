@@ -171,7 +171,10 @@ export function calibratePhoto(
   const rmsMm = rms(residualsMm);
   const estimatedAccuracyMm =
     looErrorsMm.length > 0 ? Math.max(...looErrorsMm) : null;
-  if (rmsMm > HIGH_RESIDUAL_MM || (estimatedAccuracyMm ?? 0) > 2 * HIGH_RESIDUAL_MM) {
+  if (
+    rmsMm > HIGH_RESIDUAL_MM ||
+    (estimatedAccuracyMm ?? 0) > 2 * HIGH_RESIDUAL_MM
+  ) {
     warnings.push("highResidual");
   }
 

@@ -19,7 +19,7 @@ function photo() {
       const dy = Math.min(Math.abs(w.y - 40), Math.abs(w.y - 190));
       const inX = w.x > 48 && w.x < 252;
       const inY = w.y > 38 && w.y < 192;
-      if ((inX && inY) && (dx < 1.5 || dy < 1.5)) {
+      if (inX && inY && (dx < 1.5 || dy < 1.5)) {
         const i = (y * W + x) * 4;
         img.data[i] = img.data[i + 1] = img.data[i + 2] = 15;
       }

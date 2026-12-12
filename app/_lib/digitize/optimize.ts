@@ -9,7 +9,11 @@ export function nelderMead(
     step = 0.05,
     maxIterations = 400,
     tolerance = 1e-12,
-  }: { step?: number | number[]; maxIterations?: number; tolerance?: number } = {},
+  }: {
+    step?: number | number[];
+    maxIterations?: number;
+    tolerance?: number;
+  } = {},
 ): { x: number[]; value: number } {
   const n = start.length;
   const steps = Array.isArray(step) ? step : start.map(() => step);

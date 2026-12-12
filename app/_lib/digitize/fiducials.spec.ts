@@ -8,7 +8,11 @@ const W = 1000;
 const H = 1200;
 
 /** Renders the sheet as seen through homography `h` (sheet mm -> photo px). */
-function renderSheet(h: number[], spec = sheetSpec("A4"), skip = -1): RgbaImage {
+function renderSheet(
+  h: number[],
+  spec = sheetSpec("A4"),
+  skip = -1,
+): RgbaImage {
   const img = createRgba(W, H);
   img.data.fill(255);
   const inv = invertHomography(h);
@@ -17,7 +21,10 @@ function renderSheet(h: number[], spec = sheetSpec("A4"), skip = -1): RgbaImage 
     for (let x = 0; x < W; x++) {
       const p = applyHomography(inv, { x: x + 0.5, y: y + 0.5 });
       for (const m of markers) {
-        const d = Math.max(Math.abs(p.x - m.centre.x), Math.abs(p.y - m.centre.y));
+        const d = Math.max(
+          Math.abs(p.x - m.centre.x),
+          Math.abs(p.y - m.centre.y),
+        );
         const s = m.sizeMm / 2;
         if (d <= s && (d > s * 0.6 || d <= s * 0.3)) {
           const i = (y * W + x) * 4;
@@ -32,9 +39,15 @@ function renderSheet(h: number[], spec = sheetSpec("A4"), skip = -1): RgbaImage 
 // Sheet mm -> photo px: scale ~3.2, slight perspective, rotated 25 degrees.
 const a = (25 * Math.PI) / 180;
 const H_TRUE = [
-  2.5 * Math.cos(a), -2.5 * Math.sin(a), 330,
-  2.5 * Math.sin(a), 2.5 * Math.cos(a), 60,
-  0.00003, 0.00002, 1,
+  2.5 * Math.cos(a),
+  -2.5 * Math.sin(a),
+  330,
+  2.5 * Math.sin(a),
+  2.5 * Math.cos(a),
+  60,
+  0.00003,
+  0.00002,
+  1,
 ];
 
 describe("calibration sheet", () => {
@@ -43,9 +56,11 @@ describe("calibration sheet", () => {
     const refs = detectSheet(renderSheet(H_TRUE), spec)!;
     expect(refs).not.toBeNull();
     expect(refs).toHaveLength(6);
-    refs.forEach((r, i) => {
+    refs.forEach((r) => {
       const truth = applyHomography(H_TRUE, r.world);
-      expect(Math.hypot(truth.x - r.image.x, truth.y - r.image.y)).toBeLessThan(2);
+      expect(Math.hypot(truth.x - r.image.x, truth.y - r.image.y)).toBeLessThan(
+        2,
+      );
     });
     const cal = calibratePhoto({
       width: W,
@@ -60,12 +75,17 @@ describe("calibration sheet", () => {
   });
 
   it("applies the sheet offset to world coordinates", () => {
-    const refs = detectSheet(renderSheet(H_TRUE), sheetSpec("A4"), { x: 500, y: 0 })!;
+    const refs = detectSheet(renderSheet(H_TRUE), sheetSpec("A4"), {
+      x: 500,
+      y: 0,
+    })!;
     expect(refs[0].world.x).toBeCloseTo(500 + sheetSpec("A4").insetMm);
   });
 
   it("returns null (manual fallback) when a marker is hidden", () => {
-    expect(detectSheet(renderSheet(H_TRUE, sheetSpec("A4"), 2), sheetSpec("A4"))).toBeNull();
+    expect(
+      detectSheet(renderSheet(H_TRUE, sheetSpec("A4"), 2), sheetSpec("A4")),
+    ).toBeNull();
   });
 
   it("returns null for a blank photo", () => {

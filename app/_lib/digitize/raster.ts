@@ -29,11 +29,7 @@ export function createRgba(width: number, height: number): RgbaImage {
   return { width, height, data: new Uint8ClampedArray(width * height * 4) };
 }
 
-export function createGray(
-  width: number,
-  height: number,
-  fill = 0,
-): GrayImage {
+export function createGray(width: number, height: number, fill = 0): GrayImage {
   const data = new Float32Array(width * height);
   if (fill !== 0) data.fill(fill);
   return { width, height, data };

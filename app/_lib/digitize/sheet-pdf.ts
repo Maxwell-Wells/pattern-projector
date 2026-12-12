@@ -15,7 +15,10 @@ export async function buildCalibrationSheetPdf(
   title = "Pattern Projector calibration sheet",
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  const page = doc.addPage([spec.widthMm * PT_PER_MM, spec.heightMm * PT_PER_MM]);
+  const page = doc.addPage([
+    spec.widthMm * PT_PER_MM,
+    spec.heightMm * PT_PER_MM,
+  ]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const X = (x: number) => x * PT_PER_MM;
   const Y = (y: number) => (spec.heightMm - y) * PT_PER_MM;
