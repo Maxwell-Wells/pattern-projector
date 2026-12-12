@@ -24,6 +24,7 @@ import {
   getDefaultUnitPreferences,
   UnitPreferences,
 } from "@/_lib/measure-units";
+import { projectSegment } from "./warp";
 
 export class CanvasState {
   isConcave: boolean = false;
@@ -54,6 +55,110 @@ export class CanvasState {
   ) {
     this.isConcave = checkIsConcave(this.points);
   }
+
+  /**
+   * Maps a point in calibration units to the screen through the refined
+   * (multi-point) warp. Null for the plain 4-corner homography, in which
+   * case drawing uses `perspective` exactly as before.
+   */
+  warpToScreen: ((p: Point) => Point) | null = null;
+}
+
+/** Maps a point in calibration units to the screen. */
+export function project(cs: CanvasState, p: Point): Point {
+  return cs.warpToScreen
+    ? cs.warpToScreen(p)
+    : transformPoint(p, cs.perspective);
+}
+
+/**
+ * Maps a straight segment in calibration units to a screen polyline. Without a
+ * warp this is the two transformed end points.
+ */
+export function projectLine(cs: CanvasState, a: Point, b: Point): Point[] {
+  if (!cs.warpToScreen) {
+    return transformLine([a, b], cs.perspective);
+  }
+  return projectSegment(a, b, cs.warpToScreen, true);
+}
+
+/** Maps a closed polygon in calibration units to a screen polygon. */
+export function projectPolygon(cs: CanvasState, pts: Point[]): Point[] {
+  if (!cs.warpToScreen) {
+    return transformPoints(pts, cs.perspective);
+  }
+  const out: Point[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const seg = projectLine(cs, pts[i], pts[(i + 1) % pts.length]);
+    out.push(...seg.slice(0, -1));
+  }
+  return out;
+}
+
+export function drawPolyline(
+  ctx: CanvasRenderingContext2D,
+  pts: Point[],
+): void {
+  ctx.save();
+  ctx.beginPath();
+  pts.forEach((p, i) =>
+    i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y),
+  );
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Draws an arrow along a (possibly curved) polyline: the shaft follows the
+ * polyline and the head and end whiskers use the end directions.
+ */
+export function drawPolylineArrow(
+  ctx: CanvasRenderingContext2D,
+  pts: Point[],
+): void {
+  if (pts.length <= 2) {
+    drawArrow(ctx, [pts[0], pts[pts.length - 1]]);
+    return;
+  }
+  const n = pts.length;
+  const head: Line = [pts[n - 2], pts[n - 1]];
+  const tail: Line = [pts[0], pts[1]];
+  const arrowLength = 16;
+  const arrowWidth = 8;
+  const whisker = 16;
+  ctx.save();
+  ctx.fillStyle = ctx.strokeStyle;
+  // Shaft
+  ctx.beginPath();
+  pts.forEach((p, i) =>
+    i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y),
+  );
+  ctx.stroke();
+  // Head and end whisker
+  const endAngle = Math.atan2(head[1].y - head[0].y, head[1].x - head[0].x);
+  ctx.save();
+  ctx.translate(head[1].x, head[1].y);
+  ctx.rotate(endAngle);
+  ctx.beginPath();
+  ctx.moveTo(-ctx.lineWidth / 2, 0);
+  ctx.lineTo(-arrowLength, arrowWidth);
+  ctx.lineTo(-arrowLength, -arrowWidth);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, whisker);
+  ctx.lineTo(0, -whisker);
+  ctx.stroke();
+  ctx.restore();
+  // Start whisker
+  const startAngle = Math.atan2(tail[1].y - tail[0].y, tail[1].x - tail[0].x);
+  ctx.translate(tail[0].x, tail[0].y);
+  ctx.rotate(startAngle);
+  ctx.beginPath();
+  ctx.moveTo(0, -whisker);
+  ctx.lineTo(0, whisker);
+  ctx.stroke();
+  ctx.restore();
 }
 
 export enum OverlayMode {
@@ -173,20 +278,17 @@ export function drawOverlays(cs: CanvasState) {
 }
 
 function drawMessage(cs: CanvasState, message: string) {
-  const { ctx, width, perspective, displaySettings } = cs;
+  const { ctx, width, displaySettings } = cs;
   ctx.save();
   ctx.fillStyle = accentColor(displaySettings, "#9333ea");
   const fontSize = 48 * overlayTextScale(displaySettings);
   ctx.font = `${fontSize}px sans-serif`;
   const text = message;
   const textWidth = ctx.measureText(text).width;
-  const center = transformPoint(
-    {
-      x: width * 0.5,
-      y: 0,
-    },
-    perspective,
-  );
+  const center = project(cs, {
+    x: width * 0.5,
+    y: 0,
+  });
   ctx.fillText(text, center.x - textWidth * 0.5, center.y);
   ctx.restore();
 }
@@ -213,7 +315,7 @@ function drawViewportOutline(cs: CanvasState) {
 }
 
 export function drawCenterLines(cs: CanvasState) {
-  const { width, height, ctx, perspective } = cs;
+  const { width, height, ctx } = cs;
   ctx.save();
   ctx.strokeStyle = accentColor(cs.displaySettings, "red");
   // Dash-dot (the drafting convention for centre lines) so flip lines can be
@@ -221,8 +323,12 @@ export function drawCenterLines(cs: CanvasState) {
   ctx.setLineDash([16, 6, 3, 6]);
 
   function drawProjectedLine(p1: Point, p2: Point) {
-    const line = transformLine([p1, p2], perspective);
     ctx.lineWidth = 3;
+    if (cs.warpToScreen) {
+      drawPolyline(ctx, projectLine(cs, p1, p2));
+      return;
+    }
+    const line = transformLine([p1, p2], cs.perspective);
     drawLine(ctx, line);
     ctx.stroke();
   }
@@ -235,8 +341,7 @@ export function drawCenterLines(cs: CanvasState) {
 }
 
 export function drawPaperSheet(cs: CanvasState) {
-  const { ctx, perspective, unitOfMeasure, width, height, displaySettings } =
-    cs;
+  const { ctx, unitOfMeasure, width, height, displaySettings } = cs;
   const fontSize = 32 * overlayTextScale(displaySettings);
 
   ctx.save();
@@ -246,13 +351,13 @@ export function drawPaperSheet(cs: CanvasState) {
   const [text, paperWidth, paperHeight] =
     unitOfMeasure == CM ? ["A4", 29.7, 21] : ["11x8.5", 11, 8.5];
 
-  const cornersP = transformPoints(
+  const cornersP = projectPolygon(
+    cs,
     translatePoints(
       rectCorners(paperWidth, paperHeight),
       (width - paperWidth) * 0.5,
       (height - paperHeight) * 0.5,
     ),
-    perspective,
   );
   drawPolygon(ctx, cornersP);
   ctx.setLineDash([4, 2]);
@@ -263,13 +368,10 @@ export function drawPaperSheet(cs: CanvasState) {
   const labelWidth = ctx.measureText(text).width;
   ctx.textBaseline = "middle";
   ctx.fillStyle = strokeColor(displaySettings);
-  const centerP = transformPoint(
-    {
-      x: width * 0.5,
-      y: height * 0.5,
-    },
-    perspective,
-  );
+  const centerP = project(cs, {
+    x: width * 0.5,
+    y: height * 0.5,
+  });
   ctx.fillText(text, centerP.x - labelWidth * 0.5, centerP.y);
   ctx.restore();
 }
@@ -281,7 +383,12 @@ export function drawBorder(
 ) {
   const ctx = cs.ctx;
   ctx.save();
-  drawPolygon(ctx, cs.points);
+  drawPolygon(
+    ctx,
+    cs.warpToScreen
+      ? projectPolygon(cs, rectCorners(cs.width, cs.height))
+      : cs.points,
+  );
   ctx.strokeStyle = lineColor;
   ctx.lineWidth = 5;
   ctx.stroke();
@@ -313,15 +420,8 @@ export function drawGrid(
     if (i % majorLine === 0 || i === cs.width) {
       lineWidth = cs.majorLineWidth;
     }
-    const line = transformLine(
-      [
-        { x: i, y: -outset },
-        { x: i, y: cs.height + outset },
-      ],
-      cs.perspective,
-    );
     ctx.lineWidth = lineWidth;
-    drawLine(ctx, line);
+    drawGridLine(cs, { x: i, y: -outset }, { x: i, y: cs.height + outset });
   }
 
   /* Horizontal lines */
@@ -331,15 +431,8 @@ export function drawGrid(
       lineWidth = cs.majorLineWidth;
     }
     const y = cs.height - i;
-    const line = transformLine(
-      [
-        { x: -outset, y: y },
-        { x: cs.width + outset, y: y },
-      ],
-      cs.perspective,
-    );
     ctx.lineWidth = lineWidth;
-    drawLine(ctx, line);
+    drawGridLine(cs, { x: -outset, y: y }, { x: cs.width + outset, y: y });
   }
   if (cs.isCalibrating) {
     ctx.fillStyle = strokeColor(cs.displaySettings);
@@ -351,9 +444,18 @@ export function drawGrid(
       cs.unitOfMeasure,
       overlayTextScale(cs.displaySettings),
       cs.unitPreferences,
+      cs.warpToScreen,
     );
   }
   ctx.restore();
+}
+
+function drawGridLine(cs: CanvasState, a: Point, b: Point) {
+  if (cs.warpToScreen) {
+    drawPolyline(cs.ctx, projectLine(cs, a, b));
+  } else {
+    drawLine(cs.ctx, transformLine([a, b], cs.perspective));
+  }
 }
 
 export function drawDimensionLabels(
@@ -364,6 +466,7 @@ export function drawDimensionLabels(
   unitOfMeasure: string,
   textScale: number = 1,
   unitPreferences: UnitPreferences = getDefaultUnitPreferences(),
+  warpToScreen: ((p: Point) => Point) | null = null,
 ) {
   const fontSize = 48 * textScale;
   const inset = 36 * textScale;
@@ -380,19 +483,19 @@ export function drawDimensionLabels(
     );
   const widthText = label(width);
   const heightText = label(height);
-  const line = transformPoints(
-    [
-      {
-        x: width * 0.5,
-        y: height,
-      },
-      {
-        x: 0,
-        y: height * 0.5,
-      },
-    ],
-    perspective,
-  );
+  const labelPoints = [
+    {
+      x: width * 0.5,
+      y: height,
+    },
+    {
+      x: 0,
+      y: height * 0.5,
+    },
+  ];
+  const line = warpToScreen
+    ? labelPoints.map(warpToScreen)
+    : transformPoints(labelPoints, perspective);
   const widthLabelWidth = ctx.measureText(widthText).width;
   const heightLabelHeight = ctx.measureText(heightText).actualBoundingBoxAscent;
   ctx.fillText(widthText, line[0].x - widthLabelWidth * 0.5, line[0].y - inset);

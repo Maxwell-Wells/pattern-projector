@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Line tool lines are saved per file and restored when the file is reopened (they were lost on reload)
 - The pattern's position and pattern scale are restored when a file is reopened
+- The failing `toMatrix3d` unit test and TypeScript errors in `geometry.spec.ts`
 
 ### Removed
 
@@ -43,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Calibration test kit overlay (T): draggable true-scale test squares (10 cm or 4 in, or a custom size) with crosshairs and diagonals, long rulers with mm or 1/8 in ticks across the full calibration width and height, an optional check grid, and an edge check preset with squares in all four corners and the centre
 - Calibration status badge in the menu and on the projection: calibration size, "Verified at hh:mm" or "Not verified this session", and any pattern scale, with a "Mark as verified" action
 - Display checks explain browser zoom, OS display scaling, resolution changes, leaving full screen, moving the window to another screen (using the Window Management API where available) and single or mirrored displays
+- Optional multi-point calibration (3×3, 4×4 or 5×5 grid) on top of the 4-corner calibration, to correct lens distortion and tables that aren't flat. Pattern, overlays and line tool are all drawn through the refined warp, and pointer input goes through its inverse
+- Residual-error report on the calibration screen: per-point error, and max and RMS for the 4-corner model compared with the refined model. Points still worse than 1 mm are flagged
 
 ## [1.3.0] - 2025-06-25
 

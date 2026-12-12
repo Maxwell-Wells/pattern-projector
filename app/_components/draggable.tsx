@@ -3,9 +3,9 @@ import {
   ReactNode,
   useState,
   useEffect,
+  useRef,
   SetStateAction,
   Dispatch,
-  useRef,
 } from "react";
 
 import {
@@ -30,6 +30,19 @@ import {
 } from "@/_hooks/use-transform-context";
 import { MenuStates } from "@/_lib/menu-states";
 import { inverse } from "ml-matrix";
+import { Projection } from "@/_lib/warp";
+import WarpedPatternCanvas from "@/_components/canvases/warped-pattern-canvas";
+
+/** Settings for drawing the pattern through the refined (multi-point) warp. */
+export interface WarpRendering {
+  projection: Projection;
+  calibrationWidthPx: number;
+  calibrationHeightPx: number;
+  contentVersion: number;
+  patternScale: number;
+  filter: string;
+  onUnsupported: () => void;
+}
 
 export default function Draggable({
   children,
@@ -50,6 +63,8 @@ export default function Draggable({
   layoutHeight,
   calibrationCenter,
   menuStates,
+  toMat,
+  warpRendering,
 }: {
   children: ReactNode;
   perspective: Matrix;
@@ -69,8 +84,19 @@ export default function Draggable({
   layoutHeight: number;
   calibrationCenter: Point;
   menuStates: MenuStates;
+  /** Screen → mat. Goes through the refined warp when it is on. */
+  toMat?: (p: Point) => Point;
+  /** When set, the pattern is drawn through the refined warp. */
+  warpRendering?: WarpRendering | null;
 }) {
   const [dragStart, setDragStart] = useState<Point | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [warpStatus, setWarpStatus] = useState<
+    "drawing" | "empty" | "unsupported"
+  >("empty");
+  const clientToMat = (p: Point) =>
+    toMat ? toMat(p) : transformPoint(p, perspective);
+  const warpDrawing = Boolean(warpRendering) && warpStatus === "drawing";
   const [transformStart, setTransformStart] = useState<Matrix | null>(null);
 
   const transform = useTransformContext();
@@ -112,7 +138,7 @@ export default function Draggable({
     }
 
     if (transformStart !== null && dragStart !== null) {
-      const dest = transformPoint(p, perspective);
+      const dest = clientToMat(p);
       const tx = dest.x - dragStart.x;
       const ty = dest.y - dragStart.y;
       const vec = { x: tx, y: ty };
@@ -125,7 +151,7 @@ export default function Draggable({
 
   function handleOnStart(e: React.PointerEvent): void {
     const p = { x: e.clientX, y: e.clientY };
-    const pt = transformPoint(p, perspective);
+    const pt = clientToMat(p);
     if (magnifying) {
       if (restoreTransforms === null) {
         setRestoreTransforms({
@@ -250,14 +276,33 @@ export default function Draggable({
       onPointerUp={handleOnEnd}
     >
       <div
+        ref={contentRef}
         className={"absolute"}
         style={{
           transform: `${toMatrix3d(calibrationTransform.mmul(transform))}`,
           transformOrigin: "0 0",
+          // The warped canvas below draws the pattern; keep the DOM for layout.
+          visibility: warpDrawing ? "hidden" : undefined,
         }}
       >
         {children}
       </div>
+      {warpRendering && (
+        <WarpedPatternCanvas
+          sourceRef={contentRef}
+          projection={warpRendering.projection}
+          localTransform={transform}
+          calibrationWidthPx={warpRendering.calibrationWidthPx}
+          calibrationHeightPx={warpRendering.calibrationHeightPx}
+          contentVersion={warpRendering.contentVersion}
+          patternScale={warpRendering.patternScale}
+          filter={warpRendering.filter}
+          onStatus={(status) => {
+            setWarpStatus(status);
+            if (status === "unsupported") warpRendering.onUnsupported();
+          }}
+        />
+      )}
     </div>
   );
 }

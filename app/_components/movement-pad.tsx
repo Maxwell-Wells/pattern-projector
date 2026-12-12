@@ -21,11 +21,17 @@ export default function MovementPad({
   setCorners,
   dispatch,
   fullScreenHandle,
+  onOffset,
+  onNext,
 }: {
   corners: Set<number>;
   setCorners: (corners: Set<number>) => void;
   dispatch: Dispatch<PointAction>;
   fullScreenHandle: FullScreenHandle;
+  /** Overrides moving the corners, e.g. to move a refined control point. */
+  onOffset?: (offset: Point) => void;
+  /** Overrides cycling the corners, e.g. to select the next control point. */
+  onNext?: () => void;
 }) {
   const t = useTranslations("MovementPad");
   const border = "border-2 border-purple-600";
@@ -49,6 +55,10 @@ export default function MovementPad({
   }
 
   function handleMove(direction: Direction, px: number) {
+    if (onOffset) {
+      onOffset(getOffset(direction, px));
+      return;
+    }
     if (corners.size) {
       const offset = getOffset(direction, px);
       dispatch({ type: "offset", offset, corners });
@@ -81,6 +91,10 @@ export default function MovementPad({
   }
 
   function handleChangeCorners() {
+    if (onNext) {
+      onNext();
+      return;
+    }
     const newCorners = new Set<number>();
     corners.forEach((c) => {
       newCorners.add((c + 1) % 4);

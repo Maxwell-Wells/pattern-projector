@@ -117,6 +117,33 @@ import useWorkspace from "@/_hooks/use-workspace";
 import RestoreToast from "@/_components/restore-toast";
 import { getHistoryShortcut, isTextInput } from "@/_lib/history-shortcut";
 import { loadLastFile, saveLastFile } from "@/_lib/last-file-store";
+import {
+  CONTROL_GRID_SIZES,
+  DEFAULT_CONTROL_GRID_SIZE,
+  MeshWarp,
+  REFINED_CALIBRATION_KEY,
+  RefinedCalibration,
+  computeResidualReport,
+  emptyOffsets,
+  makeProjection,
+  moveControlPointOffsets,
+  parseRefinedCalibration,
+  resampleOffsets,
+} from "@/_lib/warp";
+import { Point } from "@/_lib/point";
+import { nextControlPoint } from "@/_components/canvases/calibration-canvas";
+import RefineCalibrationPanel from "@/_components/refine-calibration-panel";
+import InlineSelect from "@/_components/inline-select";
+import Tooltip from "@/_components/tooltip/tooltip";
+
+function defaultRefinedCalibration(): RefinedCalibration {
+  return {
+    enabled: false,
+    gridSize: DEFAULT_CONTROL_GRID_SIZE,
+    offsets: emptyOffsets(DEFAULT_CONTROL_GRID_SIZE),
+    report: null,
+  };
+}
 
 const defaultStitchSettings = {
   lineCount: 1,
@@ -198,6 +225,14 @@ export default function Page() {
   const [testKitRaw, setTestKitRaw] = useState<unknown>(null);
   const [screenDetailsStatus, setScreenDetailsStatus] =
     useState<ScreenDetailsStatus>(ScreenDetailsStatus.Unsupported);
+  // Refined (multi-point) calibration. Off by default: 4 corners stays the
+  // simple path for beginners.
+  const [refined, setRefined] = useState<RefinedCalibration>(
+    defaultRefinedCalibration,
+  );
+  const [selectedControlPoint, setSelectedControlPoint] = useState(1);
+  const [warpUnsupported, setWarpUnsupported] = useState(false);
+  const [contentVersion, setContentVersion] = useState(0);
 
   const [points, dispatch] = useReducer(pointsReducer, []);
   const [stitchSettings, dispatchStitchSettings] = useReducer(
@@ -223,6 +258,26 @@ export default function Page() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const t = useTranslations("Header");
+
+  // Updates the refined calibration and stores it, with its residual report.
+  const updateRefined = useCallback(
+    (update: (prev: RefinedCalibration) => RefinedCalibration) => {
+      setRefined((prev) => {
+        const next = update(prev);
+        if (next === prev) return prev;
+        const withReport = {
+          ...next,
+          report: computeResidualReport(next.offsets, next.gridSize),
+        };
+        localStorage.setItem(
+          REFINED_CALIBRATION_KEY,
+          JSON.stringify(withReport),
+        );
+        return withReport;
+      });
+    },
+    [],
+  );
   const g = useTranslations("General");
   const cs = useTranslations("CalibrationStatus");
   const issueText = useIssueText();
@@ -620,6 +675,18 @@ export default function Page() {
         );
       } catch (e) {}
     }
+    const storedRefined = parseRefinedCalibration(
+      localStorage.getItem(REFINED_CALIBRATION_KEY),
+    );
+    if (storedRefined !== null) {
+      setRefined({
+        ...storedRefined,
+        report: computeResidualReport(
+          storedRefined.offsets,
+          storedRefined.gridSize,
+        ),
+      });
+    }
     const localSettingString = localStorage.getItem("canvasSettings");
     if (localSettingString !== null) {
       const localSettings = JSON.parse(localSettingString);
@@ -867,6 +934,151 @@ export default function Page() {
     () => (file ? URL.createObjectURL(file) : null),
     [file],
   );
+
+  // Redraw the warped pattern when its pixels may have changed.
+  useEffect(() => {
+    setContentVersion((v) => v + 1);
+  }, [file, layers, svgDpi, patternScaleFactor, lineThickness, fileLoadStatus]);
+
+  // REFINED (MULTI-POINT) CALIBRATION
+
+  const ptDensity = getPtDensity(unitOfMeasure);
+  const calibrationWidthPx = width * ptDensity;
+  const calibrationHeightPx = height * ptDensity;
+  const isConcave = checkIsConcave(points);
+
+  // The 4-corner homography, mat px → screen.
+  const baseHomography = useMemo(() => {
+    if (points.length !== maxPoints) return null;
+    try {
+      return getPerspectiveTransformFromPoints(
+        points,
+        width,
+        height,
+        ptDensity,
+        false,
+      );
+    } catch (e) {
+      return null;
+    }
+  }, [points, width, height, ptDensity]);
+
+  const warp = useMemo(() => {
+    if (!refined.enabled || baseHomography === null || isConcave) return null;
+    try {
+      return new MeshWarp(
+        refined.gridSize,
+        calibrationWidthPx,
+        calibrationHeightPx,
+        refined.offsets,
+      );
+    } catch (e) {
+      return null;
+    }
+  }, [
+    refined.enabled,
+    refined.gridSize,
+    refined.offsets,
+    baseHomography,
+    isConcave,
+    calibrationWidthPx,
+    calibrationHeightPx,
+  ]);
+  const warpValid = useMemo(() => (warp ? warp.isValid() : true), [warp]);
+
+  // The warp applies whenever the projection is at true scale: not while
+  // zoomed out, where the calibration transform is replaced by a fit-to-screen.
+  const projectionWarp =
+    warp !== null &&
+    warpValid &&
+    !warpUnsupported &&
+    !zoomedOut &&
+    (restoreTransforms === null || magnifying)
+      ? warp
+      : null;
+  const projection = useMemo(
+    () => makeProjection(calibrationTransform, projectionWarp, perspective),
+    [calibrationTransform, projectionWarp, perspective],
+  );
+
+  const moveControlPoint = useCallback(
+    (index: number, delta: Point) => {
+      if (baseHomography === null) return;
+      updateRefined((prev) => {
+        const offsets = moveControlPointOffsets(
+          prev.offsets,
+          index,
+          delta,
+          baseHomography,
+          prev.gridSize,
+          calibrationWidthPx,
+          calibrationHeightPx,
+        );
+        return offsets === prev.offsets ? prev : { ...prev, offsets };
+      });
+    },
+    [baseHomography, calibrationWidthPx, calibrationHeightPx, updateRefined],
+  );
+
+  const refineProps = useMemo(
+    () =>
+      refined.enabled
+        ? {
+            gridSize: refined.gridSize,
+            offsets: refined.offsets,
+            moveControlPoint,
+            selected: selectedControlPoint,
+            setSelected: setSelectedControlPoint,
+            warp,
+            valid: warpValid,
+            report: refined.report,
+            ptDensity,
+          }
+        : null,
+    [
+      refined,
+      moveControlPoint,
+      selectedControlPoint,
+      warp,
+      warpValid,
+      ptDensity,
+    ],
+  );
+
+  function handleCalibrationModeChange(value: string) {
+    if (value === "corners") {
+      // Keep the points so switching back restores them.
+      updateRefined((prev) => ({ ...prev, enabled: false }));
+      return;
+    }
+    const gridSize = Number(value);
+    updateRefined((prev) => ({
+      ...prev,
+      enabled: true,
+      gridSize,
+      offsets: resampleOffsets(prev.offsets, prev.gridSize, gridSize),
+    }));
+    setSelectedControlPoint(nextControlPoint(0, gridSize, 1));
+  }
+
+  const calibrationModeControl = (
+    <Tooltip description={t("calibrationMode")}>
+      <InlineSelect
+        handleChange={(e) => handleCalibrationModeChange(e.target.value)}
+        id="calibration_mode"
+        name="calibration_mode"
+        value={refined.enabled ? String(refined.gridSize) : "corners"}
+        options={[
+          { value: "corners", label: t("calibrationModeCorners") },
+          ...CONTROL_GRID_SIZES.map((n) => ({
+            value: String(n),
+            label: t("calibrationModeGrid", { size: `${n}×${n}` }),
+          })),
+        ]}
+      />
+    </Tooltip>
+  );
+
   return (
     <main
       onPointerDown={handlePointerDown}
@@ -935,6 +1147,7 @@ export default function Page() {
               corners={corners}
               setCorners={setCorners}
               fullScreenHandle={fullScreenHandle}
+              refine={refineProps}
             />
           )}
           {isCalibrating && showingMovePad && (
@@ -943,6 +1156,45 @@ export default function Page() {
               setCorners={setCorners}
               dispatch={dispatch}
               fullScreenHandle={fullScreenHandle}
+              onOffset={
+                refined.enabled
+                  ? (offset) => moveControlPoint(selectedControlPoint, offset)
+                  : undefined
+              }
+              onNext={
+                refined.enabled
+                  ? () =>
+                      setSelectedControlPoint((i) =>
+                        nextControlPoint(i, refined.gridSize, 1),
+                      )
+                  : undefined
+              }
+            />
+          )}
+          {isCalibrating && refined.enabled && (
+            <RefineCalibrationPanel
+              gridSize={refined.gridSize}
+              report={refined.report}
+              unitOfMeasure={unitOfMeasure}
+              selected={selectedControlPoint}
+              valid={warpValid}
+              unsupported={warpUnsupported}
+              onPrevious={() =>
+                setSelectedControlPoint((i) =>
+                  nextControlPoint(i, refined.gridSize, -1),
+                )
+              }
+              onNext={() =>
+                setSelectedControlPoint((i) =>
+                  nextControlPoint(i, refined.gridSize, 1),
+                )
+              }
+              onResetPoints={() =>
+                updateRefined((prev) => ({
+                  ...prev,
+                  offsets: emptyOffsets(prev.gridSize),
+                }))
+              }
             />
           )}
 
@@ -968,6 +1220,7 @@ export default function Page() {
               menusHidden={menusHidden}
               menuStates={menuStates}
               file={file}
+              warp={projectionWarp}
             >
               <Draggable
                 className={`absolute ${menusHidden && "!cursor-none"} `}
@@ -991,6 +1244,23 @@ export default function Page() {
                   unitOfMeasure,
                 )}
                 menuStates={menuStates}
+                toMat={projection.toMat}
+                warpRendering={
+                  projectionWarp
+                    ? {
+                        projection,
+                        calibrationWidthPx,
+                        calibrationHeightPx,
+                        contentVersion,
+                        patternScale: patternScaleFactor,
+                        filter:
+                          file === null || file.type === "application/pdf"
+                            ? themeFilter(displaySettings.theme)
+                            : svgStyle.filter,
+                        onUnsupported: () => setWarpUnsupported(true),
+                      }
+                    : null
+                }
               >
                 {file === null || file.type === "application/pdf" ? (
                   <PdfViewer
@@ -1021,6 +1291,7 @@ export default function Page() {
                     )}
                     patternScale={patternScaleFactor}
                     setMenuStates={setMenuStates}
+                    onPageRendered={() => setContentVersion((v) => v + 1)}
                   />
                 ) : (
                   <SvgViewer
@@ -1052,6 +1323,7 @@ export default function Page() {
                 magnifying={magnifying}
                 restoreTransforms={restoreTransforms}
                 patternScale={String(patternScaleFactor)}
+                projection={projection}
               />
               {!isCalibrating && (
                 <VerificationCanvas
@@ -1124,6 +1396,9 @@ export default function Page() {
                       ),
                     );
                     dispatch({ type: "set", points: getDefaultPoints() });
+                    // Resetting also clears the refined control points.
+                    localStorage.removeItem(REFINED_CALIBRATION_KEY);
+                    setRefined(defaultRefinedCalibration());
                   }}
                   handleFileChange={handleFileChange}
                   fullScreenHandle={fullScreenHandle}
@@ -1211,6 +1486,7 @@ export default function Page() {
                       }
                     />
                   }
+                  calibrationModeControl={calibrationModeControl}
                 />
                 {isCalibrating && menuStates.nav && (
                   <TroubleshootingButton

@@ -132,6 +132,7 @@ export default function Header({
   file,
   statusBadge,
   onContextOverride,
+  calibrationModeControl,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -177,6 +178,8 @@ export default function Header({
   file: File | null;
   statusBadge?: ReactNode;
   onContextOverride?: (issues: ContextIssue[]) => void;
+  /** Control for choosing 4-corner or refined (multi-point) calibration. */
+  calibrationModeControl?: ReactNode;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const [alertIssues, setAlertIssues] = useState<ContextIssue[]>([]);
@@ -575,6 +578,7 @@ export default function Header({
                   { value: CM, label: "cm" },
                 ]}
               />
+              {calibrationModeControl}
             </div>
             <Tooltip description={t("delete")}>
               <IconButton
