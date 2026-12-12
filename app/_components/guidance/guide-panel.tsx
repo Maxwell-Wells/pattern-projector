@@ -78,7 +78,7 @@ export default function GuidePanel(props: GuidePanelProps) {
         aria-label={t("expand")}
         title={t("expand")}
         onClick={() => setOpen(true)}
-        className="pointer-events-auto absolute right-0 top-24 rounded-l-lg border-2 border-r-0 border-black dark:border-white bg-white dark:bg-black px-1 py-4 text-sm [writing-mode:vertical-rl]"
+        className="pointer-events-auto fixed right-0 top-24 rounded-l-lg border-2 border-r-0 border-black dark:border-white bg-white dark:bg-black px-1 py-4 text-sm [writing-mode:vertical-rl]"
       >
         {t("panelTitle")}
       </button>
@@ -90,7 +90,7 @@ export default function GuidePanel(props: GuidePanelProps) {
   return (
     <aside
       aria-label={t("panelTitle")}
-      className="pointer-events-auto absolute right-0 top-16 bottom-0 w-80 max-w-[85vw] flex flex-col bg-white dark:bg-black bg-opacity-95 dark:bg-opacity-95 border-l-2 border-t-2 border-black dark:border-white rounded-tl-lg text-black dark:text-white"
+      className="pointer-events-auto fixed right-0 top-16 bottom-0 w-80 max-w-[85vw] flex flex-col bg-white dark:bg-black bg-opacity-95 dark:bg-opacity-95 border-l-2 border-t-2 border-black dark:border-white rounded-tl-lg text-black dark:text-white"
     >
       <div className="flex items-center justify-between gap-2 p-2 border-b border-gray-300 dark:border-gray-700">
         <div role="tablist" className="flex gap-1">
