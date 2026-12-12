@@ -27,6 +27,9 @@ export default function manifest() {
         action: "/calibrate",
         accept: {
           "application/pdf": [".pdf"],
+          "image/svg+xml": [".svg"],
+          "image/vnd.dxf": [".dxf"],
+          "application/vnd.hp-hpgl": [".plt", ".hpgl", ".hpg"],
         },
       },
     ],

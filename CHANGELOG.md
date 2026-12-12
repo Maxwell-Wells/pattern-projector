@@ -91,6 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Small dismissible warnings for classic mistakes (pattern scale not 1, mirrored pattern, calibration not checked this session, very thick lines, grainline more than 1 degree off, SVG with an assumed DPI), each of which can be silenced
 - Searchable sewing glossary (about 40 terms, with diagrams) on the info page and behind a "?" button in the header
 - Teaching mode: pen and highlighter drawn in pattern space, slides per file saved as a lesson, and a spotlight
+- Open DXF (including AAMA/ASTM D6673 pattern DXF) and HPGL/PLT files. They are drawn at true size as SVG with layers (cut line, sew line, grainline, notches, drill holes, internal, text). A CAD file panel lists the pieces (name, size, quantity) and shows which units were used. If a DXF doesn't state its units you are asked; HPGL assumes 40 plotter units per mm and can be changed.
+- `.dxf`, `.plt`, `.hpgl` and `.hpg` files can be opened from the file picker and the installed app
 
 ## [1.3.0] - 2025-06-25
 
