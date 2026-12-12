@@ -25,6 +25,7 @@ import FlexWrapIcon from "@/_icons/flex-wrap-icon";
 import MarkAndMeasureIcon from "@/_icons/mark-and-measure-icon";
 import UndoIcon from "@/_icons/undo-icon";
 import CheckIcon from "@/_icons/check-icon";
+import PiecesIcon from "@/_icons/pieces-icon";
 import DeleteIcon from "@/_icons/delete-icon";
 import RotateToHorizontalIcon from "@/_icons/rotate-to-horizontal";
 import KeyboardArrowLeftIcon from "@/_icons/keyboard-arrow-left";
@@ -383,6 +384,13 @@ export default function Home() {
             title={t("project.guides.title")}
           >
             {t("project.guides.description")}
+          </Definition>
+
+          <Definition
+            icon={<PiecesIcon ariaLabel="" />}
+            title={t("project.pieces.title")}
+          >
+            {t("project.pieces.description")}
           </Definition>
         </dl>
 

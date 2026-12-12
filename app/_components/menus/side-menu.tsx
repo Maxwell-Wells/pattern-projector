@@ -24,6 +24,8 @@ import FabricMenu from "@/_components/fabric/fabric-menu";
 import GuidesMenu from "@/_components/fabric/guides-menu";
 import SizeIsolationIcon from "@/_icons/size-isolation-icon";
 import { ReactNode } from "react";
+import PiecesIcon from "@/_icons/pieces-icon";
+import PiecesPanel from "@/_components/pieces/pieces-panel";
 
 export default function SideMenu({
   menuStates,
@@ -64,6 +66,7 @@ export default function SideMenu({
   const l = useTranslations("LayerMenu");
   const f = useTranslations("FabricMenu");
   const gm = useTranslations("GuidesMenu");
+  const pc = useTranslations("Pieces");
 
   const numberOfLayers = Object.entries(layers).length;
   const disableStitchMenu =
@@ -105,6 +108,11 @@ export default function SideMenu({
       menu: SideMenuType.sizes,
       label: menuStates.sizes ? sz("hideMenu") : sz("showMenu"),
       icon: <SizeIsolationIcon ariaLabel="" />,
+    },
+    {
+      menu: SideMenuType.pieces,
+      label: menuStates.pieces ? pc("hide") : pc("show"),
+      icon: <PiecesIcon ariaLabel="" />,
     },
     {
       menu: SideMenuType.scale,
@@ -171,6 +179,7 @@ export default function SideMenu({
       {menuStates.fabric && <FabricMenu />}
       {menuStates.guides && <GuidesMenu />}
       {menuStates.sizes && sizeMenu}
+      {menuStates.pieces && <PiecesPanel />}
       {menuStates.layers && (
         <LayerMenu dispatchLayerAction={dispatchLayersAction} layers={layers} />
       )}

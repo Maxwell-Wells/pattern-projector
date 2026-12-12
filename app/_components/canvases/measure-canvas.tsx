@@ -139,6 +139,7 @@ export interface LineStatus {
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useAnnounce } from "@/_hooks/use-announcer";
+import { useOptionalPieces } from "@/_hooks/use-pieces";
 
 export default function MeasureCanvas({
   perspective,
@@ -233,6 +234,12 @@ export default function MeasureCanvas({
   const transformer = useTransformerContext();
   // Share the line tool lines so a grainline can be used by the fabric tools.
   useReportLines(lines, selectedLine);
+
+  // Share the lines with the piece layer (e.g. "use line as grainline").
+  const setPieceLineTool = useOptionalPieces()?.setLineTool;
+  useEffect(() => {
+    setPieceLineTool?.(lines, selectedLine);
+  }, [setPieceLineTool, lines, selectedLine]);
 
   const toolMode = mode !== "line";
   const toolActive = measuring && toolMode;

@@ -37,6 +37,7 @@ import { RestoreTransforms } from "@/_lib/geometry";
 import { LineActions, LineStatus } from "@/_components/canvases/measure-canvas";
 import StatusStrip from "@/_components/status-strip";
 import LockIcon from "@/_icons/lock-icon";
+import { useOptionalPieces } from "@/_hooks/use-pieces";
 
 const FEEDBACK_MS = 2500;
 
@@ -126,6 +127,8 @@ export default function TableControls({
   const [, setTick] = useState(0);
   const unlockArmedAt = useRef<number | null>(null);
   const { settings, bindings } = config;
+  // With a pattern piece selected, the piece controls nudge the piece.
+  const pieceSelected = useOptionalPieces()?.selected != null;
 
   // Clear stale feedback (a single timer, no animation).
   useEffect(() => {
@@ -159,6 +162,7 @@ export default function TableControls({
     const lines = lineActionsRef.current;
     const onOff = (on: boolean) => (on ? t("on") : t("off"));
     if (isNudge(action)) {
+      if (pieceSelected) return false;
       const large = action.startsWith("nudgeLarge");
       const amount =
         settings.nudgeAmount * (large ? settings.largeNudgeMultiplier : 1);

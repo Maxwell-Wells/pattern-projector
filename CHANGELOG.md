@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-key shortcuts and arrow keys no longer fire while typing in a field, using a menu or a dialog
 - Stepper +/- buttons can be used from the keyboard
 - Line menu buttons no longer lose keyboard focus after being pressed
+- Keyboard shortcuts no longer fire while typing in a text field
 
 ### Removed
 
@@ -93,6 +94,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Teaching mode: pen and highlighter drawn in pattern space, slides per file saved as a lesson, and a spotlight
 - Open DXF (including AAMA/ASTM D6673 pattern DXF) and HPGL/PLT files. They are drawn at true size as SVG with layers (cut line, sew line, grainline, notches, drill holes, internal, text). A CAD file panel lists the pieces (name, size, quantity) and shows which units were used. If a DXF doesn't state its units you are asked; HPGL assumes 40 plotter units per mm and can be changed.
 - `.dxf`, `.plt`, `.hpgl` and `.hpg` files can be opened from the file picker and the installed app
+- Pattern pieces: separate a page into pieces with a lasso/outline tool or by clicking inside a piece (auto-detect of the closed outline); pieces show the page's true lines and can be moved, rotated (with grain lock) and flipped on their own at true scale
+- Piece details: name, number, size, materials with cut quantity and pair/identical copies, cut on fold with fold line, grainline (2-point tool or a line-tool line), nap and notes, saved per file
+- Pieces given only by measurements: rectangles, strips (incl. bias), circles and full/half/quarter circle skirts (waist radius from the waist measurement)
+- Cutting list per material, with quantities, pairs and fold, and cut tracking per copy (hatched or ghosted when cut, progress such as 7/12, saved immediately)
+- Large on-fabric labels, emphasised full-length grainline with nap arrows and a distinct fold-line pattern; the grainline can't be hidden
+- Focus mode (F) with next/previous piece in cutting order (PageDown/N, PageUp/B) that brings the piece to the centre with its grain aligned
+- Shortcuts for the selected piece: X mark cut, U undo cut, [ ] rotate, Shift+H/Shift+V flip, G align grain, arrow keys nudge, Escape deselect
 
 ## [1.3.0] - 2025-06-25
 
