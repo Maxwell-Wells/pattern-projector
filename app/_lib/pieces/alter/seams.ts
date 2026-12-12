@@ -378,3 +378,50 @@ export function dismissFlag(piece: Piece, flagId: string): Piece {
     reviewFlags: (piece.reviewFlags ?? []).filter((f) => f.id !== flagId),
   };
 }
+
+export const seamPairsKey = (fileName: string) => `seamPairs:${fileName}`;
+
+export function serializePairs(pairs: SeamPair[]): string {
+  return JSON.stringify({ version: 1, pairs });
+}
+
+export function parsePairs(json: string | null): SeamPair[] {
+  if (!json) return [];
+  let raw: any;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    return [];
+  }
+  const ref = (r: any): SeamEdgeRef | null =>
+    r &&
+    typeof r.pieceId === "string" &&
+    typeof r.fromMark === "string" &&
+    typeof r.toMark === "string"
+      ? {
+          pieceId: r.pieceId,
+          fromMark: r.fromMark,
+          toMark: r.toMark,
+          backward: !!r.backward,
+        }
+      : null;
+  const out: SeamPair[] = [];
+  for (const p of Array.isArray(raw?.pairs) ? raw.pairs : []) {
+    const a = ref(p?.a);
+    const b = ref(p?.b);
+    if (!a || !b || typeof p.id !== "string") continue;
+    const n = (v: unknown) =>
+      typeof v === "number" && Number.isFinite(v) ? v : undefined;
+    out.push({
+      id: p.id,
+      name: typeof p.name === "string" ? p.name : "",
+      a,
+      b,
+      reverseB: typeof p.reverseB === "boolean" ? p.reverseB : null,
+      intent: p.intent === "ease" ? "ease" : "match",
+      easeMin: n(p.easeMin),
+      easeMax: n(p.easeMax),
+    });
+  }
+  return out;
+}

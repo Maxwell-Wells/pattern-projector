@@ -26,6 +26,7 @@ import {
   fitFontSize,
   foldDecoration,
   grainDecoration,
+  isGeometryAltered,
   isPieceFullyCut,
   labelPlacement,
   pieceMatrix,
@@ -39,6 +40,14 @@ import {
 } from "@/_lib/display-settings";
 import { CSS_PIXELS_PER_INCH, PDF_TO_CSS_UNITS } from "@/_lib/pixels-per-inch";
 import { labelLines, usePiecesT } from "./piece-text";
+import { AlterDecor, MarksDecor } from "./alter/alter-decor";
+
+/** Raster pieces show the printed page; altered or derived ones are drawn as vectors. */
+function usesRaster(piece: Piece): boolean {
+  return (
+    piece.source.kind === "raster" && !piece.derived && !isGeometryAltered(piece)
+  );
+}
 
 const SELECT_COLOR = "#9333ea";
 const MAX_PIECE_CANVAS_AREA = 4_000_000;
@@ -228,7 +237,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
         {cut && settings.cutStyle === "hatch" && (
           <path d={d} fill="url(#pieces-hatch)" fillRule="evenodd" />
         )}
-        {piece.source.kind === "shape" && (
+        {!usesRaster(piece) && (
           <path
             d={d}
             fill="none"
@@ -237,6 +246,14 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
             strokeWidth={2}
           />
         )}
+        <MarksDecor
+          piece={piece}
+          matrix={matrix}
+          stroke={stroke}
+          fill={fill}
+          ppi={ppi}
+        />
+        {isCurrent && <AlterDecor piece={piece} matrix={matrix} />}
         {isCurrent && (
           <path
             d={d}
@@ -377,7 +394,7 @@ export default function PiecesLayer({ theme }: { theme: Theme }) {
       style={{ width: 0, height: 0 }}
     >
       {items
-        .filter(({ piece }) => piece.source.kind === "raster")
+        .filter(({ piece }) => usesRaster(piece))
         .map(({ piece, matrix, isCurrent }) => (
           <RasterPiece
             key={piece.id}

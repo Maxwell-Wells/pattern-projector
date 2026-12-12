@@ -64,7 +64,14 @@ import {
 import { Line } from "@/_lib/interfaces/line";
 import { Point } from "@/_lib/point";
 
-export type PieceTool = "select" | "polygon" | "autodetect" | "grain" | "fold";
+export type PieceTool =
+  | "select"
+  | "polygon"
+  | "autodetect"
+  | "grain"
+  | "fold"
+  /** Pick points on the selected piece for an alteration (see use-alter-ui). */
+  | "pick";
 
 export interface PiecesContextType {
   fileName: string;
