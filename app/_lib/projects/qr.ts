@@ -165,8 +165,7 @@ function alignmentPositions(ver: number): number[] {
   if (ver === 1) return [];
   const num = Math.floor(ver / 7) + 2;
   const size = ver * 4 + 17;
-  const step =
-    ver === 32 ? 26 : Math.ceil((size - 13) / (num * 2 - 2)) * 2;
+  const step = ver === 32 ? 26 : Math.ceil((size - 13) / (num * 2 - 2)) * 2;
   const result = [6];
   for (let pos = size - 7; result.length < num; pos -= step)
     result.splice(1, 0, pos);

@@ -148,6 +148,8 @@ export interface Piece {
   grainline: PtLine | null;
   nap: Nap;
   notes: string;
+  /** Set on a temporary single-piece re-cut copy (AFT-03); id of the source piece. */
+  recutOf?: string;
 
   /** Creation time, ms since epoch. */
   createdAt: number;

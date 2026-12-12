@@ -260,7 +260,7 @@ export function parseProject(raw: any): Project | null {
     typeof raw.activeFileId === "string" &&
     files.some((f: ProjectFile) => f.id === raw.activeFileId)
       ? raw.activeFileId
-      : (files[0]?.id ?? null);
+      : files[0]?.id ?? null;
   const labels: Record<string, PieceLabelSpec> = {};
   if (raw.pieceLabels && typeof raw.pieceLabels === "object") {
     for (const k of Object.keys(raw.pieceLabels)) {
@@ -491,12 +491,15 @@ export function diffVersions(
     if (JSON.stringify(p.grainline) !== JSON.stringify(q.grainline))
       what.push("grainline");
     if (
-      JSON.stringify(p.cuts.map((c) => [c.material, c.quantity, c.mirrorRule])) !==
+      JSON.stringify(
+        p.cuts.map((c) => [c.material, c.quantity, c.mirrorRule]),
+      ) !==
       JSON.stringify(q.cuts.map((c) => [c.material, c.quantity, c.mirrorRule]))
     )
       what.push("cuts");
     if (p.onFold !== q.onFold || p.nap !== q.nap) what.push("fold/nap");
-    if (what.length) diff.changed.push({ name: q.name || q.number || id, what });
+    if (what.length)
+      diff.changed.push({ name: q.name || q.number || id, what });
   }
   return diff;
 }
@@ -573,7 +576,10 @@ export function addNote(
   return { ...project, notes: [...project.notes, note], updatedAt: now };
 }
 
-export function notesForPiece(project: Project, pieceId: string): ProjectNote[] {
+export function notesForPiece(
+  project: Project,
+  pieceId: string,
+): ProjectNote[] {
   return project.notes.filter(
     (n) => n.scope.kind !== "project" && n.scope.pieceId === pieceId,
   );

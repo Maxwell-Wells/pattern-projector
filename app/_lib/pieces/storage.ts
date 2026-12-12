@@ -242,6 +242,7 @@ export function sanitizePiece(v: any): Piece | null {
     grainline: line(v.grainline),
     nap: oneOf(v.nap, Object.values(Nap), Nap.Any),
     notes: str(v.notes),
+    ...(typeof v.recutOf === "string" ? { recutOf: v.recutOf } : {}),
     createdAt: num(v.createdAt, 0),
   };
 }
