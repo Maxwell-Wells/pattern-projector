@@ -28,3 +28,84 @@
 .annotationLayer a {
   display: none !important;
 }
+
+/* ---- Accessibility (ACC-04 / ACC-05) ---- */
+
+/* Visible focus ring for keyboard users. Only shows for keyboard focus
+   (:focus-visible), so mouse and touch use is unchanged. */
+:focus-visible:not([tabindex="-1"]) {
+  outline: 3px solid #1d4ed8 !important;
+  outline-offset: 2px !important;
+}
+.dark :focus-visible:not([tabindex="-1"]) {
+  outline-color: #93c5fd !important;
+}
+/* Menu items are focused programmatically (tabindex -1) but still need a ring */
+[role^="menuitem"]:focus-visible {
+  outline: 3px solid #1d4ed8 !important;
+  outline-offset: -3px !important;
+}
+.dark [role^="menuitem"]:focus-visible {
+  outline-color: #93c5fd !important;
+}
+
+/* No transitions or animations when the OS asks for reduced motion, or the
+   user turns on "Reduce motion" in the accessibility settings. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Larger touch targets (at least 56 px) */
+html.large-targets .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+}
+html.large-targets .side-menu-rail {
+  width: 5rem;
+}
+html.large-targets .line-menu {
+  margin-left: 1rem;
+}
+html.large-targets .stepper-btn,
+html.large-targets .stepper-input {
+  height: 3.5rem;
+}
+html.large-targets .stepper-btn {
+  min-width: 3.5rem;
+}
+html.large-targets [role^="menuitem"] {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+html.large-targets .layer-checkbox,
+html.large-targets .a11y-checkbox,
+html.large-targets [role^="menuitem"] input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Hovering PDF text pops up a large white label. In reduce-motion mode this
+   is turned off so moving the mouse across a dark projection never flashes. */
+html.reduce-motion .pdf-hover-text:hover {
+  opacity: 0 !important;
+}

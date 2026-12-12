@@ -26,6 +26,9 @@ import { useKeyDown } from "@/_hooks/use-key-down";
 import { useKeyUp } from "@/_hooks/use-key-up";
 import { CM } from "@/_lib/unit";
 import { MenuStates } from "@/_lib/menu-states";
+import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
+import { useAnnounce } from "@/_hooks/use-announcer";
 
 export default function MeasureCanvas({
   perspective,
@@ -40,6 +43,8 @@ export default function MeasureCanvas({
   magnifying,
   menusHidden,
   menuStates,
+  lineMenuContainer,
+  lineMenuHidden = false,
   children,
 }: {
   perspective: Matrix;
@@ -54,8 +59,15 @@ export default function MeasureCanvas({
   magnifying: boolean;
   menusHidden: boolean;
   menuStates: MenuStates;
+  /** Where to render the line menu, so it comes after the header in tab order. */
+  lineMenuContainer?: HTMLElement | null;
+  lineMenuHidden?: boolean;
   children: React.ReactNode;
 }) {
+  const a = useTranslations("Accessibility");
+  const announce = useAnnounce();
+  // True while the user is drawing a brand new line (not editing an end).
+  const drawingNewLine = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragOffset = useRef<Point | null>(null);
 
@@ -125,6 +137,7 @@ export default function MeasureCanvas({
     const pattern = transformPoint(client, inverse(patternToClient));
     setLines([...lines, [pattern, pattern]]);
     setSelectedLine(lines.length);
+    drawingNewLine.current = true;
     dragOffset.current = {
       x: 0,
       y: 0,
@@ -193,11 +206,24 @@ export default function MeasureCanvas({
     }
     patternLine[1] = patternFinal;
     setLines(lines.toSpliced(selectedLine, 1, patternLine));
+    if (drawingNewLine.current) {
+      drawingNewLine.current = false;
+      announce(
+        a("lineAdded", {
+          measurement: measurementsString(
+            transformLine(patternLine, transform),
+            unitOfMeasure,
+          ),
+          count: lines.length,
+        }),
+      );
+    }
   };
 
   function handleDeleteLine() {
     if (selectedLine >= 0) {
       setLines(lines.toSpliced(selectedLine, 1));
+      announce(a("lineDeleted", { count: lines.length - 1 }));
       if (selectedLine == 0) {
         setSelectedLine(lines.length - 2);
       } else {
@@ -306,19 +332,28 @@ export default function MeasureCanvas({
           className={`absolute top-0 inset-0 w-full h-full pointer-events-none`}
         ></canvas>
       </div>
-      <LineMenu
-        selectedLine={selectedLine}
-        setSelectedLine={setSelectedLine}
-        lines={lines}
-        setLines={setLines}
-        handleDeleteLine={handleDeleteLine}
-        gridCenter={gridCenter}
-        setMeasuring={setMeasuring}
-        menusHidden={menusHidden}
-        menuStates={menuStates}
-      />
+      {renderLineMenu(
+        <LineMenu
+          hidden={lineMenuHidden}
+          selectedLine={selectedLine}
+          setSelectedLine={setSelectedLine}
+          lines={lines}
+          setLines={setLines}
+          handleDeleteLine={handleDeleteLine}
+          gridCenter={gridCenter}
+          setMeasuring={setMeasuring}
+          menusHidden={menusHidden}
+          menuStates={menuStates}
+        />,
+      )}
     </div>
   );
+
+  function renderLineMenu(menu: React.ReactElement) {
+    return lineMenuContainer
+      ? createPortal(menu as React.ReactNode as never, lineMenuContainer)
+      : menu;
+  }
 }
 function measurementsString(line: Line, unitOfMeasure: string): string {
   let a = -angleDeg(line);

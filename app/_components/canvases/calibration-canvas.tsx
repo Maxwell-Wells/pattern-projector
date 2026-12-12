@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React, {
   Dispatch,
   SetStateAction,
@@ -50,6 +51,7 @@ export default function CalibrationCanvas({
   setCorners: Dispatch<SetStateAction<Set<number>>>;
   fullScreenHandle: FullScreenHandle;
 }) {
+  const a = useTranslations("Accessibility");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hoverCorners, setHoverCorners] = useState<Set<number>>(new Set());
   const [dragPoint, setDragPoint] = useState<Point | null>(null);
@@ -160,6 +162,11 @@ export default function CalibrationCanvas({
 
   const handleKeyDown = useCallback(
     function (e: React.KeyboardEvent) {
+      if ((e.key === "Enter" || e.key === " ") && corners.size === 0) {
+        // Keyboard users: take corner control back after Escape released it.
+        e.preventDefault();
+        setCorners(new Set([0]));
+      }
       if (e.code === "Escape") {
         if (corners.size) {
           if (e.target instanceof HTMLElement) {
@@ -182,6 +189,13 @@ export default function CalibrationCanvas({
       }
     },
     [KeyCode.Tab],
+    // Tab cycles corners only while a corner is selected and focus is on the
+    // grid (or nowhere). After Escape, Tab moves through the controls as usual,
+    // so keyboard users are never trapped.
+    () =>
+      corners.size > 0 &&
+      (document.activeElement === document.body ||
+        document.activeElement === canvasRef.current),
   );
 
   useProgArrowKeyPoints(
@@ -248,6 +262,8 @@ export default function CalibrationCanvas({
     <canvas
       tabIndex={0}
       ref={canvasRef}
+      role="application"
+      aria-label={a("calibrationGridLabel")}
       className={`${className} outline-none`}
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}

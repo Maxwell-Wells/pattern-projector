@@ -24,7 +24,7 @@ export default function TroubleshootingButton({
       >
         {t("notMatching")}
       </Button>
-      <Modal open={troubleshooting}>
+      <Modal open={troubleshooting} onClose={() => setTroubleshooting(false)}>
         <ModalTitle>{t("title")}</ModalTitle>
         <ModalSubtitle>{t("dragCorners.title")}</ModalSubtitle>
         <div className="aspect-w-16 aspect-h-9 m-4">

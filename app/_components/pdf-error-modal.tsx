@@ -25,7 +25,7 @@ export default function PdfErrorModal({
     return `mailto:${email}?subject=${encodeURI(subject)}&body=${encodeURI(body)}`;
   }
   return (
-    <Modal open={open}>
+    <Modal open={open} onClose={() => onClose()}>
       <div className="sm:flex sm:items-start">
         <div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
           <ModalContent>

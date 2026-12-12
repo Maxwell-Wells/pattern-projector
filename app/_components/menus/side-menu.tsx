@@ -54,37 +54,50 @@ export default function SideMenu({
   const disableStitchMenu =
     pageCount === 0 || file?.name.toLocaleUpperCase().endsWith(".SVG");
 
-  return (
-    <menu className="pointer-events-auto flex w-fit">
-      {/* reverse so the tooltips show on top */}
-      <menu className="w-16 flex flex-col-reverse justify-end gap-2 p-2 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 border-b border-r dark:border-gray-700 transition-all duration-500">
-        <Tooltip description={menuStates.scale ? sc("hide") : sc("show")}>
-          <IconButton
-            active={menuStates.scale}
-            onClick={() =>
-              setMenuStates(
-                toggleSideMenuStates(menuStates, SideMenuType.scale),
-              )
-            }
-          >
-            <TuneIcon ariaLabel={menuStates.scale ? sc("hide") : sc("show")} />
-          </IconButton>
-        </Tooltip>
+  const scaleLabel = menuStates.scale ? sc("hide") : sc("show");
+  const layersLabel =
+    numberOfLayers > 0
+      ? menuStates.layers
+        ? l("layersOff")
+        : l("layersOn")
+      : l("noLayers");
+  const stitchLabel = menuStates.stitch
+    ? h("stitchMenuHide")
+    : disableStitchMenu
+      ? h("stitchMenuDisabled")
+      : h("stitchMenuShow");
 
+  return (
+    <div className="pointer-events-auto flex w-fit">
+      {/* Top-to-bottom in DOM order so the tab order matches what is seen */}
+      <div className="side-menu-rail w-16 flex flex-col justify-start gap-2 p-2 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 border-b border-r dark:border-gray-700 transition-all duration-500">
         <Tooltip
           // to make button underneath clickable
           className="pointer-events-none"
-          description={
-            numberOfLayers > 0
-              ? menuStates.layers
-                ? l("layersOff")
-                : l("layersOn")
-              : l("noLayers")
-          }
+          description={stitchLabel}
         >
           <IconButton
             className="pointer-events-auto"
+            active={menuStates.stitch}
+            disabled={disableStitchMenu}
+            ariaLabel={stitchLabel}
+            aria-expanded={menuStates.stitch}
+            onClick={() =>
+              setMenuStates(
+                toggleSideMenuStates(menuStates, SideMenuType.stitch),
+              )
+            }
+          >
+            <FlexWrapIcon ariaLabel="" />
+          </IconButton>
+        </Tooltip>
+
+        <Tooltip className="pointer-events-none" description={layersLabel}>
+          <IconButton
+            className="pointer-events-auto"
             active={menuStates.layers}
+            ariaLabel={layersLabel}
+            aria-expanded={menuStates.layers}
             onClick={() =>
               setMenuStates(
                 toggleSideMenuStates(menuStates, SideMenuType.layers),
@@ -92,38 +105,26 @@ export default function SideMenu({
             }
             disabled={numberOfLayers === 0}
           >
-            <LayersIcon ariaLabel="layers" />
+            <LayersIcon ariaLabel="" />
           </IconButton>
         </Tooltip>
 
-        <Tooltip
-          className="pointer-events-none"
-          description={
-            menuStates.stitch
-              ? h("stitchMenuHide")
-              : disableStitchMenu
-                ? h("stitchMenuDisabled")
-                : h("stitchMenuShow")
-          }
-        >
+        <Tooltip className="pointer-events-none" description={scaleLabel}>
           <IconButton
             className="pointer-events-auto"
-            active={menuStates.stitch}
-            disabled={disableStitchMenu}
+            active={menuStates.scale}
+            ariaLabel={scaleLabel}
+            aria-expanded={menuStates.scale}
             onClick={() =>
               setMenuStates(
-                toggleSideMenuStates(menuStates, SideMenuType.stitch),
+                toggleSideMenuStates(menuStates, SideMenuType.scale),
               )
             }
           >
-            <FlexWrapIcon
-              ariaLabel={
-                menuStates.stitch ? h("stitchMenuHide") : h("stitchMenuShow")
-              }
-            />
+            <TuneIcon ariaLabel="" />
           </IconButton>
         </Tooltip>
-      </menu>
+      </div>
 
       {menuStates.stitch && (
         <StitchMenu
@@ -145,6 +146,6 @@ export default function SideMenu({
       {menuStates.layers && (
         <LayerMenu dispatchLayerAction={dispatchLayersAction} layers={layers} />
       )}
-    </menu>
+    </div>
   );
 }

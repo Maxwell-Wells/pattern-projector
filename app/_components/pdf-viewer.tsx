@@ -121,7 +121,7 @@ export default function PdfViewer({
   }
 
   const customTextRenderer = useCallback(({ str }: { str: string }) => {
-    return `<span class="opacity-0 hover:opacity-100 hover:text-6xl" style="background-color: #FFF; color: #000;">${str}</span>`;
+    return `<span class="pdf-hover-text opacity-0 hover:opacity-100 hover:text-6xl" style="background-color: #FFF; color: #000;">${str}</span>`;
   }, []);
 
   useEffect(() => {

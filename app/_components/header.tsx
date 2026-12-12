@@ -33,7 +33,8 @@ import {
 } from "@/_lib/display-settings";
 import { CM, IN } from "@/_lib/unit";
 import RecenterIcon from "@/_icons/recenter-icon";
-import { getCalibrationCenterPoint } from "@/_lib/geometry";
+import { Point } from "@/_lib/point";
+import AccessibilityIcon from "@/_icons/accessibility-icon";
 import { visible } from "@/_components/theme/css-functions";
 import { IconButton } from "@/_components/buttons/icon-button";
 import { DropdownCheckboxIconButton } from "@/_components/buttons/dropdown-checkbox-icon-button";
@@ -108,6 +109,9 @@ export default function Header({
   setMailOpen,
   invalidCalibration,
   file,
+  workingCenter,
+  accessibilityOpen,
+  setAccessibilityOpen,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -147,12 +151,17 @@ export default function Header({
   setMailOpen: Dispatch<SetStateAction<boolean>>;
   invalidCalibration: boolean;
   file: File | null;
+  /** Table centre, or reach-zone centre in limited-reach mode */
+  workingCenter: Point;
+  accessibilityOpen: boolean;
+  setAccessibilityOpen: (open: boolean) => void;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
   const transformer = useTransformerContext();
   const t = useTranslations("Header");
+  const a = useTranslations("Accessibility");
 
   const fileInputClassNames = useMemo(() => {
     if (!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING) {
@@ -206,30 +215,19 @@ export default function Header({
   }
 
   const handleRotate90 = () => {
-    transformer.rotate(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-      90,
-    );
+    transformer.rotate(workingCenter, 90);
   };
 
   const handleFlipHorizontal = () => {
-    transformer.flipHorizontal(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-    );
+    transformer.flipHorizontal(workingCenter);
   };
 
   const handleFlipVertical = () => {
-    transformer.flipVertical(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-    );
+    transformer.flipVertical(workingCenter);
   };
 
   const handleRecenter = () => {
-    transformer.recenter(
-      getCalibrationCenterPoint(width, height, unitOfMeasure),
-      layoutWidth,
-      layoutHeight,
-    );
+    transformer.recenter(workingCenter, layoutWidth, layoutHeight);
   };
 
   const handleOpenMail = () => {
@@ -345,7 +343,10 @@ export default function Header({
 
   return (
     <>
-      <Modal open={calibrationAlert.length > 0}>
+      <Modal
+        open={calibrationAlert.length > 0}
+        onClose={() => setCalibrationAlert("")}
+      >
         <ModalTitle>{t("calibrationAlertTitle")}</ModalTitle>
         <ModalText>{calibrationAlert}</ModalText>
         <ModalActions>
@@ -382,7 +383,7 @@ export default function Header({
         </ModalActions>
       </Modal>
       <header
-        className={`relative z-10 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 w-full border-b dark:border-gray-700 transition-all duration-500 h-16 flex items-center ${menuStates.nav ? "translate-y-0" : "-translate-y-16"}`}
+        className={`${menuStates.nav ? "visible" : "invisible"} relative z-10 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 w-full border-b dark:border-gray-700 transition-all duration-500 h-16 flex items-center ${menuStates.nav ? "translate-y-0" : "-translate-y-16"}`}
       >
         <nav
           className="mx-auto flex max-w-7xl items-center justify-between p-2 lg:px-8 w-full"
@@ -396,11 +397,18 @@ export default function Header({
               }
               visible={fullScreenTooltipVisible}
             >
-              <IconButton onClick={() => toggleFullScreen(fullScreenHandle)}>
+              <IconButton
+                onClick={() => toggleFullScreen(fullScreenHandle)}
+                ariaLabel={
+                  fullScreenHandle.active
+                    ? t("fullscreenExit")
+                    : t("fullscreen")
+                }
+              >
                 {fullScreenHandle.active ? (
-                  <FullScreenIcon ariaLabel={t("fullscreen")} />
+                  <FullScreenIcon ariaLabel="" />
                 ) : (
-                  <FullSceenExitIcon ariaLabel={t("fullscreenExit")} />
+                  <FullSceenExitIcon ariaLabel="" />
                 )}
               </IconButton>
             </Tooltip>
@@ -411,12 +419,15 @@ export default function Header({
               <IconButton
                 className={`!p-1 border-2 border-black dark:border-white`}
                 onClick={() => setMenuStates({ ...menuStates, nav: false })}
+                ariaLabel={t("menuHide")}
+                aria-expanded={true}
               >
-                <ExpandLessIcon ariaLabel={t("menuHide")} />
+                <ExpandLessIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("invertColor")}>
               <IconButton
+                ariaLabel={`${t("invertColor")}: ${displaySettings.theme}`}
                 onClick={() => {
                   const currentIdx = themes().indexOf(displaySettings.theme);
                   const theme = themes()[(currentIdx + 1) % themes().length];
@@ -429,10 +440,10 @@ export default function Header({
                 {isDarkTheme(displaySettings.theme) ? (
                   <InvertColorIcon
                     fill={strokeColor(displaySettings.theme)}
-                    ariaLabel={t("invertColor")}
+                    ariaLabel=""
                   />
                 ) : (
-                  <InvertColorOffIcon ariaLabel={t("invertColorOff")} />
+                  <InvertColorOffIcon ariaLabel="" />
                 )}
               </IconButton>
             </Tooltip>
@@ -475,6 +486,7 @@ export default function Header({
                 handleChange={handleWidthChange}
                 id="width"
                 label={t("width")}
+                ariaLabel={`${a("gridWidth")} (${unitOfMeasure.toLocaleLowerCase()})`}
                 labelRight={unitOfMeasure.toLocaleLowerCase()}
                 name="width"
                 value={widthInput}
@@ -487,6 +499,7 @@ export default function Header({
                 handleChange={handleHeightChange}
                 id="height"
                 label={t("height")}
+                ariaLabel={`${a("gridHeight")} (${unitOfMeasure.toLocaleLowerCase()})`}
                 labelRight={unitOfMeasure.toLocaleLowerCase()}
                 name="height"
                 value={heightInput}
@@ -497,6 +510,7 @@ export default function Header({
                 handleChange={(e) => setUnitOfMeasure(e.target.value)}
                 id="unit_of_measure"
                 name="unit_of_measure"
+                ariaLabel={a("unitOfMeasure")}
                 value={unitOfMeasure}
                 options={[
                   { value: IN, label: "in" },
@@ -508,8 +522,9 @@ export default function Header({
               <IconButton
                 className={`${visible(isCalibrating)}`}
                 onClick={handleResetCalibration}
+                ariaLabel={t("delete")}
               >
-                <DeleteIcon ariaLabel={t("delete")} />
+                <DeleteIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip
@@ -520,12 +535,10 @@ export default function Header({
               <IconButton
                 className={`${visible(isCalibrating)}`}
                 onClick={() => setShowingMovePad(!showingMovePad)}
+                ariaLabel={t("showMovement")}
+                ariaPressed={showingMovePad}
               >
-                <MoveIcon
-                  ariaLabel={
-                    showingMovePad ? t("hideMovement") : t("showMovement")
-                  }
-                />
+                <MoveIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
           </div>
@@ -534,66 +547,76 @@ export default function Header({
               <IconButton
                 onClick={handleFlipHorizontal}
                 disabled={zoomedOut || magnifying}
+                ariaLabel={t("flipHorizontal")}
               >
-                <FlipVerticalIcon ariaLabel={t("flipHorizontal")} />
+                <FlipVerticalIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("flipVertical")}>
               <IconButton
                 onClick={handleFlipVertical}
                 disabled={zoomedOut || magnifying}
+                ariaLabel={t("flipVertical")}
               >
-                <FlipHorizontalIcon ariaLabel={t("flipVertical")} />
+                <FlipHorizontalIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("rotate90")}>
               <IconButton
                 onClick={handleRotate90}
                 disabled={zoomedOut || magnifying}
+                ariaLabel={t("rotate90")}
               >
-                <Rotate90DegreesCWIcon ariaLabel={t("rotate90")} />
+                <Rotate90DegreesCWIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("recenter")}>
               <IconButton
                 disabled={zoomedOut || magnifying}
+                ariaLabel={t("recenter")}
                 onClick={() => {
                   transformer.reset();
                   transformer.recenter(
-                    getCalibrationCenterPoint(width, height, unitOfMeasure),
+                    workingCenter,
                     layoutWidth,
                     layoutHeight,
                   );
                 }}
               >
-                <RecenterIcon ariaLabel={t("recenter")} />
+                <RecenterIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("magnify")}>
               <IconButton
                 onClick={() => setMagnifying(!magnifying)}
                 active={magnifying}
+                ariaLabel={t("magnify")}
+                ariaPressed={magnifying}
                 disabled={zoomedOut}
               >
-                <ZoomInIcon ariaLabel={t("magnify")} />
+                <ZoomInIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("zoomOut")}>
               <IconButton
                 onClick={() => setZoomedOut(!zoomedOut)}
                 active={zoomedOut}
+                ariaLabel={t("zoomOut")}
+                ariaPressed={zoomedOut}
                 disabled={magnifying}
               >
-                <ZoomOutIcon ariaLabel={t("zoomOut")} />
+                <ZoomOutIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("measure")}>
               <IconButton
                 onClick={() => setMeasuring(!measuring)}
                 active={measuring}
+                ariaLabel={t("measure")}
+                ariaPressed={measuring}
                 disabled={magnifying}
               >
-                <MarkAndMeasureIcon ariaLabel={t("measure")} />
+                <MarkAndMeasureIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
           </div>
@@ -630,16 +653,28 @@ export default function Header({
               {isCalibrating ? t("project") : t("calibrate")}
             </Button>
             <Tooltip description={t("info")} className={visible(isCalibrating)}>
-              <IconButton href="/">
-                <InfoIcon ariaLabel={t("info")} />
+              <IconButton href="/" ariaLabel={t("info")}>
+                <InfoIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("mail")} className={visible(isCalibrating)}>
               <IconButton
                 onClick={() => handleOpenMail()}
                 active={!mailRead.current}
+                ariaLabel={t("mail")}
+                aria-haspopup="dialog"
               >
-                <MailIcon ariaLabel={t("mail")} />
+                <MailIcon ariaLabel="" />
+              </IconButton>
+            </Tooltip>
+            <Tooltip description={a("settings")}>
+              <IconButton
+                onClick={() => setAccessibilityOpen(true)}
+                ariaLabel={a("settings")}
+                aria-haspopup="dialog"
+                aria-expanded={accessibilityOpen}
+              >
+                <AccessibilityIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
           </div>

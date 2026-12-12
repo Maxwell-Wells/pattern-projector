@@ -25,7 +25,7 @@ export default function MailModal({
 
   return (
     <>
-      <Modal open={open}>
+      <Modal open={open} onClose={() => setOpen(false)}>
         <ModalTitle>{t("title")}</ModalTitle>
         <ModalContent>
           <ModalText>

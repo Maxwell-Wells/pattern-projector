@@ -393,3 +393,28 @@ function drawFlippedPattern(cs: CanvasState) {
   }
   ctx.restore();
 }
+
+/**
+ * Faint dashed outline of the reachable working zone (ACC-03), drawn in the
+ * theme's stroke colour. `zone` is in calibration-grid units and
+ * `perspective` maps grid units to screen pixels.
+ */
+export function drawReachZone(
+  ctx: CanvasRenderingContext2D,
+  perspective: Matrix,
+  zone: { x: number; y: number; width: number; height: number },
+  color: string,
+) {
+  const corners = transformPoints(
+    translatePoints(rectCorners(zone.width, zone.height), zone.x, zone.y),
+    perspective,
+  );
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.4;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([12, 12]);
+  drawPolygon(ctx, corners);
+  ctx.stroke();
+  ctx.restore();
+}

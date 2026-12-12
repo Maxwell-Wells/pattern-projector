@@ -16,15 +16,18 @@ export default function SvgDpiModal({
   open,
   suggestedDpi,
   onChoose,
+  onClose,
 }: {
   open: boolean;
   suggestedDpi: number;
   onChoose: (dpi: number) => void;
+  /** Escape: keep the suggested DPI for now without saving it. */
+  onClose?: () => void;
 }) {
   const t = useTranslations("SvgDpiModal");
 
   return (
-    <Modal open={open}>
+    <Modal open={open} onClose={onClose}>
       <ModalContent>
         <ModalTitle>{t("title")}</ModalTitle>
         <ModalText>{t("description")}</ModalText>

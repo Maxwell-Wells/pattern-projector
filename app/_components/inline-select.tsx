@@ -17,6 +17,7 @@ export default function InlineSelect({
   name,
   value,
   options,
+  ariaLabel,
 }: {
   className?: string;
   handleChange: (e: ChangeEvent<HTMLSelectElement>) => void;
@@ -25,6 +26,8 @@ export default function InlineSelect({
   name: string;
   value: string;
   options: SelectOption[];
+  /** Accessible name when there is no visible label. */
+  ariaLabel?: string;
 }) {
   return (
     <div className={className + " flex flex-col justify-center items-center"}>
@@ -32,6 +35,7 @@ export default function InlineSelect({
         className="h-11 py-2.5 px-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-black dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-800 dark:focus:border-blue-800"
         id={id}
         name={name}
+        aria-label={ariaLabel}
         onChange={(e: ChangeEvent<HTMLSelectElement>) => handleChange(e)}
         required
         value={value}

@@ -22,7 +22,7 @@ export default function ScaleMenu({
   const t = useTranslations("ScaleMenu");
 
   return (
-    <menu className={`${sideMenuStyles}`}>
+    <div className={`${sideMenuStyles}`}>
       <StepperInput
         inputClassName="w-20"
         handleChange={(e) =>
@@ -58,6 +58,6 @@ export default function ScaleMenu({
           />
         </div>
       )}
-    </menu>
+    </div>
   );
 }

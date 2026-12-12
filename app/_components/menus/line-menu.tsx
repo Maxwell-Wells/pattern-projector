@@ -19,6 +19,37 @@ import ShiftIcon from "@/_icons/shift-icon";
 import { subtract } from "@/_lib/point";
 import { MenuStates, sideMenuOpen } from "@/_lib/menu-states";
 
+/**
+ * One line-menu button. Defined at module level (not inside LineMenu) so it
+ * is not re-mounted on every render, which would drop keyboard focus.
+ */
+function Action({
+  description,
+  Icon,
+  onClick,
+  setMeasuring,
+}: {
+  description: string;
+  Icon: (props: { ariaLabel: string }) => JSX.Element;
+  onClick: () => void;
+  setMeasuring: Dispatch<SetStateAction<boolean>>;
+}) {
+  return (
+    <Tooltip description={description}>
+      <IconButton
+        border={true}
+        ariaLabel={description}
+        onClick={() => {
+          onClick();
+          setMeasuring(false);
+        }}
+      >
+        <Icon ariaLabel="" />
+      </IconButton>
+    </Tooltip>
+  );
+}
+
 export default function LineMenu({
   selectedLine,
   setSelectedLine,
@@ -29,6 +60,7 @@ export default function LineMenu({
   setMeasuring,
   menusHidden,
   menuStates,
+  hidden = false,
 }: {
   selectedLine: number;
   setSelectedLine: Dispatch<SetStateAction<number>>;
@@ -39,6 +71,8 @@ export default function LineMenu({
   setMeasuring: Dispatch<SetStateAction<boolean>>;
   menusHidden: boolean;
   menuStates: MenuStates;
+  /** Hide regardless of selection, e.g. while calibrating. */
+  hidden?: boolean;
 }) {
   const t = useTranslations("MeasureCanvas");
   const transformer = useTransformerContext();
@@ -51,30 +85,6 @@ export default function LineMenu({
     return transformLine(lines[i], transform);
   }
 
-  function Action({
-    description,
-    Icon,
-    onClick,
-  }: {
-    description: string;
-    Icon: (props: { ariaLabel: string }) => JSX.Element;
-    onClick: () => void;
-  }) {
-    return (
-      <Tooltip description={description}>
-        <IconButton
-          border={true}
-          onClick={() => {
-            onClick();
-            setMeasuring(false);
-          }}
-        >
-          <Icon ariaLabel={description} />
-        </IconButton>
-      </Tooltip>
-    );
-  }
-
   const grainLine: Line = [
     gridCenter,
     { x: gridCenter.x + 1, y: gridCenter.y },
@@ -82,19 +92,23 @@ export default function LineMenu({
 
   return (
     // center menu items horizontally
-    <menu
-      className={`absolute justify-center items-center ${sideMenuOpen(menuStates) ? "left-80" : "left-16"} top-16 flex gap-2 p-2 ${visible(selectedLine >= 0 && !menusHidden)}`}
+    <div
+      role="toolbar"
+      aria-label={t("lineMenu")}
+      className={`line-menu absolute justify-center items-center ${sideMenuOpen(menuStates) ? "left-80" : "left-16"} top-16 flex gap-2 p-2 ${visible(selectedLine >= 0 && !menusHidden && !hidden)}`}
     >
       <div className="flex flex-col items-center">
         <span>{lines.length}</span>
         <span>{lines.length === 1 ? t("line") : t("lines")}</span>
       </div>
       <Action
+        setMeasuring={setMeasuring}
         description={t("deleteLine")}
         Icon={DeleteIcon}
         onClick={handleDeleteLine}
       />
       <Action
+        setMeasuring={setMeasuring}
         description={t("rotateToHorizontal")}
         Icon={RotateToHorizontalIcon}
         onClick={() => {
@@ -104,6 +118,7 @@ export default function LineMenu({
         }}
       />
       <Action
+        setMeasuring={setMeasuring}
         description={t("rotateAndCenterPrevious")}
         Icon={KeyboardArrowLeftIcon}
         onClick={() => {
@@ -116,6 +131,7 @@ export default function LineMenu({
         }}
       />
       <Action
+        setMeasuring={setMeasuring}
         description={t("rotateAndCenterNext")}
         Icon={KeyboardArrowRightIcon}
         onClick={() => {
@@ -128,6 +144,7 @@ export default function LineMenu({
         }}
       />
       <Action
+        setMeasuring={setMeasuring}
         description={t("flipAlong")}
         Icon={FlipHorizontalIcon}
         onClick={() => {
@@ -137,6 +154,7 @@ export default function LineMenu({
         }}
       />
       <Action
+        setMeasuring={setMeasuring}
         description={t("translate")}
         Icon={ShiftIcon}
         onClick={() => {
@@ -150,6 +168,6 @@ export default function LineMenu({
           }
         }}
       />
-    </menu>
+    </div>
   );
 }
