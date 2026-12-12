@@ -67,6 +67,8 @@ import MailIcon from "@/_icons/mail-icon";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import { acceptedMimeTypes } from "@/_lib/is-valid-file";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import { useRemoteHost } from "@/_components/remote/remote-host";
+import RemoteIcon from "@/_icons/remote-icon";
 
 export default function Header({
   isCalibrating,
@@ -151,6 +153,7 @@ export default function Header({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
   const t = useTranslations("Header");
+  const remote = useRemoteHost();
 
   const fileInputClassNames = useMemo(() => {
     if (!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING) {
@@ -415,6 +418,13 @@ export default function Header({
                 ) : (
                   <InvertColorOffIcon ariaLabel={t("invertColorOff")} />
                 )}
+              </IconButton>
+            </Tooltip>
+            <Tooltip
+              description={`${t("connectRemote")}${remote.peers > 0 ? ` (${remote.peers})` : ""}`}
+            >
+              <IconButton onClick={remote.openModal} active={remote.peers > 0}>
+                <RemoteIcon ariaLabel={t("connectRemote")} />
               </IconButton>
             </Tooltip>
             {!isCalibrating && (

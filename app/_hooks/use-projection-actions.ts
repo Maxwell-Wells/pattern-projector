@@ -24,7 +24,8 @@ export function useProjectionActions({
   const transformer = useTransformerContext();
 
   return useMemo(() => {
-    const center = () => getCalibrationCenterPoint(width, height, unitOfMeasure);
+    const center = () =>
+      getCalibrationCenterPoint(width, height, unitOfMeasure);
     return {
       rotate90: () => transformer.rotate(center(), 90),
       flipHorizontal: () => transformer.flipHorizontal(center()),

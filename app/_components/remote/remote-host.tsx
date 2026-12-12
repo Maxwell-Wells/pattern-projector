@@ -140,7 +140,8 @@ export default function RemoteHostProvider({
   const thumbSeq = useRef(0);
   const lastThumbData = useRef("");
 
-  const gridOn = displaySettings.overlay.grid && !displaySettings.overlay.disabled;
+  const gridOn =
+    displaySettings.overlay.grid && !displaySettings.overlay.disabled;
   const state: RemoteState = useMemo(
     () => ({
       fileName,
@@ -203,17 +204,26 @@ export default function RemoteHostProvider({
     [],
   );
 
-  const sendState = useCallback((link?: RemoteLink) => {
-    const msg = stateMessage(live.current.state);
-    if (link) link.send(msg);
-    else links().forEach((l) => l.send(msg));
-  }, [links]);
+  const sendState = useCallback(
+    (link?: RemoteLink) => {
+      const msg = stateMessage(live.current.state);
+      if (link) link.send(msg);
+      else links().forEach((l) => l.send(msg));
+    },
+    [links],
+  );
 
   const sendThumb = useCallback(
     async (target?: RemoteLink, force = false) => {
       const targets = target ? [target] : links();
       if (targets.length === 0) return;
-      const { state: st, transform, width, height, unitOfMeasure } = live.current;
+      const {
+        state: st,
+        transform,
+        width,
+        height,
+        unitOfMeasure,
+      } = live.current;
       if (st.calibrating || st.zoomedOut || st.magnifying) return;
       const root = document.querySelector<HTMLElement>(
         `[${SNAPSHOT_ROOT_ATTR}]`,
@@ -292,7 +302,9 @@ export default function RemoteHostProvider({
         toggleZoomOut: () => l.setZoomedOut((v) => !v),
       };
       const outcome = runRemoteCommand(m.cmd, m.sentAt, ctx);
-      link.send(ack(m.seq, outcome.ok, outcome.ok ? undefined : outcome.reason));
+      link.send(
+        ack(m.seq, outcome.ok, outcome.ok ? undefined : outcome.reason),
+      );
     },
     [lineControlsRef, sendState, sendThumb],
   );
@@ -356,7 +368,16 @@ export default function RemoteHostProvider({
       clearTimeout(quick);
       clearInterval(slow);
     };
-  }, [connected, transform, lineSummary, fileName, layoutWidth, layoutHeight, state, sendThumb]);
+  }, [
+    connected,
+    transform,
+    lineSummary,
+    fileName,
+    layoutWidth,
+    layoutHeight,
+    state,
+    sendThumb,
+  ]);
 
   const disconnectPhone = useCallback(() => {
     phoneRef.current?.close();

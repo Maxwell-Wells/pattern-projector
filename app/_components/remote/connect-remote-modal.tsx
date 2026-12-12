@@ -7,7 +7,9 @@ import ModalContent from "@/_components/modal/modal-content";
 import { ModalActions } from "@/_components/modal/modal-actions";
 import { ModalTitle } from "@/_components/modal/modal-title";
 import QrCode from "@/_components/remote/qr-code";
-import QrScanner, { qrScanningSupported } from "@/_components/remote/qr-scanner";
+import QrScanner, {
+  qrScanningSupported,
+} from "@/_components/remote/qr-scanner";
 import { useRemoteHost } from "@/_components/remote/remote-host";
 import { ButtonStyle } from "@/_components/theme/styles";
 import { extractCode } from "@/_lib/remote-protocol";
@@ -80,7 +82,9 @@ export default function ConnectRemoteModal({ open }: { open: boolean }) {
   }
 
   const status =
-    host.peers > 0 ? t("statusConnected", { count: host.peers }) : t("statusNone");
+    host.peers > 0
+      ? t("statusConnected", { count: host.peers })
+      : t("statusNone");
 
   return (
     <Modal open={open}>
@@ -125,8 +129,12 @@ export default function ConnectRemoteModal({ open }: { open: boolean }) {
             </h3>
             {phoneConnected ? (
               <div className="mt-1 flex items-center gap-2">
-                <span className="text-sm text-green-800">{t("phoneConnected")}</span>
-                <Button onClick={host.disconnectPhone}>{t("disconnect")}</Button>
+                <span className="text-sm text-green-800">
+                  {t("phoneConnected")}
+                </span>
+                <Button onClick={host.disconnectPhone}>
+                  {t("disconnect")}
+                </Button>
               </div>
             ) : pairing ? (
               <div className="mt-1 flex flex-col gap-2">
@@ -154,7 +162,9 @@ export default function ConnectRemoteModal({ open }: { open: boolean }) {
                   )
                 )}
                 {!qrScanningSupported() && (
-                  <p className="text-xs text-gray-600">{t("scanUnsupported")}</p>
+                  <p className="text-xs text-gray-600">
+                    {t("scanUnsupported")}
+                  </p>
                 )}
                 <textarea
                   className="h-16 w-full rounded border border-gray-400 p-1 font-mono text-xs text-black"

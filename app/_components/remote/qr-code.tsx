@@ -39,7 +39,8 @@ export default function QrCode({
     ctx.fillStyle = "#000";
     modules.forEach((row, y) =>
       row.forEach((dark, x) => {
-        if (dark) ctx.fillRect((x + quiet) * cell, (y + quiet) * cell, cell, cell);
+        if (dark)
+          ctx.fillRect((x + quiet) * cell, (y + quiet) * cell, cell, cell);
       }),
     );
   }, [modules, size]);

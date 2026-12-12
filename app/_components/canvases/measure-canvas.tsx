@@ -27,11 +27,7 @@ import { useKeyDown } from "@/_hooks/use-key-down";
 import { useKeyUp } from "@/_hooks/use-key-up";
 import { CM } from "@/_lib/unit";
 import { MenuStates } from "@/_lib/menu-states";
-import {
-  LineControls,
-  LineSummary,
-  stepSelection,
-} from "@/_lib/line-controls";
+import { LineControls, LineSummary, stepSelection } from "@/_lib/line-controls";
 
 export default function MeasureCanvas({
   perspective,
