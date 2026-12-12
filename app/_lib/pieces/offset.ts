@@ -67,6 +67,26 @@ export interface OffsetOptions {
 const EPS = 1e-9;
 /** Tracing noise removed before offsetting, in pt (≈ 0.26 mm). */
 export const NOISE = 0.75;
+/** Traced corners are rounded by about a line width; ignore vertices this
+ * close to an edge's corners (pt, ≈ 1 mm). */
+export const CORNER_ROUNDING = 3;
+
+/**
+ * Prepare an edge for offsetting: drop tracing noise and the few vertices
+ * of a traced corner's rounding, so the corner is treated as sharp.
+ */
+export function trimCornerRounding(edge: Pt[]): Pt[] {
+  if (edge.length <= 2) return edge;
+  const a = edge[0];
+  const b = edge[edge.length - 1];
+  const s = simplifyPolyline(edge, NOISE);
+  const L = polylineLength(s);
+  const r = Math.min(CORNER_ROUNDING, L / 4);
+  const inner = s
+    .slice(1, -1)
+    .filter((p) => distance(p, a) > r && distance(p, b) > r);
+  return [a, ...inner, b];
+}
 
 // ---------------------------------------------------------------------------
 // Vector helpers
@@ -594,9 +614,7 @@ export function offsetOutline(
 
   // Remove sub-millimetre tracing noise (stair steps) from each edge; the
   // ends (corners) are kept exactly.
-  const parts = splitEdges(poly, cs).map((e) =>
-    e.length > 2 ? simplifyPolyline(e, NOISE) : e,
-  );
+  const parts = splitEdges(poly, cs).map((e) => trimCornerRounding(e));
   const k = parts.length;
   const widths = parts.map((_, i) => edges[i]?.width ?? 0);
   const offs = parts.map((e, i) => offsetPolyline(e, widths[i], o, roundAbove));
