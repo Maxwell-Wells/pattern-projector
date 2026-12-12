@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Large on-fabric labels, emphasised full-length grainline with nap arrows and a distinct fold-line pattern; the grainline can't be hidden
 - Focus mode (F) with next/previous piece in cutting order (PageDown/N, PageUp/B) that brings the piece to the centre with its grain aligned
 - Shortcuts for the selected piece: X mark cut, U undo cut, [ ] rotate, Shift+H/Shift+V flip, G align grain, arrow keys nudge, Escape deselect
+- Fabric layout (opt-in, new side-menu button): fabric profiles with usable width, length, fold, nap direction, straight/half-drop repeat, stretch, right side, shrinkage, print skew, border print and flaws, assigned per material (shell, lining, interfacing…) with one layout each
+- Layout planner: virtual fabric with used length, efficiency and overlap/blade-gap checks; grain-locked placement (lengthwise, crosswise or bias per piece), nap enforcement with a per-piece override, mirrored pairs on single layer and one pair per piece on folded fabric, fold pieces snapped to the fold or unfolded, locking and manual adjustment
+- Auto-nesting that keeps grain, nap, fold, blade gap, flaws, border alignment and plaid/stripe matching, with optional grain tolerance and multi-size, multi-ply production markers
+- Plaid and stripe matching points with the repeat grid; border-print alignment; follow the grain or an off-grain print
+- Pre-flight check listing specific problems (missing pieces, two left sleeves, half a back, overlaps, flaws, nap, fold, matching, materials without fabric), each acceptable knowingly
+- Yardage estimate per fabric width from a real layout, stash check for remnants with the pieces that don't fit, quilting unit generators (HST, QST, flying geese, strips and sub-cuts), zero-waste leftover view that turns leftovers into pieces, saved layouts per fabric width, and the designer's cutting diagram as an underlay
+- Project layout: the layout at true scale on the table, one table-length section at a time (, and . to change section), with live dragging of pieces over the fabric, tap-to-mark flaws, and shrinkage compensation always shown while active
 
 ### Fixed
 
