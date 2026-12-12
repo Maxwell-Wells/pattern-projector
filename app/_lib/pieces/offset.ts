@@ -488,8 +488,10 @@ export function cornerPoints(
     if (t === null) return distance(pA, pB) < 1e-7 ? [pA] : [pA, pB];
     const x = add(pA, mul(dA, t));
     if (t <= 0) {
-      // Concave (or inward) corner: the offsets overlap; trim at the meeting point.
-      if (-t > 50 * maxW) return [pA, pB];
+      // Concave (or inward) corner: the offsets overlap; trim at the meeting
+      // point. Nearly parallel lines of different widths meet far back
+      // (past the edge's start): step straight across instead.
+      if (-t > 4 * maxW) return [pA, pB];
       return [x];
     }
     const lim = limit * maxW;

@@ -97,6 +97,27 @@ describe("facing", () => {
     expect(area(r.band)).toBeGreaterThan(halfRing * 0.9);
     expect(area(r.band)).toBeLessThan(halfRing * 1.2);
   });
+
+  it("stays inside a neckline that runs tangentially into the shoulder", () => {
+    // Quarter-circle neck (r 70) tangent to a nearly horizontal shoulder and
+    // to the centre front; the band (60) is nearly the radius.
+    const pts: Pt[] = [];
+    for (let i = 0; i <= 18; i++) {
+      const a = Math.PI + (Math.PI / 2) * (i / 18);
+      pts.push({ x: 70 + 70 * Math.cos(a), y: 90 + 70 * Math.sin(a) });
+    }
+    // pts[0] = (0, 90) CF neck point, pts[18] = (70, 20) shoulder neck point.
+    pts.push({ x: 200, y: 5 }, { x: 220, y: 300 }, { x: 0, y: 300 });
+    const corners = [0, 18, 19, 20, 21];
+    const r = facingSplit(pts, corners, [0], 60)!;
+    expect(r).not.toBeNull();
+    for (const p of r.band) {
+      expect(p.x).toBeGreaterThan(-0.5);
+      expect(p.y).toBeGreaterThan(4);
+      expect(p.y).toBeLessThan(160);
+    }
+    expect(area(r.band) + area(r.rest)).toBeCloseTo(area(pts), 0);
+  });
 });
 
 describe("lining", () => {

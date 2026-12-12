@@ -289,31 +289,55 @@ export function facingSplit(
   const edges = splitEdges(poly, corners);
   const run = contiguousRun(selected, edges.length);
   if (!run || width <= 0) return null;
-  const runLine = cleanPolyline(
-    run.flatMap((i, k) => (k === 0 ? edges[i] : edges[i].slice(1))),
-    false,
-  );
-  const o = orientationOf(poly);
-  const inner = offsetPolyline(runLine, -width, o);
-  if (inner.length < 2) return null;
-  const b = bounds(poly);
-  const L = Math.hypot(b.width, b.height) + width * 4;
-  const d0 = unit(sub(inner[0], inner[1]));
-  const d1 = unit(sub(inner[inner.length - 1], inner[inner.length - 2]));
+  // The rest is the outline inset along the selected edges only. The
+  // per-edge offset meets the other edges' lines exactly and removes the
+  // swallowtails of curves tighter than the band width (a neckline).
+  const rest = offsetOutline(
+    poly,
+    corners,
+    edges.map((_, i) => ({ width: run.includes(i) ? -width : 0 })),
+  ).polygon;
+  if (rest.length < 3 || area(rest) < 1) return null;
+  // The facing's inner edge: the part of the rest that left the boundary.
+  const ring = [...poly, poly[0]];
+  const tol = 0.5;
+  // Segments of the rest that are not on the outline.
+  const m = rest.length;
+  const off = rest.map((p, i) => {
+    const q = rest[(i + 1) % m];
+    const mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+    return distToPolyline(mid, ring) > tol;
+  });
+  if (off.every((v) => !v) || off.every((v) => v)) return null;
+  let best: number[] = [];
+  for (let i = 0; i < m; i++) {
+    if (!off[i] || off[(i - 1 + m) % m]) continue;
+    const r: number[] = [];
+    for (let j = i; off[j % m] && r.length < m; j++) r.push(j % m);
+    if (r.length > best.length) best = r;
+  }
+  const inner = [
+    ...best.map((i) => rest[i]),
+    rest[(best[best.length - 1] + 1) % m],
+  ];
+  // Extend both ends a little so the path crosses the outline cleanly.
+  const ext = (a: Pt, b: Pt) => add(a, mul(unit(sub(a, b)), 2));
   const path = [
-    add(inner[0], mul(d0, L)),
+    ext(inner[0], inner[1]),
     ...inner,
-    add(inner[inner.length - 1], mul(d1, L)),
+    ext(inner[inner.length - 1], inner[inner.length - 2]),
   ];
   const sides = splitByPath(poly, path);
   if (!sides) return null;
+  const runLine = run.flatMap((i, k) =>
+    k === 0 ? edges[i] : edges[i].slice(1),
+  );
   const mid = pointAtLength(runLine, polylineLength(runLine) / 2);
-  const onBoundary = (s: Pt[]) => distToPolyline(mid, [...s, s[0]]);
+  const onBoundary = (q: Pt[]) => distToPolyline(mid, [...q, q[0]]);
   const [a, c] = sides;
   const band = onBoundary(a) <= onBoundary(c) ? a : c;
-  const rest = band === a ? c : a;
-  if (area(band) < 1 || area(rest) < 1) return null;
-  return { band, rest };
+  if (area(band) < 1) return null;
+  return { band, rest: band === a ? c : a };
 }
 
 // ---------------------------------------------------------------------------
