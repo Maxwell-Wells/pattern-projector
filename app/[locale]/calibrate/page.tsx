@@ -720,7 +720,10 @@ export default function Page() {
               />
             )}
 
-            <Transformable fileName={file?.name ?? "default"}>
+            <Transformable
+              fileName={file?.name ?? "default"}
+              persist={!zoomedOut && !magnifying}
+            >
               <MeasureCanvas
                 className={visible(!isCalibrating)}
                 perspective={perspective}

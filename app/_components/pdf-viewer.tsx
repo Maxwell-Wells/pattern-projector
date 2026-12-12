@@ -15,7 +15,10 @@ import CustomRenderer from "@/_components/pdf-custom-renderer";
 import { getPageNumbers, getRowsColumns } from "@/_lib/get-page-numbers";
 import { PDF_TO_CSS_UNITS } from "@/_lib/pixels-per-inch";
 import { RenderContext } from "@/_hooks/use-render-context";
-import { useTransformerContext } from "@/_hooks/use-transform-context";
+import {
+  useTransformerContext,
+  hasSavedPosition,
+} from "@/_hooks/use-transform-context";
 import {
   LineDirection,
   StitchSettings,
@@ -110,7 +113,9 @@ export default function PdfViewer({
       width,
       height,
     });
-    if (pageCount === 1) {
+    // Centre a newly opened single page, unless a saved position for this
+    // file was restored (resume where I left off).
+    if (pageCount === 1 && !(file && hasSavedPosition(file.name))) {
       transformer.recenter(gridCenter, width, height);
     }
   }

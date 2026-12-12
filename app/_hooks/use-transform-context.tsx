@@ -60,9 +60,13 @@ export function useTransformerContext() {
 export const Transformable = ({
   children,
   fileName,
+  persist = true,
 }: {
   children: ReactNode;
   fileName: string;
+  /** Save changes per file. Off while zoomed out or magnifying, which use
+   * temporary transforms that must not replace the saved position. */
+  persist?: boolean;
 }) => {
   const [transform, dispatchInternal] = useReducer(
     localTransformReducer,
@@ -73,10 +77,12 @@ export const Transformable = ({
       dispatchInternal(action);
       // Also store the new local transform in local storage so that
       // we can restore it when the same file gets opened again later on
-      const newTransform = localTransformReducer(transform, action);
-      debouncedWriteToLocalStorage(fileName, newTransform);
+      if (persist) {
+        const newTransform = localTransformReducer(transform, action);
+        debouncedWriteToLocalStorage(fileName, newTransform);
+      }
     },
-    [transform, fileName],
+    [transform, fileName, persist],
   );
 
   const api = useMemo(
@@ -121,4 +127,48 @@ const debouncedWriteToLocalStorage = debounce(writeToLocalStorage, 500);
 
 function writeToLocalStorage(fileName: string, transform: Matrix) {
   localStorage.setItem(`localTransform:${fileName}`, JSON.stringify(transform));
+}
+
+/**
+ * The pattern position saved for a file, so reopening it resumes where the
+ * user left off. Returns null if nothing valid is saved.
+ */
+export function getSavedLocalTransform(fileName: string): Matrix | null {
+  try {
+    const raw = localStorage.getItem(`localTransform:${fileName}`);
+    if (!raw) {
+      return null;
+    }
+    const rows = JSON.parse(raw);
+    if (
+      !Array.isArray(rows) ||
+      rows.length !== 3 ||
+      !rows.every(
+        (r) =>
+          Array.isArray(r) &&
+          r.length === 3 &&
+          r.every((v) => typeof v === "number" && Number.isFinite(v)),
+      )
+    ) {
+      return null;
+    }
+    return new Matrix(rows);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True if the user moved this file's pattern before. An identity transform
+ * is what opening a file stores before it is centred, so it doesn't count.
+ */
+export function hasSavedPosition(fileName: string): boolean {
+  const saved = getSavedLocalTransform(fileName);
+  if (saved === null) {
+    return false;
+  }
+  const identity = Matrix.eye(3);
+  return saved
+    .to1DArray()
+    .some((v, i) => Math.abs(v - identity.to1DArray()[i]) > 1e-9);
 }

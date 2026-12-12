@@ -75,8 +75,6 @@ export default function Header({
   setIsCalibrating,
   widthInput,
   heightInput,
-  width,
-  height,
   handleHeightChange,
   handleWidthChange,
   handleResetCalibration,

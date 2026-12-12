@@ -24,6 +24,7 @@ import { IN } from "@/_lib/unit";
 import useProgArrowKeyToMatrix from "@/_hooks/use-prog-arrow-key-to-matrix";
 import { visible } from "./theme/css-functions";
 import {
+  getSavedLocalTransform,
   useTransformContext,
   useTransformerContext,
 } from "@/_hooks/use-transform-context";
@@ -207,8 +208,11 @@ export default function Draggable({
     setRestoreTransforms,
   ]);
 
+  // Resume where the user left off with this file, if a position was saved
   useEffect(() => {
-    transformer.setLocalTransform(Matrix.identity(3));
+    const saved = file ? getSavedLocalTransform(file.name) : null;
+    transformer.setLocalTransform(saved ?? Matrix.identity(3));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file]);
 
   useEffect(() => {
