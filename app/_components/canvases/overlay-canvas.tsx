@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { CanvasState, drawOverlays } from "@/_lib/drawing";
+import { CanvasState, drawOverlays, drawReachZone } from "@/_lib/drawing";
+import { Rect } from "@/_lib/reach-zone";
 import { Point } from "@/_lib/point";
 import { DisplaySettings, strokeColor } from "@/_lib/display-settings";
 import {
@@ -27,6 +28,7 @@ export default function OverlayCanvas({
   patternScale,
   projection = null,
   correction,
+  reachZone = null,
 }: {
   className: string | undefined;
   points: Point[];
@@ -43,6 +45,8 @@ export default function OverlayCanvas({
   projection?: Projection | null;
   /** Optional correction in calibration units (e.g. material thickness). */
   correction?: Matrix;
+  /** Reachable zone in grid units, drawn as a faint guide (ACC-03) */
+  reachZone?: Rect | null;
 }) {
   const flipped = isFlipped(useTransformContext());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -95,6 +99,19 @@ export default function OverlayCanvas({
             projection.toScreen({ x: p.x * ptDensity, y: p.y * ptDensity });
         }
         drawOverlays(cs);
+        if (
+          reachZone &&
+          !displaySettings.overlay.disabled &&
+          !zoomedOut &&
+          !(magnifying && restoreTransforms !== null)
+        ) {
+          drawReachZone(
+            ctx,
+            perspectiveMatrix,
+            reachZone,
+            strokeColor(displaySettings.theme),
+          );
+        }
       }
     }
   }, [
@@ -112,10 +129,11 @@ export default function OverlayCanvas({
     patternScale,
     projection,
     correction,
+    reachZone,
   ]);
   return (
     <canvas
-      tabIndex={0}
+      aria-hidden="true"
       ref={canvasRef}
       className={`${className} pointer-events-none`}
     />

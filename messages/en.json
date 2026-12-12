@@ -258,6 +258,11 @@
       "calculator": "Continuous bias calculator: the square you need for a strip width and length, or the length a square will make.",
       "keys": "While tapping points, Backspace removes the last point and Enter finishes. Drag a point to adjust it.",
       "units": "Lengths follow your unit preferences, and typed lengths accept fractions (5/8, 1 3/8) and units (1.5 cm, 15 mm)."
+    },
+    "accessibility": {
+      "title": "Accessibility and comfort",
+      "description": "The accessibility button in the menu opens settings for reduced motion, how long menus stay visible (or never hide), larger buttons, and a seated or limited-reach mode. Limited-reach mode defines a band along one edge of the table, for example the 60 cm nearest you; the center actions then bring pattern pieces and lines into that band instead of the middle of the table.",
+      "keyboard": "Every menu works with the keyboard: Tab moves between controls, Enter or Space activates them, arrow keys move inside dropdown menus and Escape closes menus and dialogs. While calibrating, Tab selects corners; press Escape to release Tab so you can reach the menus, and Enter on the grid to take corner control back."
     }
   },
   "InstallButton": {
@@ -383,7 +388,8 @@
     "pageRange": "Stitch Pages",
     "horizontal": "Horizontal Overlap (pt)",
     "vertical": "Vertical Overlap (pt)",
-    "zeros": "Add 0s for blank pages, e.g. 1-3,0,0,4"
+    "zeros": "Add 0s for blank pages, e.g. 1-3,0,0,4",
+    "lineDirection": "Arrange pages in"
   },
   "SaveMenu": {
     "save": "Export PDF",
@@ -418,7 +424,8 @@
     "angle": "Angle in degrees",
     "rotateToAngle": "Rotate line to typed angle (counter-clockwise from horizontal) and center",
     "rotateToAngleReference": "Rotate line to typed angle (counter-clockwise from the reference line) and center",
-    "biasGuides": "Show 45° bias guides from this line (sets it as the reference)"
+    "biasGuides": "Show 45° bias guides from this line (sets it as the reference)",
+    "lineMenu": "Line tools"
   },
   "OverlayCanvas": {
     "zoomedOut": "click pattern to zoom in",
@@ -1241,5 +1248,42 @@
     "rotate": "Rotate clockwise (°)",
     "resetPage": "Reset this page",
     "adjustedPages": "{count, plural, one {# page adjusted} other {# pages adjusted}}"
+  },
+  "Accessibility": {
+    "settings": "Accessibility and comfort",
+    "close": "Close",
+    "calibrationGridLabel": "Calibration grid. Tab selects the next corner, arrow keys move it, Escape releases the Tab key so you can reach the menus, Enter takes corner control back.",
+    "patternArea": "Pattern. Arrow keys move it.",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "lineAdded": "Line added: {measurement}. {count, plural, one {# line} other {# lines}}.",
+    "lineDeleted": "Line deleted. {count, plural, =0 {No lines left} one {# line left} other {# lines left}}.",
+    "fileLoading": "Opening {name}",
+    "fileLoaded": "{name} loaded",
+    "fileFailed": "Could not open {name}",
+    "projecting": "Projecting",
+    "calibrating": "Calibrating",
+    "menusSection": "Menus and motion",
+    "reduceMotion": "Reduce motion",
+    "reduceMotionHelp": "Turns off transitions and animations. Your system's reduce-motion setting is always respected.",
+    "systemReducesMotion": "Your system is set to reduce motion.",
+    "menuAutoHide": "Hide menus after inactivity",
+    "menuAutoHideOff": "Never",
+    "menuAutoHideSeconds": "After {seconds} seconds",
+    "largeTargets": "Larger buttons and touch targets",
+    "reachSection": "Seated or limited-reach mode",
+    "reachEnabled": "Use a reachable working zone",
+    "reachHelp": "\"Center\" actions (Center and Reset, line tool align, previous and next line) put the pattern in the middle of this zone instead of the middle of the table. Nothing moves until you use one of them.",
+    "reachEdge": "Near edge of the calibration grid",
+    "reachEdgeBottom": "Bottom edge",
+    "reachEdgeTop": "Top edge",
+    "reachEdgeLeft": "Left edge",
+    "reachEdgeRight": "Right edge",
+    "reachDepth": "Reachable depth from that edge ({unit})",
+    "reachShowGuide": "Show a faint outline of the zone",
+    "reachDepthClamped": "The zone is deeper than the calibration grid, so it covers the whole grid.",
+    "gridWidth": "Calibration grid width",
+    "gridHeight": "Calibration grid height",
+    "unitOfMeasure": "Unit of measure"
   }
 }

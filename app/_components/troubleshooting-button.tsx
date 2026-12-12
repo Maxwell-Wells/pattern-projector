@@ -25,7 +25,7 @@ export default function TroubleshootingButton({
       >
         {t("notMatching")}
       </Button>
-      <Modal open={troubleshooting}>
+      <Modal open={troubleshooting} onClose={() => setTroubleshooting(false)}>
         <ModalTitle>{t("title")}</ModalTitle>
         <ModalSubtitle>{t("dragCorners.title")}</ModalSubtitle>
         <VideoEmbed

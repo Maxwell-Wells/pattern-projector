@@ -45,7 +45,7 @@ export default function StitchMenu({
 
   return (
     <>
-      <menu
+      <div
         className={`${sideMenuStyles} h-fit max-h-[calc(100vh-4rem)] overflow-y-auto scrollbar`}
       >
         <Tooltip description={t("zeros")}>
@@ -86,6 +86,7 @@ export default function StitchMenu({
             }}
             id="line-direction"
             name="line-direction"
+            ariaLabel={t("lineDirection")}
             value={stitchSettings.lineDirection}
             options={[
               { value: LineDirection.Column, label: t("columnCount") },
@@ -107,6 +108,11 @@ export default function StitchMenu({
               stitchSettings.lineCount === 0
                 ? ""
                 : String(stitchSettings.lineCount)
+            }
+            ariaLabel={
+              stitchSettings.lineDirection === LineDirection.Row
+                ? t("rowCount")
+                : t("columnCount")
             }
             onStep={(increment: number) =>
               dispatchStitchSettings({
@@ -159,7 +165,7 @@ export default function StitchMenu({
           stitchSettings={stitchSettings}
           layers={layers}
         />
-      </menu>
+      </div>
     </>
   );
 }

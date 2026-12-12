@@ -22,7 +22,8 @@ export default function Tooltip({
       {children}
       {!disabled && (
         <div
-          className={`absolute top-7 flex-col items-center mt-6 group-hover:flex ${visible ? "flex" : "hidden"}`}
+          aria-hidden="true"
+          className={`absolute z-20 top-7 flex-col items-center mt-6 group-hover:flex group-[:has(:focus-visible)]:flex ${visible ? "flex" : "hidden"}`}
         >
           {top ? (
             <>

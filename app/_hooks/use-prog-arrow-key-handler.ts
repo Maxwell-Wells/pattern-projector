@@ -1,5 +1,6 @@
 import { KeyCode } from "@/_lib/key-code";
 import { useCallback, useEffect, useState } from "react";
+import { isShortcutBlockedTarget } from "@/_lib/keyboard";
 
 const PIXEL_LIST = [1, 10, 20, 40];
 export default function useProgArrowKeyHandler(
@@ -13,7 +14,7 @@ export default function useProgArrowKeyHandler(
 
   const keydownHandler = useCallback(
     function (e: KeyboardEvent) {
-      if (e.target instanceof HTMLInputElement) return;
+      if (isShortcutBlockedTarget(e.target)) return;
       switch (e.code) {
         case KeyCode.ArrowLeft:
         case KeyCode.ArrowUp:

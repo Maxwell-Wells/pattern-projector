@@ -513,6 +513,11 @@ export default function Home() {
           <li>{t("measureTools.keys")}</li>
           <li>{t("measureTools.units")}</li>
         </ul>
+        <a href="#accessibility">
+          <h3 id="accessibility">{t("accessibility.title")} #</h3>
+        </a>
+        <p>{t("accessibility.description")}</p>
+        <p>{t("accessibility.keyboard")}</p>
 
         <a href="#faq">
           <h2 id="faq">{t("faq.title")} #</h2>

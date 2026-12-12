@@ -19,7 +19,6 @@ import Header from "@/_components/header";
 import {
   RestoreTransforms,
   checkIsConcave,
-  getCalibrationCenterPoint,
   getPerspectiveTransformFromPoints,
 } from "@/_lib/geometry";
 import isValidFile from "@/_lib/is-valid-file";
@@ -131,6 +130,19 @@ import { erosionFilter } from "@/_lib/erode";
 import SvgViewer from "@/_components/svg-viewer";
 import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
+import {
+  AccessibilitySettings,
+  getDefaultAccessibilitySettings,
+  loadAccessibilitySettings,
+  saveAccessibilitySettings,
+} from "@/_lib/accessibility-settings";
+import { getReachZoneGridRect, getWorkingCenter } from "@/_lib/reach-zone";
+import AccessibilitySettingsModal from "@/_components/accessibility-settings-modal";
+import {
+  AnnounceProvider,
+  LiveRegion,
+  useAnnouncerState,
+} from "@/_hooks/use-announcer";
 import { TileAssemblyProvider } from "@/_hooks/use-tile-assembly";
 import { FabricProvider } from "@/_hooks/use-fabric-context";
 import FabricCanvas from "@/_components/fabric/fabric-canvas";
@@ -253,6 +265,12 @@ export default function Page() {
   );
   const [mailOpen, setMailOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<null | string>(null);
+  const [accessibilityOpen, setAccessibilityOpen] = useState(false);
+  const [accessibilitySettings, setAccessibilitySettingsState] =
+    useState<AccessibilitySettings>(getDefaultAccessibilitySettings());
+  const [announcement, announce] = useAnnouncerState();
+  const [lineMenuContainer, setLineMenuContainer] =
+    useState<HTMLDivElement | null>(null);
   // Calibration verification (TRUST-01, CAL-04, CAL-10)
   const [verification, setVerificationState] = useState<VerificationRecord>(
     getEmptyVerificationRecord(),
@@ -404,6 +422,35 @@ export default function Page() {
     [],
   );
   const g = useTranslations("General");
+  const a = useTranslations("Accessibility");
+
+  // 0 means menus never hide on their own (ACC-05)
+  const idleTimeout = accessibilitySettings.menuAutoHideSeconds * 1000;
+
+  // Where "centre" actions put things: the table centre, or the centre of the
+  // reachable zone in seated / limited-reach mode (ACC-03).
+  const workingCenter = useMemo(
+    () =>
+      getWorkingCenter(
+        width,
+        height,
+        unitOfMeasure,
+        accessibilitySettings.reach,
+      ),
+    [width, height, unitOfMeasure, accessibilitySettings.reach],
+  );
+  const reachZone = useMemo(
+    () =>
+      accessibilitySettings.reach.showGuide
+        ? getReachZoneGridRect(
+            width,
+            height,
+            unitOfMeasure,
+            accessibilitySettings.reach,
+          )
+        : null,
+    [width, height, unitOfMeasure, accessibilitySettings.reach],
+  );
   const cs = useTranslations("CalibrationStatus");
   const issueText = useIssueText();
   const statusTextOf = useStatusText();
@@ -493,7 +540,10 @@ export default function Page() {
     }
   }, [KeyCode.KeyT]);
 
-  const IDLE_TIMEOUT = 8000;
+  function setAccessibilitySettings(s: AccessibilitySettings) {
+    setAccessibilitySettingsState(s);
+    saveAccessibilitySettings(s);
+  }
 
   const svgStyle = {
     filter: filter(magnifying, lineThickness, displaySettings),
@@ -522,9 +572,12 @@ export default function Page() {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
-    timeoutRef.current = setTimeout(() => {
-      setIsIdle(true);
-    }, IDLE_TIMEOUT);
+    timeoutRef.current = null;
+    if (idleTimeout > 0) {
+      timeoutRef.current = setTimeout(() => {
+        setIsIdle(true);
+      }, idleTimeout);
+    }
   }
 
   // Create a default calibration grid that fits within the viewport with a bit of a border
@@ -872,6 +925,7 @@ export default function Page() {
 
   // Load data from localStorage
   useEffect(() => {
+    setAccessibilitySettingsState(loadAccessibilitySettings());
     setControlsConfigState(
       parseControlsConfig(localStorage.getItem(CONTROLS_STORAGE_KEY)),
     );
@@ -1146,6 +1200,56 @@ export default function Page() {
       clearInterval(interval);
     };
   }, [calibrationValidated, setCalibrationValidated, fullScreenHandle.active]);
+  // Apply reduce-motion and large-target settings to the whole document
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("reduce-motion", accessibilitySettings.reduceMotion);
+    root.classList.toggle("large-targets", accessibilitySettings.largeTargets);
+  }, [accessibilitySettings.reduceMotion, accessibilitySettings.largeTargets]);
+
+  // Restart (or stop) the menu auto-hide timer when its setting changes
+  useEffect(() => {
+    resetIdle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idleTimeout]);
+
+  // Keyboard use counts as activity: bring the menus back so focus is visible
+  useEffect(() => {
+    function handleKeyDown() {
+      resetIdle();
+      setMenusHidden(false);
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  });
+
+  // Screen reader announcements for file loading
+  const previousLoadStatus = useRef(fileLoadStatus);
+  useEffect(() => {
+    if (previousLoadStatus.current === fileLoadStatus || !file) {
+      previousLoadStatus.current = fileLoadStatus;
+      return;
+    }
+    previousLoadStatus.current = fileLoadStatus;
+    if (fileLoadStatus === LoadStatusEnum.LOADING) {
+      announce(a("fileLoading", { name: file.name }));
+    } else if (fileLoadStatus === LoadStatusEnum.SUCCESS) {
+      announce(a("fileLoaded", { name: file.name }));
+    } else if (fileLoadStatus === LoadStatusEnum.FAILED) {
+      announce(a("fileFailed", { name: file.name }));
+    }
+  }, [fileLoadStatus, file, announce, a]);
+
+  // Announce mode changes (the button text changes too, but focus stays put)
+  const firstModeRender = useRef(true);
+  useEffect(() => {
+    if (firstModeRender.current) {
+      firstModeRender.current = false;
+      return;
+    }
+    announce(isCalibrating ? a("calibrating") : a("projecting"));
+  }, [isCalibrating, announce, a]);
+
   const dataUrl = useMemo(
     () => (file ? URL.createObjectURL(file) : null),
     [file],
@@ -1296,652 +1400,670 @@ export default function Page() {
   );
 
   return (
-    <main
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      ref={noZoomRefCallback}
-      className={`${menusHidden && "cursor-none"} ${isDarkTheme(displaySettings) && "dark"} bg-[color:var(--pp-bg)] w-screen h-screen absolute overflow-hidden touch-none`}
-      style={{ "--pp-bg": backgroundColor(displaySettings) } as CSSProperties}
-    >
-      <div className="bg-[color:var(--pp-bg)] dark:text-white w-screen h-screen ">
-        <FullScreen
-          handle={fullScreenHandle}
-          className="bg-[color:var(--pp-bg)] transition-all duration-500 w-screen h-screen"
-        >
-          {showCalibrationAlert ? (
-            <div className="flex flex-col items-center gap-4 absolute left-1/4 top-1/2 -translate-y-1/2 w-1/2 bg-white dark:bg-black dark:text-white z-[150] p-4 rounded border-2 border-black dark:border-white">
-              <WarningIcon ariaLabel="warning" />
-              <p>{t("calibrationAlert")}</p>
-              {verificationStatus.invalidIssues.length > 0 && (
-                <ul className="list-disc pl-5 text-sm">
-                  {verificationStatus.invalidIssues.map((issue) => (
-                    <li key={issue.code}>{issueText(issue)}</li>
-                  ))}
-                </ul>
-              )}
-              <Button
-                className="flex items-center justify-center"
-                onClick={() => toggleFullScreen(fullScreenHandle)}
+    <AnnounceProvider value={announce}>
+      <main
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        ref={noZoomRefCallback}
+        className={`${menusHidden && "cursor-none"} ${isDarkTheme(displaySettings) && "dark"} bg-[color:var(--pp-bg)] w-screen h-screen absolute overflow-hidden touch-none`}
+        style={{ "--pp-bg": backgroundColor(displaySettings) } as CSSProperties}
+      >
+        <div className="bg-[color:var(--pp-bg)] dark:text-white w-screen h-screen ">
+          <FullScreen
+            handle={fullScreenHandle}
+            className="bg-[color:var(--pp-bg)] transition-all duration-500 w-screen h-screen"
+          >
+            {showCalibrationAlert ? (
+              <div
+                role="alert"
+                className="flex flex-col items-center gap-4 absolute left-1/4 top-1/2 -translate-y-1/2 w-1/2 bg-white dark:bg-black dark:text-white z-[150] p-4 rounded border-2 border-black dark:border-white"
               >
-                <span className="mr-1 -mt-1.5 w-4 h-4">
-                  {fullScreenHandle.active ? (
-                    <FullScreenIcon ariaLabel={t("fullscreen")} />
-                  ) : (
-                    <FullScreenExitIcon ariaLabel={t("fullscreenExit")} />
-                  )}
-                </span>
-                {fullScreenHandle.active
-                  ? t("fullscreenExit")
-                  : t("fullscreen")}
-              </Button>
-              <p>{t("calibrationAlertContinue")}</p>
-            </div>
-          ) : null}
-          {/* Never pop up a modal on the projection while projecting */}
-          <Modal open={errorMessage !== null && isCalibrating}>
-            <ModalTitle>{g("error")}</ModalTitle>
-            <ModalContent>
-              <ModalText>{errorMessage}</ModalText>
-              <ModalActions>
-                <Button onClick={() => setErrorMessage(null)}>
-                  {g("close")}
+                <WarningIcon ariaLabel="" />
+                <p>{t("calibrationAlert")}</p>
+                {verificationStatus.invalidIssues.length > 0 && (
+                  <ul className="list-disc pl-5 text-sm">
+                    {verificationStatus.invalidIssues.map((issue) => (
+                      <li key={issue.code}>{issueText(issue)}</li>
+                    ))}
+                  </ul>
+                )}
+                <Button
+                  className="flex items-center justify-center"
+                  onClick={() => toggleFullScreen(fullScreenHandle)}
+                >
+                  <span className="mr-1 -mt-1.5 w-4 h-4">
+                    {fullScreenHandle.active ? (
+                      <FullScreenIcon ariaLabel={t("fullscreen")} />
+                    ) : (
+                      <FullScreenExitIcon ariaLabel={t("fullscreenExit")} />
+                    )}
+                  </span>
+                  {fullScreenHandle.active
+                    ? t("fullscreenExit")
+                    : t("fullscreen")}
                 </Button>
-              </ModalActions>
-            </ModalContent>
-          </Modal>
-          {isCalibrating && (
-            <CalibrationCanvas
-              className={`absolute ${visible(isCalibrating)}`}
-              points={points}
-              dispatch={dispatch}
-              width={width}
-              height={height}
-              isCalibrating={isCalibrating}
-              unitOfMeasure={unitOfMeasure}
-              unitPreferences={unitPreferences}
-              displaySettings={displaySettings}
-              corners={corners}
-              setCorners={setCorners}
-              fullScreenHandle={fullScreenHandle}
-              refine={refineProps}
-            />
-          )}
-          {isCalibrating && showingMovePad && (
-            <MovementPad
-              corners={corners}
-              setCorners={setCorners}
-              dispatch={dispatch}
-              fullScreenHandle={fullScreenHandle}
-              onOffset={
-                refined.enabled
-                  ? (offset) => moveControlPoint(selectedControlPoint, offset)
-                  : undefined
-              }
-              onNext={
-                refined.enabled
-                  ? () =>
-                      setSelectedControlPoint((i) =>
-                        nextControlPoint(i, refined.gridSize, 1),
-                      )
-                  : undefined
-              }
-            />
-          )}
-          {isCalibrating && refined.enabled && (
-            <RefineCalibrationPanel
-              gridSize={refined.gridSize}
-              report={refined.report}
-              unitOfMeasure={unitOfMeasure}
-              selected={selectedControlPoint}
-              valid={warpValid}
-              unsupported={warpUnsupported}
-              onPrevious={() =>
-                setSelectedControlPoint((i) =>
-                  nextControlPoint(i, refined.gridSize, -1),
-                )
-              }
-              onNext={() =>
-                setSelectedControlPoint((i) =>
-                  nextControlPoint(i, refined.gridSize, 1),
-                )
-              }
-              onResetPoints={() =>
-                updateRefined((prev) => ({
-                  ...prev,
-                  offsets: emptyOffsets(prev.gridSize),
-                }))
-              }
-            />
-          )}
-
-          <TileAssemblyProvider fileName={file?.name ?? "default"}>
-            <Transformable workspace={workspace}>
-              <FabricProvider
-                fileName={file?.name ?? "default"}
+                <p>{t("calibrationAlertContinue")}</p>
+              </div>
+            ) : null}
+            {/* Never pop up a modal on the projection while projecting */}
+            <Modal
+              open={errorMessage !== null && isCalibrating}
+              onClose={() => setErrorMessage(null)}
+            >
+              <ModalTitle>{g("error")}</ModalTitle>
+              <ModalContent>
+                <ModalText>{errorMessage}</ModalText>
+                <ModalActions>
+                  <Button onClick={() => setErrorMessage(null)}>
+                    {g("close")}
+                  </Button>
+                </ModalActions>
+              </ModalContent>
+            </Modal>
+            {isCalibrating && (
+              <CalibrationCanvas
+                className={`absolute ${visible(isCalibrating)}`}
+                points={points}
+                dispatch={dispatch}
                 width={width}
                 height={height}
+                isCalibrating={isCalibrating}
                 unitOfMeasure={unitOfMeasure}
-                calibrationTransform={calibrationTransform}
-                perspective={perspective}
-                layoutWidth={layoutWidth}
-                layoutHeight={layoutHeight}
-                paused={zoomedOut || magnifying}
-              >
-                <MeasureCanvas
-                  className={visible(!isCalibrating)}
-                  perspective={perspective}
-                  calibrationTransform={calibrationTransform}
+                unitPreferences={unitPreferences}
+                displaySettings={displaySettings}
+                corners={corners}
+                setCorners={setCorners}
+                fullScreenHandle={fullScreenHandle}
+                refine={refineProps}
+              />
+            )}
+            {isCalibrating && showingMovePad && (
+              <MovementPad
+                corners={corners}
+                setCorners={setCorners}
+                dispatch={dispatch}
+                fullScreenHandle={fullScreenHandle}
+                onOffset={
+                  refined.enabled
+                    ? (offset) => moveControlPoint(selectedControlPoint, offset)
+                    : undefined
+                }
+                onNext={
+                  refined.enabled
+                    ? () =>
+                        setSelectedControlPoint((i) =>
+                          nextControlPoint(i, refined.gridSize, 1),
+                        )
+                    : undefined
+                }
+              />
+            )}
+            {isCalibrating && refined.enabled && (
+              <RefineCalibrationPanel
+                gridSize={refined.gridSize}
+                report={refined.report}
+                unitOfMeasure={unitOfMeasure}
+                selected={selectedControlPoint}
+                valid={warpValid}
+                unsupported={warpUnsupported}
+                onPrevious={() =>
+                  setSelectedControlPoint((i) =>
+                    nextControlPoint(i, refined.gridSize, -1),
+                  )
+                }
+                onNext={() =>
+                  setSelectedControlPoint((i) =>
+                    nextControlPoint(i, refined.gridSize, 1),
+                  )
+                }
+                onResetPoints={() =>
+                  updateRefined((prev) => ({
+                    ...prev,
+                    offsets: emptyOffsets(prev.gridSize),
+                  }))
+                }
+              />
+            )}
+
+            <TileAssemblyProvider fileName={file?.name ?? "default"}>
+              <Transformable workspace={workspace}>
+                <FabricProvider
+                  fileName={file?.name ?? "default"}
+                  width={width}
+                  height={height}
                   unitOfMeasure={unitOfMeasure}
-                  unitPreferences={unitPreferences}
-                  displaySettings={displaySettings}
-                  measureToolsOpen={measureToolsOpen && !isCalibrating}
-                  setMeasureToolsOpen={setMeasureToolsOpen}
-                  measuring={measuring}
-                  setMeasuring={setMeasuring}
-                  gridCenter={getCalibrationCenterPoint(
-                    width,
-                    height,
-                    unitOfMeasure,
-                  )}
-                  zoomedOut={zoomedOut}
-                  magnifying={magnifying}
-                  menusHidden={menusHidden}
-                  menuStates={menuStates}
-                  file={file}
-                  warp={projectionWarp}
-                  lineActionsRef={lineActionsRef}
-                  onLineStatus={setLineStatus}
+                  calibrationTransform={calibrationTransform}
+                  perspective={perspective}
+                  layoutWidth={layoutWidth}
+                  layoutHeight={layoutHeight}
+                  paused={zoomedOut || magnifying}
                 >
-                  <Draggable
-                    className={`absolute ${menusHidden && "!cursor-none"} `}
+                  <MeasureCanvas
+                    className={visible(!isCalibrating)}
                     perspective={perspective}
-                    isCalibrating={isCalibrating}
-                    unitOfMeasure={unitOfMeasure}
                     calibrationTransform={calibrationTransform}
-                    setCalibrationTransform={setCalibrationTransform}
-                    setPerspective={setPerspective}
+                    unitOfMeasure={unitOfMeasure}
+                    unitPreferences={unitPreferences}
+                    displaySettings={displaySettings}
+                    measureToolsOpen={measureToolsOpen && !isCalibrating}
+                    setMeasureToolsOpen={setMeasureToolsOpen}
+                    measuring={measuring}
+                    setMeasuring={setMeasuring}
+                    gridCenter={workingCenter}
+                    zoomedOut={zoomedOut}
+                    magnifying={magnifying}
+                    menusHidden={menusHidden}
+                    menuStates={menuStates}
+                    file={file}
+                    warp={projectionWarp}
+                    lineMenuContainer={lineMenuContainer}
+                    lineMenuHidden={isCalibrating}
+                    lineActionsRef={lineActionsRef}
+                    onLineStatus={setLineStatus}
+                  >
+                    <Draggable
+                      className={`absolute ${menusHidden && "!cursor-none"} `}
+                      perspective={perspective}
+                      isCalibrating={isCalibrating}
+                      unitOfMeasure={unitOfMeasure}
+                      calibrationTransform={calibrationTransform}
+                      setCalibrationTransform={setCalibrationTransform}
+                      setPerspective={setPerspective}
+                      magnifying={magnifying}
+                      setMagnifying={setMagnifying}
+                      setRestoreTransforms={setRestoreTransforms}
+                      restoreTransforms={restoreTransforms}
+                      zoomedOut={zoomedOut}
+                      setZoomedOut={setZoomedOut}
+                      layoutWidth={layoutWidth}
+                      layoutHeight={layoutHeight}
+                      calibrationCenter={workingCenter}
+                      menuStates={menuStates}
+                      toMat={projection.toMat}
+                      warpRendering={
+                        projectionWarp
+                          ? {
+                              projection,
+                              calibrationWidthPx,
+                              calibrationHeightPx,
+                              contentVersion,
+                              patternScale: patternScaleFactor,
+                              filter:
+                                file === null || file.type === "application/pdf"
+                                  ? themeFilter(displaySettings.theme)
+                                  : svgStyle.filter,
+                              onUnsupported: () => setWarpUnsupported(true),
+                            }
+                          : null
+                      }
+                    >
+                      {file === null || file.type === "application/pdf" ? (
+                        <PdfViewer
+                          file={file}
+                          setPageCount={setPageCount}
+                          pageCount={pageCount}
+                          setLayers={setLayers}
+                          layers={layers}
+                          setLayoutWidth={setLayoutWidth}
+                          setLayoutHeight={setLayoutHeight}
+                          lineThickness={
+                            // Safari can't thicken in the style filter, so the
+                            // renderer's own thickening adds the style's width.
+                            isSafari && displaySettings.theme === Theme.Custom
+                              ? lineThickness + displaySettings.style.lineWidth
+                              : lineThickness
+                          }
+                          stitchSettings={stitchSettings}
+                          filter={themeFilter(displaySettings, magnifying)}
+                          dispatchStitchSettings={dispatchStitchSettings}
+                          setLineThicknessStatus={setLineThicknessStatus}
+                          setFileLoadStatus={setFileLoadStatus}
+                          magnifying={magnifying}
+                          gridCenter={workingCenter}
+                          patternScale={patternScaleFactor}
+                          setMenuStates={setMenuStates}
+                          onPageRendered={() => setContentVersion((v) => v + 1)}
+                          sizeIsolation={sizeIsolation}
+                          invertedTheme={isDarkTheme(displaySettings)}
+                          onAnalysis={handleAnalysis}
+                          analyzerRef={analyzerRef}
+                        />
+                      ) : (
+                        <SvgViewer
+                          dataUrl={dataUrl ?? ""}
+                          setFileLoadStatus={setFileLoadStatus}
+                          setLayoutWidth={setLayoutWidth}
+                          setLayoutHeight={setLayoutHeight}
+                          setPageCount={setPageCount}
+                          layers={layers}
+                          setLayers={setLayers}
+                          svgStyle={svgStyle}
+                          patternScale={patternScaleFactor}
+                          setMenuStates={setMenuStates}
+                          patternScaleFactor={patternScaleFactor}
+                          svgDpi={svgDpi}
+                          onSvgDpiDetected={handleSvgDpiDetected}
+                          sizeIsolation={sizeIsolation}
+                          invertedTheme={isDarkTheme(displaySettings)}
+                          onAnalysis={handleAnalysis}
+                          analyzerRef={analyzerRef}
+                        />
+                      )}
+                    </Draggable>
+                    <OverlayCanvas
+                      className={`absolute top-0 pointer-events-none`}
+                      points={points}
+                      width={width}
+                      height={height}
+                      unitOfMeasure={unitOfMeasure}
+                      displaySettings={displaySettings}
+                      calibrationTransform={calibrationTransform}
+                      zoomedOut={zoomedOut}
+                      magnifying={magnifying}
+                      restoreTransforms={restoreTransforms}
+                      patternScale={String(patternScaleFactor)}
+                      projection={projection}
+                      correction={thicknessCorrection.matrix}
+                      reachZone={reachZone}
+                    />
+                    {!isCalibrating && (
+                      <VerificationCanvas
+                        points={points}
+                        width={width}
+                        height={height}
+                        displaySettings={displaySettings}
+                        showKit={
+                          displaySettings.overlay.testKit &&
+                          !displaySettings.overlay.disabled &&
+                          trueScale
+                        }
+                        testKit={testKit}
+                        setTestKit={setTestKit}
+                        dragEnabled={!measuring}
+                        statusText={[
+                          cs("size", {
+                            width,
+                            height,
+                            unit: unitOfMeasure.toLocaleLowerCase(),
+                          }),
+                          statusTextOf(verificationStatus),
+                          patternScaleFactor !== 1
+                            ? cs("projectionScale", {
+                                scale: patternScaleFactor.toFixed(2),
+                              })
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        showStatus={
+                          trueScale &&
+                          ((displaySettings.overlay.calibrationStatus &&
+                            !displaySettings.overlay.disabled) ||
+                            verificationStatus.state ===
+                              VerificationState.Overridden)
+                        }
+                        statusAlert={
+                          verificationStatus.state ===
+                          VerificationState.Overridden
+                        }
+                      />
+                    )}
+                  </MeasureCanvas>
+                  <PatternPicker
+                    active={!isCalibrating && pickMode !== null}
+                    calibrationTransform={calibrationTransform}
+                    markers={
+                      !isCalibrating && menuStates.scale ? scaleCorners : []
+                    }
+                    markerColor={strokeColor(displaySettings)}
+                    onPick={handlePick}
+                    onCancel={cancelPick}
+                  />
+                  {!isCalibrating && (
+                    <FabricCanvas
+                      displaySettings={displaySettings}
+                      zoomedOut={zoomedOut}
+                      magnifying={magnifying}
+                    />
+                  )}
+                  {!isCalibrating &&
+                    file !== null &&
+                    displaySettings.overlay.minimap &&
+                    !displaySettings.overlay.disabled &&
+                    !zoomedOut &&
+                    !magnifying && (
+                      <Minimap displaySettings={displaySettings} />
+                    )}
+                  {displaySettings.style.brightness < 1 && (
+                    // Dims everything projected (low-glare mode). Menus stay above it.
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-black pointer-events-none"
+                      style={{ opacity: 1 - displaySettings.style.brightness }}
+                    />
+                  )}
+
+                  <TableControls
+                    config={controlsConfig}
+                    setConfig={setControlsConfig}
+                    locked={locked}
+                    setLocked={setLocked}
+                    enabled={!controlsOpen && errorMessage === null}
+                    isCalibrating={isCalibrating}
+                    fileOpen={file !== null}
+                    displaySettings={displaySettings}
+                    setDisplaySettings={handleDisplaySettingsChange}
                     magnifying={magnifying}
                     setMagnifying={setMagnifying}
-                    setRestoreTransforms={setRestoreTransforms}
-                    restoreTransforms={restoreTransforms}
                     zoomedOut={zoomedOut}
                     setZoomedOut={setZoomedOut}
+                    measuring={measuring}
+                    setMeasuring={setMeasuring}
+                    calibrationTransform={calibrationTransform}
+                    setRestoreTransforms={setRestoreTransforms}
+                    gridCenter={workingCenter}
                     layoutWidth={layoutWidth}
                     layoutHeight={layoutHeight}
-                    calibrationCenter={getCalibrationCenterPoint(
+                    unitOfMeasure={unitOfMeasure}
+                    calibrationWidth={width}
+                    calibrationHeight={height}
+                    screenPxPerMm={estimateScreenPxPerMm(
+                      points,
                       width,
                       height,
                       unitOfMeasure,
                     )}
-                    menuStates={menuStates}
-                    toMat={projection.toMat}
-                    warpRendering={
-                      projectionWarp
-                        ? {
-                            projection,
-                            calibrationWidthPx,
-                            calibrationHeightPx,
-                            contentVersion,
-                            patternScale: patternScaleFactor,
-                            filter:
-                              file === null || file.type === "application/pdf"
-                                ? themeFilter(displaySettings.theme)
-                                : svgStyle.filter,
-                            onUnsupported: () => setWarpUnsupported(true),
-                          }
-                        : null
-                    }
-                  >
-                    {file === null || file.type === "application/pdf" ? (
-                      <PdfViewer
-                        file={file}
-                        setPageCount={setPageCount}
-                        pageCount={pageCount}
-                        setLayers={setLayers}
-                        layers={layers}
-                        setLayoutWidth={setLayoutWidth}
-                        setLayoutHeight={setLayoutHeight}
-                        lineThickness={
-                          // Safari can't thicken in the style filter, so the
-                          // renderer's own thickening adds the style's width.
-                          isSafari && displaySettings.theme === Theme.Custom
-                            ? lineThickness + displaySettings.style.lineWidth
-                            : lineThickness
-                        }
-                        stitchSettings={stitchSettings}
-                        filter={themeFilter(displaySettings, magnifying)}
-                        dispatchStitchSettings={dispatchStitchSettings}
-                        setLineThicknessStatus={setLineThicknessStatus}
-                        setFileLoadStatus={setFileLoadStatus}
-                        magnifying={magnifying}
-                        gridCenter={getCalibrationCenterPoint(
-                          width,
-                          height,
-                          unitOfMeasure,
-                        )}
-                        patternScale={patternScaleFactor}
-                        setMenuStates={setMenuStates}
-                        onPageRendered={() => setContentVersion((v) => v + 1)}
-                        sizeIsolation={sizeIsolation}
-                        invertedTheme={isDarkTheme(displaySettings)}
-                        onAnalysis={handleAnalysis}
-                        analyzerRef={analyzerRef}
-                      />
-                    ) : (
-                      <SvgViewer
-                        dataUrl={dataUrl ?? ""}
-                        setFileLoadStatus={setFileLoadStatus}
-                        setLayoutWidth={setLayoutWidth}
-                        setLayoutHeight={setLayoutHeight}
-                        setPageCount={setPageCount}
-                        layers={layers}
-                        setLayers={setLayers}
-                        svgStyle={svgStyle}
-                        patternScale={patternScaleFactor}
-                        setMenuStates={setMenuStates}
-                        patternScaleFactor={patternScaleFactor}
-                        svgDpi={svgDpi}
-                        onSvgDpiDetected={handleSvgDpiDetected}
-                        sizeIsolation={sizeIsolation}
-                        invertedTheme={isDarkTheme(displaySettings)}
-                        onAnalysis={handleAnalysis}
-                        analyzerRef={analyzerRef}
-                      />
-                    )}
-                  </Draggable>
-                  <OverlayCanvas
-                    className={`absolute top-0 pointer-events-none`}
-                    points={points}
-                    width={width}
-                    height={height}
-                    unitOfMeasure={unitOfMeasure}
-                    displaySettings={displaySettings}
-                    calibrationTransform={calibrationTransform}
-                    zoomedOut={zoomedOut}
-                    magnifying={magnifying}
-                    restoreTransforms={restoreTransforms}
-                    patternScale={String(patternScaleFactor)}
-                    projection={projection}
-                    correction={thicknessCorrection.matrix}
+                    patternScale={patternScaleFactor}
+                    lineActionsRef={lineActionsRef}
+                    lineStatus={lineStatus}
                   />
-                  {!isCalibrating && (
-                    <VerificationCanvas
-                      points={points}
-                      width={width}
-                      height={height}
-                      displaySettings={displaySettings}
-                      showKit={
-                        displaySettings.overlay.testKit &&
-                        !displaySettings.overlay.disabled &&
-                        trueScale
-                      }
-                      testKit={testKit}
-                      setTestKit={setTestKit}
-                      dragEnabled={!measuring}
-                      statusText={[
-                        cs("size", {
-                          width,
-                          height,
-                          unit: unitOfMeasure.toLocaleLowerCase(),
-                        }),
-                        statusTextOf(verificationStatus),
-                        patternScaleFactor !== 1
-                          ? cs("projectionScale", {
-                              scale: patternScaleFactor.toFixed(2),
-                            })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      showStatus={
-                        trueScale &&
-                        ((displaySettings.overlay.calibrationStatus &&
-                          !displaySettings.overlay.disabled) ||
-                          verificationStatus.state ===
-                            VerificationState.Overridden)
-                      }
-                      statusAlert={
-                        verificationStatus.state ===
-                        VerificationState.Overridden
-                      }
-                    />
-                  )}
-                </MeasureCanvas>
-                <PatternPicker
-                  active={!isCalibrating && pickMode !== null}
-                  calibrationTransform={calibrationTransform}
-                  markers={
-                    !isCalibrating && menuStates.scale ? scaleCorners : []
-                  }
-                  markerColor={strokeColor(displaySettings)}
-                  onPick={handlePick}
-                  onCancel={cancelPick}
-                />
-                {!isCalibrating && (
-                  <FabricCanvas
-                    displaySettings={displaySettings}
-                    zoomedOut={zoomedOut}
-                    magnifying={magnifying}
-                  />
-                )}
-                {!isCalibrating &&
-                  file !== null &&
-                  displaySettings.overlay.minimap &&
-                  !displaySettings.overlay.disabled &&
-                  !zoomedOut &&
-                  !magnifying && <Minimap displaySettings={displaySettings} />}
-                {displaySettings.style.brightness < 1 && (
-                  // Dims everything projected (low-glare mode). Menus stay above it.
+
                   <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-black pointer-events-none"
-                    style={{ opacity: 1 - displaySettings.style.brightness }}
-                  />
-                )}
-
-                <TableControls
-                  config={controlsConfig}
-                  setConfig={setControlsConfig}
-                  locked={locked}
-                  setLocked={setLocked}
-                  enabled={!controlsOpen && errorMessage === null}
-                  isCalibrating={isCalibrating}
-                  fileOpen={file !== null}
-                  displaySettings={displaySettings}
-                  setDisplaySettings={handleDisplaySettingsChange}
-                  magnifying={magnifying}
-                  setMagnifying={setMagnifying}
-                  zoomedOut={zoomedOut}
-                  setZoomedOut={setZoomedOut}
-                  measuring={measuring}
-                  setMeasuring={setMeasuring}
-                  calibrationTransform={calibrationTransform}
-                  setRestoreTransforms={setRestoreTransforms}
-                  gridCenter={getCalibrationCenterPoint(
-                    width,
-                    height,
-                    unitOfMeasure,
-                  )}
-                  layoutWidth={layoutWidth}
-                  layoutHeight={layoutHeight}
-                  unitOfMeasure={unitOfMeasure}
-                  calibrationWidth={width}
-                  calibrationHeight={height}
-                  screenPxPerMm={estimateScreenPxPerMm(
-                    points,
-                    width,
-                    height,
-                    unitOfMeasure,
-                  )}
-                  patternScale={patternScaleFactor}
-                  lineActionsRef={lineActionsRef}
-                  lineStatus={lineStatus}
-                />
-
-                <menu
-                  className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
-                >
-                  <menu className="pointer-events-auto">
-                    <Header
-                      isCalibrating={isCalibrating}
-                      setIsCalibrating={setIsCalibrating}
-                      widthInput={widthInput}
-                      heightInput={heightInput}
-                      width={width}
-                      height={height}
-                      handleHeightChange={handleHeightChange}
-                      handleWidthChange={handleWidthChange}
-                      handleResetCalibration={() => {
-                        localStorage.setItem(
-                          "calibrationContext",
-                          JSON.stringify(
-                            getCalibrationContext(fullScreenHandle.active),
-                          ),
-                        );
-                        dispatch({ type: "set", points: getDefaultPoints() });
-                        // Resetting also clears the refined control points.
-                        localStorage.removeItem(REFINED_CALIBRATION_KEY);
-                        setRefined(defaultRefinedCalibration());
-                      }}
-                      handleFileChange={handleFileChange}
-                      fullScreenHandle={fullScreenHandle}
-                      unitOfMeasure={unitOfMeasure}
-                      setUnitOfMeasure={(newUnit) => {
-                        setUnitOfMeasure(newUnit);
-                        updateLocalSettings({ unitOfMeasure: newUnit });
-                      }}
-                      unitPreferences={unitPreferences}
-                      setUnitPreferences={(newPreferences) => {
-                        setUnitPreferences(newPreferences);
-                        localStorage.setItem(
-                          UNIT_PREFERENCES_KEY,
-                          JSON.stringify(newPreferences),
-                        );
-                      }}
-                      measureToolsOpen={measureToolsOpen}
-                      setMeasureToolsOpen={setMeasureToolsOpen}
-                      displaySettings={displaySettings}
-                      setDisplaySettings={handleDisplaySettingsChange}
-                      layoutWidth={layoutWidth}
-                      layoutHeight={layoutHeight}
-                      lineThickness={lineThickness}
-                      setLineThickness={(newLineThickness) => {
-                        setLineThickness(newLineThickness);
-                        if (file) {
+                    className={`absolute w-screen ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
+                  >
+                    <div className="pointer-events-auto">
+                      <Header
+                        isCalibrating={isCalibrating}
+                        setIsCalibrating={setIsCalibrating}
+                        widthInput={widthInput}
+                        heightInput={heightInput}
+                        width={width}
+                        height={height}
+                        handleHeightChange={handleHeightChange}
+                        handleWidthChange={handleWidthChange}
+                        handleResetCalibration={() => {
                           localStorage.setItem(
-                            `lineThickness:${file.name}`,
-                            String(newLineThickness),
+                            "calibrationContext",
+                            JSON.stringify(
+                              getCalibrationContext(fullScreenHandle.active),
+                            ),
                           );
-                        }
-                      }}
-                      setMenuStates={setMenuStates}
-                      menuStates={menuStates}
-                      measuring={measuring}
-                      setMeasuring={setMeasuring}
-                      showingMovePad={showingMovePad}
-                      setShowingMovePad={(show) => {
-                        setShowingMovePad(show);
-                        updateLocalSettings({ showingMovePad: show });
-                      }}
-                      setCalibrationValidated={setCalibrationValidated}
-                      fullScreenTooltipVisible={fullScreenTooltipVisible}
-                      magnifying={magnifying}
-                      setMagnifying={setMagnifying}
-                      zoomedOut={zoomedOut}
-                      setZoomedOut={setZoomedOut}
-                      fileLoadStatus={fileLoadStatus}
-                      lineThicknessStatus={lineThicknessStatus}
-                      buttonColor={buttonColor}
-                      mailOpen={mailOpen}
-                      setMailOpen={setMailOpen}
-                      invalidCalibration={checkIsConcave(points)}
-                      file={file}
-                      onContextOverride={handleContextOverride}
-                      statusBadge={
-                        <CalibrationStatusBadge
-                          width={width}
-                          height={height}
-                          unitOfMeasure={unitOfMeasure}
-                          status={verificationStatus}
-                          issues={contextIssues}
-                          patternScale={patternScaleFactor}
-                          trueScale={trueScale}
-                          isCalibrating={isCalibrating}
-                          canMarkVerified={canMarkVerified(
-                            contextIssues,
-                            isCalibrating,
-                            trueScale,
-                          )}
-                          onMarkVerified={handleMarkVerified}
-                          lastVerified={lastVerified}
-                          testKitVisible={displaySettings.overlay.testKit}
-                          setTestKitVisible={setTestKitVisible}
-                          testKit={testKit}
-                          setTestKit={setTestKit}
-                          screenDetailsStatus={screenDetailsStatus}
-                          onEnableScreenDetails={() =>
-                            enableScreenDetails(true).then(
-                              setScreenDetailsStatus,
-                            )
+                          dispatch({ type: "set", points: getDefaultPoints() });
+                          // Resetting also clears the refined control points.
+                          localStorage.removeItem(REFINED_CALIBRATION_KEY);
+                          setRefined(defaultRefinedCalibration());
+                        }}
+                        handleFileChange={handleFileChange}
+                        fullScreenHandle={fullScreenHandle}
+                        unitOfMeasure={unitOfMeasure}
+                        setUnitOfMeasure={(newUnit) => {
+                          setUnitOfMeasure(newUnit);
+                          updateLocalSettings({ unitOfMeasure: newUnit });
+                        }}
+                        unitPreferences={unitPreferences}
+                        setUnitPreferences={(newPreferences) => {
+                          setUnitPreferences(newPreferences);
+                          localStorage.setItem(
+                            UNIT_PREFERENCES_KEY,
+                            JSON.stringify(newPreferences),
+                          );
+                        }}
+                        measureToolsOpen={measureToolsOpen}
+                        setMeasureToolsOpen={setMeasureToolsOpen}
+                        displaySettings={displaySettings}
+                        setDisplaySettings={handleDisplaySettingsChange}
+                        layoutWidth={layoutWidth}
+                        layoutHeight={layoutHeight}
+                        lineThickness={lineThickness}
+                        setLineThickness={(newLineThickness) => {
+                          setLineThickness(newLineThickness);
+                          if (file) {
+                            localStorage.setItem(
+                              `lineThickness:${file.name}`,
+                              String(newLineThickness),
+                            );
                           }
+                        }}
+                        setMenuStates={setMenuStates}
+                        menuStates={menuStates}
+                        measuring={measuring}
+                        setMeasuring={setMeasuring}
+                        showingMovePad={showingMovePad}
+                        setShowingMovePad={(show) => {
+                          setShowingMovePad(show);
+                          updateLocalSettings({ showingMovePad: show });
+                        }}
+                        setCalibrationValidated={setCalibrationValidated}
+                        fullScreenTooltipVisible={fullScreenTooltipVisible}
+                        magnifying={magnifying}
+                        setMagnifying={setMagnifying}
+                        zoomedOut={zoomedOut}
+                        setZoomedOut={setZoomedOut}
+                        fileLoadStatus={fileLoadStatus}
+                        lineThicknessStatus={lineThicknessStatus}
+                        buttonColor={buttonColor}
+                        mailOpen={mailOpen}
+                        setMailOpen={setMailOpen}
+                        invalidCalibration={checkIsConcave(points)}
+                        file={file}
+                        workingCenter={workingCenter}
+                        accessibilityOpen={accessibilityOpen}
+                        setAccessibilityOpen={setAccessibilityOpen}
+                        onContextOverride={handleContextOverride}
+                        statusBadge={
+                          <CalibrationStatusBadge
+                            width={width}
+                            height={height}
+                            unitOfMeasure={unitOfMeasure}
+                            status={verificationStatus}
+                            issues={contextIssues}
+                            patternScale={patternScaleFactor}
+                            trueScale={trueScale}
+                            isCalibrating={isCalibrating}
+                            canMarkVerified={canMarkVerified(
+                              contextIssues,
+                              isCalibrating,
+                              trueScale,
+                            )}
+                            onMarkVerified={handleMarkVerified}
+                            lastVerified={lastVerified}
+                            testKitVisible={displaySettings.overlay.testKit}
+                            setTestKitVisible={setTestKitVisible}
+                            testKit={testKit}
+                            setTestKit={setTestKit}
+                            screenDetailsStatus={screenDetailsStatus}
+                            onEnableScreenDetails={() =>
+                              enableScreenDetails(true).then(
+                                setScreenDetailsStatus,
+                              )
+                            }
+                          />
+                        }
+                        calibrationModeControl={calibrationModeControl}
+                        calibrationTools={
+                          <CalibrationToolsMenu
+                            tools={calibrationTools}
+                            isCalibrating={isCalibrating}
+                          />
+                        }
+                        locked={locked}
+                        setLocked={setLocked}
+                        onOpenControls={() => setControlsOpen(true)}
+                      />
+                      {isCalibrating && menuStates.nav && (
+                        <TroubleshootingButton
+                          isDarkTheme={isDarkTheme(displaySettings)}
                         />
-                      }
-                      calibrationModeControl={calibrationModeControl}
-                      calibrationTools={
-                        <CalibrationToolsMenu
-                          tools={calibrationTools}
-                          isCalibrating={isCalibrating}
-                        />
-                      }
-                      locked={locked}
-                      setLocked={setLocked}
-                      onOpenControls={() => setControlsOpen(true)}
-                    />
-                    {isCalibrating && menuStates.nav && (
-                      <TroubleshootingButton
-                        isDarkTheme={isDarkTheme(displaySettings)}
+                      )}
+                      <MailModal open={mailOpen} setOpen={setMailOpen} />
+                      <AccessibilitySettingsModal
+                        open={accessibilityOpen}
+                        setOpen={setAccessibilityOpen}
+                        settings={accessibilitySettings}
+                        setSettings={setAccessibilitySettings}
+                        unitOfMeasure={unitOfMeasure}
+                        gridWidth={width}
+                        gridHeight={height}
+                      />
+                      {errorMessage !== null && !isCalibrating && (
+                        <div
+                          role="status"
+                          className="absolute left-2 top-20 max-w-md flex items-start gap-2 bg-white dark:bg-black dark:text-white border border-red-600 rounded p-2 text-xs"
+                        >
+                          <span className="break-all">
+                            {g("error")}: {errorMessage}
+                          </span>
+                          <Button
+                            className="!px-2 !py-0.5"
+                            onClick={() => setErrorMessage(null)}
+                          >
+                            {g("close")}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+
+                    {!isCalibrating && file !== null && (
+                      <SideMenu
+                        menuStates={menuStates}
+                        setMenuStates={setMenuStates}
+                        pageCount={pageCount}
+                        layers={layers}
+                        dispatchLayersAction={dispatchLayersAction}
+                        file={file}
+                        stitchSettings={stitchSettings}
+                        dispatchStitchSettings={dispatchStitchSettings}
+                        patternScale={patternScale}
+                        dispatchPatternScaleAction={dispatchPatternScaleAction}
+                        svgDpi={svgDpi}
+                        setSvgDpi={handleSvgDpiChange}
+                        scaleCheckPanel={
+                          <ScaleCheckPanel
+                            result={scaleCheck}
+                            status={scaleCheckStatus}
+                            patternScale={patternScale}
+                            onApplyCorrection={(factor) =>
+                              dispatchPatternScaleAction({
+                                type: "set",
+                                scale: factor.toFixed(4),
+                              })
+                            }
+                            manualValue={manualValue}
+                            setManualValue={setManualValue}
+                            manualUnit={manualUnit}
+                            setManualUnit={setManualUnit}
+                            manualActive={pickMode === "corners"}
+                            cornersClicked={scaleCorners.length}
+                            onStartManual={() => {
+                              setScaleCorners([]);
+                              setPickMode("corners");
+                            }}
+                            onCancelManual={() => {
+                              setScaleCorners([]);
+                              setPickMode(null);
+                            }}
+                          />
+                        }
+                        sizeMenu={
+                          <SizeMenu
+                            lineStyles={lineStyles}
+                            styleUnit={
+                              file.name.toLocaleUpperCase().endsWith(".SVG")
+                                ? "px"
+                                : "pt"
+                            }
+                            layers={layers}
+                            dispatchLayersAction={dispatchLayersAction}
+                            sizeIsolation={sizeIsolation}
+                            dispatchSizeIsolation={dispatchSizeIsolation}
+                            pickMode={pickMode}
+                            setPickMode={setPickMode}
+                            pickedStyle={pickedStyle}
+                          />
+                        }
                       />
                     )}
-                    <MailModal open={mailOpen} setOpen={setMailOpen} />
-                    {errorMessage !== null && !isCalibrating && (
-                      <div
-                        role="status"
-                        className="absolute left-2 top-20 max-w-md flex items-start gap-2 bg-white dark:bg-black dark:text-white border border-red-600 rounded p-2 text-xs"
-                      >
-                        <span className="break-all">
-                          {g("error")}: {errorMessage}
-                        </span>
-                        <Button
-                          className="!px-2 !py-0.5"
-                          onClick={() => setErrorMessage(null)}
-                        >
-                          {g("close")}
-                        </Button>
-                      </div>
-                    )}
-                  </menu>
-
-                  {!isCalibrating && file !== null && (
-                    <SideMenu
-                      menuStates={menuStates}
-                      setMenuStates={setMenuStates}
-                      pageCount={pageCount}
-                      layers={layers}
-                      dispatchLayersAction={dispatchLayersAction}
-                      file={file}
-                      stitchSettings={stitchSettings}
-                      dispatchStitchSettings={dispatchStitchSettings}
-                      patternScale={patternScale}
-                      dispatchPatternScaleAction={dispatchPatternScaleAction}
-                      svgDpi={svgDpi}
-                      setSvgDpi={handleSvgDpiChange}
-                      scaleCheckPanel={
-                        <ScaleCheckPanel
-                          result={scaleCheck}
-                          status={scaleCheckStatus}
-                          patternScale={patternScale}
-                          onApplyCorrection={(factor) =>
-                            dispatchPatternScaleAction({
-                              type: "set",
-                              scale: factor.toFixed(4),
-                            })
-                          }
-                          manualValue={manualValue}
-                          setManualValue={setManualValue}
-                          manualUnit={manualUnit}
-                          setManualUnit={setManualUnit}
-                          manualActive={pickMode === "corners"}
-                          cornersClicked={scaleCorners.length}
-                          onStartManual={() => {
-                            setScaleCorners([]);
-                            setPickMode("corners");
-                          }}
-                          onCancelManual={() => {
-                            setScaleCorners([]);
-                            setPickMode(null);
-                          }}
-                        />
-                      }
-                      sizeMenu={
-                        <SizeMenu
-                          lineStyles={lineStyles}
-                          styleUnit={
-                            file.name.toLocaleUpperCase().endsWith(".SVG")
-                              ? "px"
-                              : "pt"
-                          }
-                          layers={layers}
-                          dispatchLayersAction={dispatchLayersAction}
-                          sizeIsolation={sizeIsolation}
-                          dispatchSizeIsolation={dispatchSizeIsolation}
-                          pickMode={pickMode}
-                          setPickMode={setPickMode}
-                          pickedStyle={pickedStyle}
-                        />
-                      }
+                  </div>
+                  {/* The line menu renders here so it follows the header and side
+                  menu in tab order */}
+                  <div ref={setLineMenuContainer} />
+                  <IconButton
+                    className={`${visible(!menusHidden && !menuStates.nav)} !p-1 m-0 border-2 border-black dark:border-white absolute ${menuStates.nav ? "-top-16" : "top-2"} left-1/4 focus:ring-0`}
+                    onClick={() => setMenuStates({ ...menuStates, nav: true })}
+                    ariaLabel={t("menuShow")}
+                    aria-expanded={false}
+                  >
+                    <ExpandMoreIcon ariaLabel="" />
+                  </IconButton>
+                  {!isCalibrating && restoreToastOpen && file !== null && (
+                    <RestoreToast
+                      summary={workspace.state.restored}
+                      fileName={file.name}
+                      onDismiss={dismissRestoreToast}
                     />
                   )}
-                </menu>
-                <IconButton
-                  className={`${visible(!menusHidden)} !p-1 m-0 border-2 border-black dark:border-white absolute ${menuStates.nav ? "-top-16" : "top-2"} left-1/4 focus:ring-0`}
-                  onClick={() => setMenuStates({ ...menuStates, nav: true })}
-                >
-                  <ExpandMoreIcon ariaLabel={t("menuShow")} />
-                </IconButton>
-                {!isCalibrating && restoreToastOpen && file !== null && (
-                  <RestoreToast
-                    summary={workspace.state.restored}
-                    fileName={file.name}
-                    onDismiss={dismissRestoreToast}
-                  />
-                )}
-                {!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING ? (
-                  <LoadingSpinner
-                    height={100}
-                    width={100}
-                    className="absolute left-1/2 top-1/2"
-                  />
-                ) : null}
-              </FabricProvider>
-            </Transformable>
-          </TileAssemblyProvider>
-          <CalibrationToolsLayer
-            tools={calibrationTools}
-            points={points}
-            dispatch={dispatch}
-            width={width}
-            height={height}
-            widthInput={widthInput}
-            heightInput={heightInput}
-            handleWidthChange={handleWidthChange}
-            handleHeightChange={handleHeightChange}
-            unitOfMeasure={unitOfMeasure}
-            setUnitOfMeasure={(newUnit) => {
-              setUnitOfMeasure(newUnit);
-              updateLocalSettings({ unitOfMeasure: newUnit });
-            }}
-            displaySettings={displaySettings}
-            isCalibrating={isCalibrating}
-            setIsCalibrating={setIsCalibrating}
-            fullScreenHandle={fullScreenHandle}
-            invalidCalibration={checkIsConcave(points)}
-            thicknessCorrection={thicknessCorrection}
-          />
-          <ControlsModal
-            open={controlsOpen}
-            onClose={() => setControlsOpen(false)}
-            config={controlsConfig}
-            setConfig={setControlsConfig}
-          />
-          <SvgDpiModal
-            open={svgDpiPromptOpen && svgDpi !== null}
-            suggestedDpi={svgDpi ?? 96}
-            onChoose={handleSvgDpiChange}
-          />
-        </FullScreen>
-      </div>
-      <Filters style={displaySettings.style} morphology={!isSafari} />
-    </main>
+                  {!isCalibrating &&
+                  fileLoadStatus === LoadStatusEnum.LOADING ? (
+                    <LoadingSpinner
+                      label={a("fileLoading", { name: file?.name ?? "" })}
+                      height={100}
+                      width={100}
+                      className="absolute left-1/2 top-1/2"
+                    />
+                  ) : null}
+                </FabricProvider>
+              </Transformable>
+            </TileAssemblyProvider>
+            <CalibrationToolsLayer
+              tools={calibrationTools}
+              points={points}
+              dispatch={dispatch}
+              width={width}
+              height={height}
+              widthInput={widthInput}
+              heightInput={heightInput}
+              handleWidthChange={handleWidthChange}
+              handleHeightChange={handleHeightChange}
+              unitOfMeasure={unitOfMeasure}
+              setUnitOfMeasure={(newUnit) => {
+                setUnitOfMeasure(newUnit);
+                updateLocalSettings({ unitOfMeasure: newUnit });
+              }}
+              displaySettings={displaySettings}
+              isCalibrating={isCalibrating}
+              setIsCalibrating={setIsCalibrating}
+              fullScreenHandle={fullScreenHandle}
+              invalidCalibration={checkIsConcave(points)}
+              thicknessCorrection={thicknessCorrection}
+            />
+            <ControlsModal
+              open={controlsOpen}
+              onClose={() => setControlsOpen(false)}
+              config={controlsConfig}
+              setConfig={setControlsConfig}
+            />
+            <SvgDpiModal
+              open={svgDpiPromptOpen && svgDpi !== null}
+              suggestedDpi={svgDpi ?? 96}
+              onChoose={handleSvgDpiChange}
+              onClose={() => setSvgDpiPromptOpen(false)}
+            />
+          </FullScreen>
+        </div>
+        <Filters style={displaySettings.style} morphology={!isSafari} />
+        <LiveRegion message={announcement} />
+      </main>
+    </AnnounceProvider>
   );
 }
 

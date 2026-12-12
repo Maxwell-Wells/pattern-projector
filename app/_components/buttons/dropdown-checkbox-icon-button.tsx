@@ -1,8 +1,9 @@
-import React, { useState, useRef } from "react";
+import React, { useId, useState, useRef } from "react";
 import { IconButton } from "@/_components/buttons/icon-button";
 import Tooltip from "@/_components/tooltip/tooltip";
 import { visible } from "@/_components/theme/css-functions";
 import useOnClickOutside from "@/_hooks/use-on-click-outside";
+import { useMenuKeyboard } from "@/_hooks/use-menu-keyboard";
 
 type BooleanOption = {
   icon: React.ReactNode;
@@ -41,6 +42,14 @@ export function DropdownCheckboxIconButton<T>({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = `menu-${useId().replace(/:/g, "")}`;
+  const { onTriggerKeyDown, onMenuKeyDown } = useMenuKeyboard({
+    isOpen,
+    setIsOpen,
+    containerRef,
+    menuRef,
+  });
 
   const handleClick = () => {
     setIsOpen(!isOpen);
@@ -71,16 +80,23 @@ export function DropdownCheckboxIconButton<T>({
       <Tooltip description={description} disabled={isOpen}>
         <IconButton
           onClick={handleClick}
-          aria-haspopup="true"
+          onKeyDown={onTriggerKeyDown}
+          ariaLabel={description}
+          aria-haspopup="menu"
           aria-expanded={isOpen}
+          aria-controls={menuId}
         >
           {disabled ? disabledIcon : icon}
         </IconButton>
       </Tooltip>
       <div
+        ref={menuRef}
+        id={menuId}
         className={`${dropdownClasses} ${visible(isOpen)}`}
         tabIndex={-1}
         role="menu"
+        aria-label={description}
+        onKeyDown={onMenuKeyDown}
       >
         {Object.entries(optionSettings).map(([key, option]) => {
           const value = options[key as keyof T];
@@ -91,8 +107,10 @@ export function DropdownCheckboxIconButton<T>({
               key={String(key)}
               htmlFor={inputId}
               className={labelClassName}
-              role="menuitem"
-              tabIndex={isDisabled ? -1 : 0}
+              role="menuitemcheckbox"
+              aria-checked={value as boolean}
+              aria-disabled={isDisabled || undefined}
+              tabIndex={-1}
               onKeyDown={(e) => {
                 if (isDisabled) return;
                 if (e.key === " " || e.key === "Enter") {
@@ -102,7 +120,7 @@ export function DropdownCheckboxIconButton<T>({
               }}
             >
               {(option as BooleanOption).icon && (
-                <span>{(option as BooleanOption).icon}</span>
+                <span aria-hidden="true">{(option as BooleanOption).icon}</span>
               )}
               <input
                 id={inputId}
@@ -114,6 +132,7 @@ export function DropdownCheckboxIconButton<T>({
                 }
                 disabled={isDisabled}
                 tabIndex={-1}
+                aria-hidden="true"
               />
               <span className="select-none flex-grow">
                 {(option as BooleanOption).text}

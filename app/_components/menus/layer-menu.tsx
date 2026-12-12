@@ -26,11 +26,11 @@ export default function LayerMenu({
     <div
       className={`${className ?? ""} ${sideMenuStyles} ${hasLayers && numberOfLayers * 40 < 200 ? "h-fit" : "h-[calc(100vh-8rem)]"} text-sm font-medium border-top-0`}
     >
-      <menu
+      <div
         key="global"
         className="flex items-center justify-between w-full border-b border-gray-200 dark:border-gray-700 p-2"
       >
-        <h1>{t("title")}</h1>
+        <h2>{t("title")}</h2>
         <Button
           style={ButtonStyle.OUTLINE}
           onClick={() =>
@@ -41,9 +41,10 @@ export default function LayerMenu({
         >
           {someLayersVisible ? t("hideAll") : t("showAll")}
         </Button>
-      </menu>
+      </div>
 
-      <menu
+      <ul
+        aria-label={t("title")}
         className={`w-full ${hasLayers && numberOfLayers * 40 > 200 ? "h-[calc(100vh-12rem)] overflow-y-auto scrollbar" : ""}`}
       >
         {Object.entries(layers).map(([key, layer]) => (
@@ -52,7 +53,7 @@ export default function LayerMenu({
               <input
                 id={key}
                 type="checkbox"
-                className="w-4 h-4 accent-purple-600  rounded focus:ring-blue-500 dark:focus:ring-blue-800"
+                className="layer-checkbox w-4 h-4 accent-purple-600  rounded focus:ring-blue-500 dark:focus:ring-blue-800"
                 checked={layer.visible}
                 onChange={() =>
                   dispatchLayerAction({ type: "toggle-layer", key })
@@ -60,14 +61,14 @@ export default function LayerMenu({
               ></input>
               <label
                 htmlFor={key}
-                className="w-full py-3 ms-2 text-sm font-medium text-gray-90"
+                className="w-full py-3 ms-2 text-sm font-medium "
               >
                 {layer.name}
               </label>
             </div>
           </li>
         ))}
-      </menu>
+      </ul>
     </div>
   );
 }

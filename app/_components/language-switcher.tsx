@@ -24,6 +24,7 @@ export default function LanguageSwitcher({ ariaLabel }: { ariaLabel: string }) {
         .map(([locale, language]) => ({
           value: locale,
           text: language,
+          lang: locale,
         }))}
       setSelection={handleLanguageChange}
       selection={locale}

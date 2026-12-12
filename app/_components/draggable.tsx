@@ -40,6 +40,7 @@ export interface WarpRendering {
   filter: string;
   onUnsupported: () => void;
 }
+import { useTranslations } from "next-intl";
 
 export default function Draggable({
   children,
@@ -100,6 +101,7 @@ export default function Draggable({
   // Each drag gets its own key so the whole drag is one undo step.
   const panCount = useRef(0);
   const panKey = useRef("");
+  const a = useTranslations("Accessibility");
 
   // Arrow-key nudging is handled by the remappable table controls
   // (see _lib/table-controls.ts), which also respect lock mode.
@@ -225,6 +227,7 @@ export default function Draggable({
     setRestoreTransforms,
   ]);
 
+  // Resume where the user left off with this file, if a position was saved
   useEffect(() => {
     if (!magnifying && !zoomedOut && restoreTransforms !== null) {
       transformer.setLocalTransform(restoreTransforms.localTransform);
@@ -256,7 +259,10 @@ export default function Draggable({
 
   return (
     <div
-      tabIndex={0}
+      // Not in the tab order: arrow keys move the pattern from anywhere.
+      tabIndex={-1}
+      role="application"
+      aria-label={a("patternArea")}
       className={`${className ?? ""} ${cursorMode} ${visible(!isCalibrating)} select-none absolute top-0 bg-white dark:bg-black transition-all duration-500 w-screen h-screen`}
       onPointerMove={handleMove}
       onPointerDown={handleOnStart}

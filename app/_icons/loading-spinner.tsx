@@ -2,16 +2,21 @@ export default function LoadingSpinner({
   height,
   width,
   className,
+  label,
 }: {
   height?: number;
   width?: number;
   className?: string;
+  /** Accessible description; without it the spinner is decorative. */
+  label?: string;
 }) {
   return (
     <svg
       height={height}
       width={width}
-      aria-hidden="true"
+      aria-hidden={label ? undefined : "true"}
+      role={label ? "img" : undefined}
+      aria-label={label}
       className={`text-gray-50 animate-spin dark:text-gray-200 fill-purple-600 ${className || ""}`}
       viewBox="0 0 100 101"
       fill="none"

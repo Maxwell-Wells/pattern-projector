@@ -109,7 +109,7 @@ export default function InstallButton() {
           <InstallDesktopIcon ariaLabel={t("title")} />
           {t("title")}
         </Button>
-        <Modal open={showModal}>
+        <Modal open={showModal} onClose={() => setShowModal(false)}>
           <ModalTitle>{t("title")}</ModalTitle>
           <ModalText>{createDescription()}</ModalText>
           <ModalActions>

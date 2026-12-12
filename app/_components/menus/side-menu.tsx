@@ -69,119 +69,85 @@ export default function SideMenu({
   const disableStitchMenu =
     pageCount === 0 || file?.name.toLocaleUpperCase().endsWith(".SVG");
 
+  const layersLabel =
+    numberOfLayers > 0
+      ? menuStates.layers
+        ? l("layersOff")
+        : l("layersOn")
+      : l("noLayers");
+  const stitchLabel = menuStates.stitch
+    ? h("stitchMenuHide")
+    : disableStitchMenu
+      ? h("stitchMenuDisabled")
+      : h("stitchMenuShow");
+
+  // Rail buttons, top to bottom. DOM order matches what is seen so the tab
+  // order does too.
+  const rail: {
+    menu: SideMenuType;
+    label: string;
+    icon: ReactNode;
+    disabled?: boolean;
+  }[] = [
+    {
+      menu: SideMenuType.stitch,
+      label: stitchLabel,
+      icon: <FlexWrapIcon ariaLabel="" />,
+      disabled: disableStitchMenu,
+    },
+    {
+      menu: SideMenuType.layers,
+      label: layersLabel,
+      icon: <LayersIcon ariaLabel="" />,
+      disabled: numberOfLayers === 0,
+    },
+    {
+      menu: SideMenuType.sizes,
+      label: menuStates.sizes ? sz("hideMenu") : sz("showMenu"),
+      icon: <SizeIsolationIcon ariaLabel="" />,
+    },
+    {
+      menu: SideMenuType.scale,
+      label: menuStates.scale ? sc("hide") : sc("show"),
+      icon: <TuneIcon ariaLabel="" />,
+    },
+    {
+      menu: SideMenuType.fabric,
+      label: menuStates.fabric ? f("hide") : f("show"),
+      icon: <FabricIcon ariaLabel="" />,
+    },
+    {
+      menu: SideMenuType.guides,
+      label: menuStates.guides ? gm("hide") : gm("show"),
+      icon: <StraightenIcon ariaLabel="" />,
+    },
+  ];
+
   return (
-    <menu className="pointer-events-auto flex w-fit">
-      {/* reverse so the tooltips show on top */}
-      <menu className="w-16 flex flex-col-reverse justify-end gap-2 p-2 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 border-b border-r dark:border-gray-700 transition-all duration-500">
-        <Tooltip description={menuStates.guides ? gm("hide") : gm("show")}>
-          <IconButton
-            active={menuStates.guides}
-            onClick={() =>
-              setMenuStates(
-                toggleSideMenuStates(menuStates, SideMenuType.guides),
-              )
-            }
+    <div className="pointer-events-auto flex w-fit">
+      <div className="side-menu-rail w-16 flex flex-col justify-start gap-2 p-2 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 border-b border-r dark:border-gray-700 transition-all duration-500">
+        {rail.map((item) => (
+          <Tooltip
+            key={item.menu}
+            // to make button underneath clickable
+            className="pointer-events-none"
+            description={item.label}
           >
-            <StraightenIcon
-              ariaLabel={menuStates.guides ? gm("hide") : gm("show")}
-            />
-          </IconButton>
-        </Tooltip>
-        <Tooltip description={menuStates.fabric ? f("hide") : f("show")}>
-          <IconButton
-            active={menuStates.fabric}
-            onClick={() =>
-              setMenuStates(
-                toggleSideMenuStates(menuStates, SideMenuType.fabric),
-              )
-            }
-          >
-            <FabricIcon ariaLabel={menuStates.fabric ? f("hide") : f("show")} />
-          </IconButton>
-        </Tooltip>
-        <Tooltip description={menuStates.scale ? sc("hide") : sc("show")}>
-          <IconButton
-            active={menuStates.scale}
-            onClick={() =>
-              setMenuStates(
-                toggleSideMenuStates(menuStates, SideMenuType.scale),
-              )
-            }
-          >
-            <TuneIcon ariaLabel={menuStates.scale ? sc("hide") : sc("show")} />
-          </IconButton>
-        </Tooltip>
-
-        <Tooltip
-          description={menuStates.sizes ? sz("hideMenu") : sz("showMenu")}
-        >
-          <IconButton
-            active={menuStates.sizes}
-            onClick={() =>
-              setMenuStates(
-                toggleSideMenuStates(menuStates, SideMenuType.sizes),
-              )
-            }
-          >
-            <SizeIsolationIcon
-              ariaLabel={menuStates.sizes ? sz("hideMenu") : sz("showMenu")}
-            />
-          </IconButton>
-        </Tooltip>
-
-        <Tooltip
-          // to make button underneath clickable
-          className="pointer-events-none"
-          description={
-            numberOfLayers > 0
-              ? menuStates.layers
-                ? l("layersOff")
-                : l("layersOn")
-              : l("noLayers")
-          }
-        >
-          <IconButton
-            className="pointer-events-auto"
-            active={menuStates.layers}
-            onClick={() =>
-              setMenuStates(
-                toggleSideMenuStates(menuStates, SideMenuType.layers),
-              )
-            }
-            disabled={numberOfLayers === 0}
-          >
-            <LayersIcon ariaLabel="layers" />
-          </IconButton>
-        </Tooltip>
-
-        <Tooltip
-          className="pointer-events-none"
-          description={
-            menuStates.stitch
-              ? h("stitchMenuHide")
-              : disableStitchMenu
-                ? h("stitchMenuDisabled")
-                : h("stitchMenuShow")
-          }
-        >
-          <IconButton
-            className="pointer-events-auto"
-            active={menuStates.stitch}
-            disabled={disableStitchMenu}
-            onClick={() =>
-              setMenuStates(
-                toggleSideMenuStates(menuStates, SideMenuType.stitch),
-              )
-            }
-          >
-            <FlexWrapIcon
-              ariaLabel={
-                menuStates.stitch ? h("stitchMenuHide") : h("stitchMenuShow")
+            <IconButton
+              className="pointer-events-auto"
+              active={menuStates[item.menu]}
+              disabled={item.disabled}
+              ariaLabel={item.label}
+              aria-expanded={menuStates[item.menu]}
+              onClick={() =>
+                setMenuStates(toggleSideMenuStates(menuStates, item.menu))
               }
-            />
-          </IconButton>
-        </Tooltip>
-      </menu>
+            >
+              {item.icon}
+            </IconButton>
+          </Tooltip>
+        ))}
+      </div>
 
       {menuStates.stitch && (
         <StitchMenu
@@ -208,6 +174,6 @@ export default function SideMenu({
       {menuStates.layers && (
         <LayerMenu dispatchLayerAction={dispatchLayersAction} layers={layers} />
       )}
-    </menu>
+    </div>
   );
 }

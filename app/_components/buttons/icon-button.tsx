@@ -1,5 +1,10 @@
 import { IconButtonStateClass } from "@/_components/theme/colors";
-import { MouseEventHandler, PointerEventHandler } from "react";
+import {
+  AriaAttributes,
+  KeyboardEventHandler,
+  MouseEventHandler,
+  PointerEventHandler,
+} from "react";
 
 export function IconButton({
   children,
@@ -11,8 +16,13 @@ export function IconButton({
   active,
   onPointerDown,
   onPointerUp,
+  onKeyDown,
   style,
   border,
+  ariaLabel,
+  ariaPressed,
+  id,
+  ...aria
 }: {
   children: any;
   disabled?: boolean;
@@ -23,9 +33,15 @@ export function IconButton({
   active?: boolean;
   onPointerDown?: PointerEventHandler<HTMLButtonElement>;
   onPointerUp?: PointerEventHandler<HTMLButtonElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
   style?: React.CSSProperties;
   border?: boolean;
-}) {
+  /** Accessible name. Icon buttons have no visible text, so set this. */
+  ariaLabel?: string;
+  /** Set for on/off toggle buttons. */
+  ariaPressed?: boolean;
+  id?: string;
+} & AriaAttributes) {
   // Placeholder for multiple color options in the future
   // Add other options to IconButtonColor in theme/styles.ts and
   // implement logic here
@@ -37,7 +53,7 @@ export function IconButton({
   }
 
   const defaultClasses =
-    "bg-white dark:bg-black cursor-pointer focus:ring-4 focus:outline-none rounded-full p-2.5";
+    "icon-btn bg-white dark:bg-black cursor-pointer focus:ring-4 focus:outline-none rounded-full p-2.5";
 
   const borderClasses =
     border && disabled
@@ -48,6 +64,9 @@ export function IconButton({
     <a
       className={`${className || ""} ${defaultClasses} ${colorClasses} ${border && borderClasses}`}
       href={href}
+      aria-label={ariaLabel}
+      id={id}
+      {...aria}
     >
       {children}
     </a>
@@ -55,13 +74,18 @@ export function IconButton({
     <button
       type="button"
       name={name}
+      id={id}
       className={`${defaultClasses} ${colorClasses} ${className || ""} ${border && borderClasses}`}
       onClick={onClick}
       disabled={disabled}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onKeyDown={onKeyDown}
       style={style}
+      aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
+      {...aria}
     >
       {children}
     </button>

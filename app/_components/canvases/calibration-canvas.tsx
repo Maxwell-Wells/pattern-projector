@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React, {
   Dispatch,
   SetStateAction,
@@ -113,6 +114,7 @@ export default function CalibrationCanvas({
   /** When set, the user is placing refined (multi-point) control points. */
   refine?: RefineProps | null;
 }) {
+  const a = useTranslations("Accessibility");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hoverControl, setHoverControl] = useState<number>(-1);
 
@@ -281,6 +283,11 @@ export default function CalibrationCanvas({
 
   const handleKeyDown = useCallback(
     function (e: React.KeyboardEvent) {
+      if ((e.key === "Enter" || e.key === " ") && corners.size === 0) {
+        // Keyboard users: take corner control back after Escape released it.
+        e.preventDefault();
+        setCorners(new Set([0]));
+      }
       if (e.code === "Escape") {
         if (corners.size) {
           if (e.target instanceof HTMLElement) {
@@ -313,6 +320,21 @@ export default function CalibrationCanvas({
       }
     },
     [KeyCode.Tab],
+    // Tab cycles corners only while a corner is selected and focus is on the
+    // grid (or nowhere). After Escape, Tab moves through the controls as usual,
+    // so keyboard users are never trapped.
+    () =>
+      corners.size > 0 &&
+      (document.activeElement === document.body ||
+        document.activeElement === canvasRef.current),
+  );
+
+  // Escape anywhere (not only on the grid) releases corner selection, so a
+  // keyboard user can always Tab out to the menus.
+  useKeyDown(
+    () => setCorners(new Set()),
+    [KeyCode.Escape],
+    () => isCalibrating && corners.size > 0,
   );
 
   useProgArrowKeyPoints(
@@ -420,6 +442,8 @@ export default function CalibrationCanvas({
     <canvas
       tabIndex={0}
       ref={canvasRef}
+      role="application"
+      aria-label={a("calibrationGridLabel")}
       className={`${className} outline-none`}
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
