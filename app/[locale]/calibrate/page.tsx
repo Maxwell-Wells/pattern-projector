@@ -426,14 +426,6 @@ export default function Page() {
     }
   });
 
-  // Remove buy me a coffee button when calibrating and projecting
-  useEffect(() => {
-    const element = document.getElementById("bmc-wbtn");
-    if (element) {
-      element.style.display = "none";
-    }
-  }, []);
-
   // Set calibration and perspective transforms
   useEffect(() => {
     calibrationCallback();
