@@ -400,10 +400,7 @@ export function seamGeometry(
       shifts.map((w) => ({ width: w, corner: "miter" as CornerStyle })),
     );
     seam = r.polygon;
-    seamCorners = r.cornerPoints.map((p) => nearestIndex(seam, p).i);
-    if (new Set(seamCorners).size !== seamCorners.length) {
-      seamCorners = Array.from(new Set(seamCorners)).sort((a, b) => a - b);
-    }
+    seamCorners = increasing(r.cornerPoints.map((p) => nearestIndex(seam, p).i));
   }
   const offs: EdgeOffset[] = edges.map((e, i) => ({
     width: allowances[i] / k,
@@ -433,6 +430,15 @@ export function seamGeometry(
     dartIssues,
     changed: cut !== outline,
   };
+}
+
+/**
+ * Corner indices must increase to keep edge i ↔ spec i. A loop removed at
+ * the start can rotate them; then sort (rare, edges may shift).
+ */
+export function increasing(idx: number[]): number[] {
+  const ok = idx.every((v, i) => i === 0 || v > idx[i - 1]);
+  return ok ? idx : Array.from(new Set(idx)).sort((a, b) => a - b);
 }
 
 /** Seam geometry of a piece, or null when it has no (enabled) spec. */

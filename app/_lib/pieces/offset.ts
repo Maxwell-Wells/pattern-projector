@@ -526,7 +526,8 @@ export function cornerPoints(
 /**
  * Offset a closed outline edge by edge. `corners` are vertex indices;
  * `edges[i]` describes edge i (from corner i to corner i+1). Returns the
- * offset polygon (self-intersections removed) and, per corner, the first
+ * offset polygon (self-intersections removed) and, per corner (aligned
+ * with the sorted corner indices, i.e. the start of each edge), the first
  * point produced for it (useful to find the corners again).
  */
 export function offsetOutline(
@@ -577,32 +578,31 @@ export function offsetOutline(
   const offs = parts.map((e, i) => offsetPolyline(e, widths[i], o, roundAbove));
   const result: Pt[] = [];
   const cornerPts: Pt[] = [];
+  // Corner c_i is where edge i starts (end of edge i−1). Emit it first so
+  // the polygon starts at corner 0 and corner indices stay increasing.
   for (let i = 0; i < k; i++) {
-    const off = offs[i];
-    // Interior points of this edge's offset (its ends are replaced by corners).
-    for (let j = 1; j < off.length - 1; j++) result.push(off[j]);
-    const next = (i + 1) % k;
-    const c = parts[i][parts[i].length - 1];
+    const prev = (i - 1 + k) % k;
+    const c = parts[i][0];
     const style = resolveCornerStyle(
-      edges[i]?.corner,
+      edges[prev]?.corner,
+      !!edges[prev]?.hem && widths[prev] > 0,
       !!edges[i]?.hem && widths[i] > 0,
-      !!edges[next]?.hem && widths[next] > 0,
     );
     const pts = cornerPoints(
       c,
-      endDir(parts[i]),
+      endDir(parts[prev]),
+      widths[prev],
+      startDir(parts[i]),
       widths[i],
-      startDir(parts[next]),
-      widths[next],
       o,
       style,
       limit,
     );
     cornerPts.push(pts[0]);
     result.push(...pts);
+    const off = offs[i];
+    for (let j = 1; j < off.length - 1; j++) result.push(off[j]);
   }
-  // Rotate so that the polygon starts at the first corner's points (the
-  // corner of the last edge comes last; that's fine for a closed ring).
   return { polygon: removeLoops(result, o), cornerPoints: cornerPts };
 }
 

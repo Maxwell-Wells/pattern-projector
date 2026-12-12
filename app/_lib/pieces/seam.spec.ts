@@ -121,6 +121,19 @@ describe("seam geometry", () => {
     expect(area(g.seam)).toBeCloseTo(100 * 160, 6);
   });
 
+  it("keeps edge settings on the right edges after the seam line moves", () => {
+    const s = newSeamSpec(rect, { allowance: 0 });
+    s.edges[2] = defaultEdgeSpec({ kind: "hem", existing: 40 }); // bottom
+    s.edges[1] = defaultEdgeSpec({ allowance: 5, existing: 10 }); // right
+    const g = seamGeometry(rect, s, defaults, 1);
+    expect(g.edges[2].kind).toBe("hem");
+    // Seam: 90 × 160; cut adds 5 on the right and the 30 hem at the bottom.
+    expect(Math.max(...g.cut.map((p) => p.x))).toBeCloseTo(95, 6);
+    expect(Math.max(...g.cut.map((p) => p.y))).toBeCloseTo(190, 6);
+    expect(Math.min(...g.cut.map((p) => p.y))).toBeCloseTo(0, 6);
+    expect(g.lengths[1]).toBeCloseTo(160, 6);
+  });
+
   it("lengthens at the hem along the side seams", () => {
     const skirt: Pt[] = [
       { x: 10, y: 0 },

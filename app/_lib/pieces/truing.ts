@@ -105,8 +105,10 @@ export function kinkAngle(a: Pt[], b: Pt[], window: number): number | null {
 /**
  * Smooth a curve across the joint: `a` arrives at the joint (its last point
  * is the joint), `b` leaves it (its first point is the joint). Points within
- * `window` arc length of the joint are smoothed; the joint and the far
- * points stay fixed. Returns the new point lists.
+ * `window` arc length of the joint are smoothed, including the joint (as
+ * on paper, the corner is blended; the caller moves it on both pieces).
+ * The far points stay fixed. Returns the new point lists, which share the
+ * joint point.
  */
 export function smoothAcross(
   a: Pt[],
@@ -123,7 +125,7 @@ export function smoothAcross(
     s[i] = s[i + 1] + len(sub(pts[i + 1], pts[i]));
   for (let i = j + 1; i < n; i++)
     s[i] = s[i - 1] + len(sub(pts[i], pts[i - 1]));
-  const free = pts.map((_, i) => i > 0 && i < n - 1 && i !== j && s[i] <= window);
+  const free = pts.map((_, i) => i > 0 && i < n - 1 && s[i] <= window);
   let cur = pts.slice();
   for (let it = 0; it < iterations; it++) {
     const next = cur.slice();

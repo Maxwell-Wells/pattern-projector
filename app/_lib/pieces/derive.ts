@@ -43,6 +43,7 @@ import {
   SeamDefaults,
   SeamSpec,
   defaultEdgeSpec,
+  increasing,
   newSeamSpec,
   seamGeometry,
 } from "./seam";
@@ -232,7 +233,7 @@ export function moveEdges(
     corners,
     widths.map((w) => ({ width: w, corner: "miter" as const })),
   );
-  const cs = r.cornerPoints.map((c) => {
+  const cs = increasing(r.cornerPoints.map((c) => {
     let bi = 0;
     let bd = Infinity;
     r.polygon.forEach((q, i) => {
@@ -243,7 +244,7 @@ export function moveEdges(
       }
     });
     return bi;
-  });
+  }));
   return { poly: r.polygon, corners: cs };
 }
 
