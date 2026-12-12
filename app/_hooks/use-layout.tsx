@@ -377,7 +377,11 @@ export function LayoutProvider({
     () => (ctx && layout ? validateLayout(ctx, layout, nameOf) : []),
     [ctx, layout, nameOf],
   );
-  const status = layoutStatus(issues);
+  // A material without a fabric is a warning for the whole project (LAY-08).
+  const missingFabric = materials.some((k) => !doc.layouts[k]?.fabricId);
+  const baseStatus = layoutStatus(issues);
+  const status: LayoutStatus =
+    baseStatus === "green" && missingFabric ? "amber" : baseStatus;
 
   const tableLength = (tableLengthPx * 72) / 96;
   const sections = sectionCount(

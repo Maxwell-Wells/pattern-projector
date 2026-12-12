@@ -9,7 +9,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useLayout } from "@/_hooks/use-layout";
 import { usePieces } from "@/_hooks/use-pieces";
 import { isEditableTarget } from "@/_hooks/use-key-down";
-import { canvasWidth, geometryOf, leftoverRegions } from "@/_lib/layout";
+import {
+  canvasWidth,
+  geometryOf,
+  leftoverRegions,
+  makeShape,
+} from "@/_lib/layout";
 import { usePiecesT } from "@/_components/pieces/piece-text";
 import LayoutCanvas, { CanvasMode } from "./layout-canvas";
 import FabricEditor from "./fabric-editor";
@@ -112,6 +117,15 @@ export default function LayoutPlanner() {
       .map((i) => L.ctx && geometryOf(L.ctx, i))
       .filter(Boolean)
       .map((g) => g!.shape);
+    // Flaws to avoid are not usable leftovers.
+    for (const f of L.fabric.flaws) {
+      if (f.severity !== "avoid") continue;
+      const poly = Array.from({ length: 12 }, (_, k) => ({
+        x: f.x + f.radius * Math.cos((k * Math.PI) / 6),
+        y: f.y + f.radius * Math.sin((k * Math.PI) / 6),
+      }));
+      shapes.push(makeShape([poly]));
+    }
     const minSide = (5 * 72) / 2.54;
     return leftoverRegions(shapes, L.stats.usedLength, canvasWidth(L.fabric), {
       gap: L.doc.settings.gap,
