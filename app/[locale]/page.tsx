@@ -82,6 +82,9 @@ export default function Home() {
           >
             {t("calibrate")}
           </Button>
+          <Button href="/digitize" style={ButtonStyle.OUTLINE}>
+            {t("digitize")}
+          </Button>
           <LanguageSwitcher ariaLabel={t("choose-language")} />
         </menu>
       </nav>

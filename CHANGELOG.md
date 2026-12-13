@@ -109,6 +109,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fabric-adaptive line colour suggestion from a camera sample (white, green, yellow, cyan, magenta, red)
 - Fabric sticker tracking with an explicit "Re-align now" (never moves the projection by itself)
 - Projected table buttons pressed by holding a hand over them for one second
+- Digitize page: photograph a pattern on a cutting mat or on a printable calibration sheet (PDF with corner markers, detected automatically) and get a true-scale image. Perspective is corrected, optional radial lens correction (k1, k2) is estimated from extra points and straight lines, several photos can be joined through shared points, and an estimated accuracy is shown. All processing is on-device in a Web Worker.
+- Line tracing: adaptive threshold or single-colour filter, centre-line or outline tracing, simplification and smoothing, pick an outline from overlapping lines, straighten, notch marks and a grainline.
+- Save the result as an SVG sized in millimetres with layers "Traced outline", "Notches", "Grainline" and "Reference photo", download it or open it directly in the projector.
 
 ### Changed
 

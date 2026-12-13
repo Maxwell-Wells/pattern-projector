@@ -22,6 +22,7 @@ import {
   getPerspectiveTransformFromPoints,
 } from "@/_lib/geometry";
 import isValidFile from "@/_lib/is-valid-file";
+import { takeHandoff } from "@/_lib/digitize/handoff";
 import {
   CadDrawing,
   CadParseResult,
@@ -1201,6 +1202,18 @@ export default function Page() {
     setCalibrationLoaded(true);
   }, []);
 
+  // A pattern digitized from photos is handed over through IndexedDB
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("digitized")) return;
+    takeHandoff()
+      .then((f) => {
+        // No user gesture here, so don't try to enter full screen.
+        if (f) openFile(f, true);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Open a project from /calibrate?project=ID (PRJ-01): load its pattern file
   // from IndexedDB and restore the per-file state exactly as it was left.
   const projectLoaded = useRef(false);
@@ -1230,8 +1243,10 @@ export default function Page() {
   // Crash recovery: reopen the file that was open when the page was closed,
   // and return to projecting if that's what the user was doing.
   useEffect(() => {
-    // A project link (/calibrate?project=ID) opens the project's file instead.
-    if (new URLSearchParams(window.location.search).get("project")) {
+    // A project link (/calibrate?project=ID) or a digitized pattern
+    // (/calibrate?digitized) opens that file instead.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("project") || params.has("digitized")) {
       return;
     }
     const session = readLastSession();
