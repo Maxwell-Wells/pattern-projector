@@ -104,6 +104,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Companion controller (remote): a second window on the same device or a phone on the same Wi-Fi can drive the projector with large buttons (next/previous line, mark cut, nudge, rotate, flip, recentre, invert, grid, magnify, zoom out) and shows a live, pinch-zoomable picture of the mat. Open it from "Connect remote" in the header. No server is involved: windows talk over BroadcastChannel, phones over a WebRTC data channel paired by QR codes (local network only, host candidates, no STUN). See docs/companion-controller.md.
 - Dependency-free QR code encoder and a versioned, unit-tested remote message protocol
 - Voice commands (opt-in, off by default): next, previous, mark cut, nudge, rotate, flip, center, invert, line colors, grid, magnify, zoom out and stop listening, with an optional wake word, listening indicator, on-screen confirmation and beep. Uses on-device speech recognition where the browser supports it; cloud recognition must be allowed explicitly. Commands that move the pattern need a clear match.
+- Camera tools (on-device, images never leave the browser): camera-assisted calibration with printable fiducial markers (or clicked mat corners), projected dot sequence, honest accuracy report in mm, reviewable and editable corners with restore of the previous ones
+- Calibration drift check: reference marker frame stored after calibration, "Check drift" with movement in mm, optional passive idle check with a non-modal warning, and a projector check with a quick re-registration proposal
+- Fabric-adaptive line colour suggestion from a camera sample (white, green, yellow, cyan, magenta, red)
+- Fabric sticker tracking with an explicit "Re-align now" (never moves the projection by itself)
+- Projected table buttons pressed by holding a hand over them for one second
 
 ### Changed
 

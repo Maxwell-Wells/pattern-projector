@@ -144,6 +144,9 @@ import { toggleFullScreen } from "@/_lib/full-screen";
 import { PiecesNicheProvider } from "@/_hooks/use-niche";
 import RemoteHostProvider from "@/_components/remote/remote-host";
 import VoiceControl from "@/_components/voice/voice-control";
+import CameraTools from "@/_components/camera/camera-tools";
+import { LineColourName, lineColourFilter } from "@/_lib/camera/contrast";
+import { loadLineColour } from "@/_lib/camera/storage";
 import { LineControls, LineSummary } from "@/_lib/line-controls";
 import NicheLayer from "@/_components/niche/niche-layer";
 import MarkingBar from "@/_components/pieces/marking-bar";
@@ -309,6 +312,8 @@ export default function Page() {
   const [zoomedOut, setZoomedOut] = useState<boolean>(false);
   const [menusHidden, setMenusHidden] = useState<boolean>(false);
   const [isIdle, setIsIdle] = useState(false);
+  // DISP-03: line colour chosen from the camera's fabric sample (only applied to the Dark theme)
+  const [lineColour, setLineColour] = useState<LineColourName | null>(null);
   const [menuStates, setMenuStates] = useState<MenuStates>(
     getDefaultMenuStates(),
   );
@@ -648,7 +653,10 @@ export default function Page() {
     lineThickness: number,
     settings: DisplaySettings,
   ) {
-    const t = themeFilter(settings, magnifying);
+    const t =
+      lineColour && settings.theme === Theme.Dark
+        ? lineColourFilter(lineColour)
+        : themeFilter(settings, magnifying);
     const thicken = erosionFilter(magnifying ? 0 : lineThickness);
     if (thicken == "none") {
       return t;
@@ -1129,6 +1137,7 @@ export default function Page() {
 
   // Load data from localStorage
   useEffect(() => {
+    setLineColour(loadLineColour());
     setAccessibilitySettingsState(loadAccessibilitySettings());
     setControlsConfigState(
       parseControlsConfig(localStorage.getItem(CONTROLS_STORAGE_KEY)),
@@ -2486,6 +2495,19 @@ export default function Page() {
                           >
                             <ExpandMoreIcon ariaLabel="" />
                           </IconButton>
+                          <CameraTools
+                            points={points}
+                            dispatch={dispatch}
+                            width={width}
+                            height={height}
+                            unitOfMeasure={unitOfMeasure}
+                            displaySettings={displaySettings}
+                            setDisplaySettings={handleDisplaySettingsChange}
+                            lineColour={lineColour}
+                            setLineColour={setLineColour}
+                            isIdle={isIdle}
+                            menusHidden={menusHidden}
+                          />
                           {!isCalibrating &&
                             restoreToastOpen &&
                             file !== null && (
