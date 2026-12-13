@@ -341,7 +341,12 @@ export default function DisplayStyleMenu({
   return (
     <div className="relative inline-block" ref={containerRef}>
       <Tooltip description={t("title")} disabled={isOpen}>
-        <IconButton onClick={() => setIsOpen(!isOpen)} active={isOpen}>
+        <IconButton
+          onClick={() => setIsOpen(!isOpen)}
+          active={isOpen}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+        >
           <PaletteIcon ariaLabel={t("title")} />
         </IconButton>
       </Tooltip>

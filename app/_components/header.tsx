@@ -95,6 +95,7 @@ import StraightenIcon from "@/_icons/straighten-icon";
 import FabricIcon from "@/_icons/fabric-icon";
 import { useRemoteHost } from "@/_components/remote/remote-host";
 import RemoteIcon from "@/_icons/remote-icon";
+import HeaderMoreMenu, { MoreItem } from "@/_components/header-more-menu";
 
 export default function Header({
   isCalibrating,
@@ -228,6 +229,9 @@ export default function Header({
   const history = useHistoryContext();
   const t = useTranslations("Header");
   const a = useTranslations("Accessibility");
+  const ds = useTranslations("DisplayStyle");
+  const up = useTranslations("UnitPreferences");
+  const ct = useTranslations("CalibrationTools");
   const remote = useRemoteHost();
 
   const fileInputClassNames = useMemo(() => {
@@ -411,6 +415,40 @@ export default function Header({
     }
   }, [mailOpen]);
 
+  const magnifyButton = (
+    <IconButton
+      onClick={() => setMagnifying(!magnifying)}
+      active={magnifying}
+      disabled={zoomedOut || locked || multiProjectorActive}
+      ariaLabel={t("magnify")}
+      ariaPressed={magnifying}
+    >
+      <ZoomInIcon ariaLabel="" />
+    </IconButton>
+  );
+  const zoomOutButton = (
+    <IconButton
+      onClick={() => setZoomedOut(!zoomedOut)}
+      active={zoomedOut}
+      disabled={magnifying || locked || multiProjectorActive}
+      ariaLabel={t("zoomOut")}
+      ariaPressed={zoomedOut}
+    >
+      <ZoomOutIcon ariaLabel="" />
+    </IconButton>
+  );
+  const measureToolsButton = (
+    <IconButton
+      onClick={() => setMeasureToolsOpen(!measureToolsOpen)}
+      active={measureToolsOpen}
+      disabled={magnifying}
+      ariaLabel={t("measureTools")}
+      ariaPressed={measureToolsOpen}
+    >
+      <SetSquareIcon ariaLabel="" />
+    </IconButton>
+  );
+
   // Keyboard shortcuts (H, V, C, R, L, M, Z, …) are handled by the
   // remappable table controls; see _lib/table-controls.ts.
 
@@ -464,13 +502,13 @@ export default function Header({
         </ModalActions>
       </Modal>
       <header
-        className={`${menuStates.nav ? "visible" : "invisible"} relative z-10 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 w-full border-b dark:border-gray-700 transition-all duration-500 h-16 flex items-center ${menuStates.nav ? "translate-y-0" : "-translate-y-16"}`}
+        className={`${menuStates.nav ? "visible" : "invisible"} relative z-10 [&:has([data-more-open=true])]:z-50 bg-opacity-60 dark:bg-opacity-50 bg-white dark:bg-black left-0 w-full border-b dark:border-gray-700 transition-all duration-500 h-16 flex items-center ${menuStates.nav ? "translate-y-0" : "-translate-y-16"}`}
       >
         <nav
-          className="mx-auto flex max-w-7xl items-center justify-between p-2 lg:px-8 w-full"
+          className="flex items-center justify-between gap-2 px-2 lg:px-4 w-full min-w-0"
           aria-label="Global"
         >
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 min-w-0">
             <Tooltip
               className={visible(isCalibrating || fullScreenHandle.active)}
               description={
@@ -506,248 +544,335 @@ export default function Header({
                 <ExpandLessIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
-            {onOpenMultiProjector && (
-              <Tooltip description={t("multiProjector")}>
-                <IconButton
-                  onClick={onOpenMultiProjector}
-                  active={multiProjectorActive}
-                >
-                  <MultiProjectorIcon ariaLabel={t("multiProjector")} />
-                </IconButton>
-              </Tooltip>
-            )}
-            <Tooltip description={t("invertColor")}>
-              <IconButton
-                ariaLabel={`${t("invertColor")}: ${displaySettings.theme}`}
-                onClick={() => {
-                  setDisplaySettings({
-                    ...displaySettings,
-                    theme: nextTheme(displaySettings.theme),
-                  });
-                }}
-              >
-                {isDarkTheme(displaySettings) ? (
-                  <InvertColorIcon
-                    fill={strokeColor(displaySettings)}
-                    ariaLabel=""
-                  />
-                ) : (
-                  <InvertColorOffIcon ariaLabel="" />
-                )}
-              </IconButton>
-            </Tooltip>
-            <DisplayStyleMenu
-              displaySettings={displaySettings}
-              setDisplaySettings={setDisplaySettings}
-            />
-            <UnitPreferencesMenu
-              unitPreferences={unitPreferences}
-              setUnitPreferences={setUnitPreferences}
-            />
-            <Tooltip
-              description={`${t("connectRemote")}${remote.peers > 0 ? ` (${remote.peers})` : ""}`}
-            >
-              <IconButton onClick={remote.openModal} active={remote.peers > 0}>
-                <RemoteIcon ariaLabel={t("connectRemote")} />
-              </IconButton>
-            </Tooltip>
-            {!isCalibrating && (
-              <DropdownCheckboxIconButton
-                description={t("overlayOptions")}
-                icon={<GridOnIcon ariaLabel={t("overlayOptions")} />}
-                disabledIcon={<GridOffIcon ariaLabel={t("overlayOptions")} />}
-                disableOptionKey="disabled"
-                options={displaySettings.overlay}
-                optionSettings={overlayOptions}
-                setSelectedOptions={(options) => {
-                  setDisplaySettings({
-                    ...displaySettings,
-                    overlay: {
-                      ...displaySettings.overlay,
-                      ...options,
-                    },
-                  });
-                }}
-              />
-            )}
-            {!isCalibrating && (
-              <DropdownIconButton
-                loadStatus={lineThicknessStatus}
-                dropdownClassName="w-fit -left-5"
-                description={t("lineWeight")}
-                icon={<LineWeightIcon ariaLabel={t("lineWeight")} />}
-                options={lineThicknessOptions}
-                setSelection={setLineThickness}
-                selection={lineThickness}
-              />
-            )}
-            {calibrationTools}
-          </div>
-          <div className={`flex items-center gap-1 ${visible(isCalibrating)}`}>
-            <div className="flex gap-1">
-              <InlineInput
-                className="relative flex flex-col"
-                inputClassName="pl-6 pr-7 w-28"
-                handleChange={handleWidthChange}
-                id="width"
-                label={t("width")}
-                ariaLabel={`${a("gridWidth")} (${unitOfMeasure.toLocaleLowerCase()})`}
-                labelRight={unitOfMeasure.toLocaleLowerCase()}
-                name="width"
-                value={widthInput}
-                type="text"
-              />
-              <InlineInput
-                className="relative flex flex-col"
-                inputClassName="pl-6 pr-7 w-28"
-                handleChange={handleHeightChange}
-                id="height"
-                label={t("height")}
-                ariaLabel={`${a("gridHeight")} (${unitOfMeasure.toLocaleLowerCase()})`}
-                labelRight={unitOfMeasure.toLocaleLowerCase()}
-                name="height"
-                value={heightInput}
-                type="text"
-              />
-              <InlineSelect
-                handleChange={(e) => setUnitOfMeasure(e.target.value)}
-                id="unit_of_measure"
-                name="unit_of_measure"
-                ariaLabel={a("unitOfMeasure")}
-                value={unitOfMeasure}
-                options={[
-                  { value: IN, label: "in" },
-                  { value: CM, label: "cm" },
-                ]}
-              />
-              {calibrationModeControl}
-            </div>
-            <Tooltip description={t("delete")}>
-              <IconButton
-                className={`${visible(isCalibrating)}`}
-                onClick={handleResetCalibration}
-                ariaLabel={t("delete")}
-              >
-                <DeleteIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip
-              description={
-                showingMovePad ? t("hideMovement") : t("showMovement")
+            <HeaderMoreMenu
+              label={t("moreTools")}
+              indicator={
+                multiProjectorActive ||
+                teachingActive ||
+                voiceListening ||
+                remote.peers > 0
               }
             >
-              <IconButton
-                className={`${visible(isCalibrating)}`}
-                onClick={() => setShowingMovePad(!showingMovePad)}
-                ariaLabel={t("showMovement")}
-                ariaPressed={showingMovePad}
-              >
-                <MoveIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-          </div>
-          <div className={`flex items-center gap-1 ${visible(!isCalibrating)}`}>
-            <Tooltip description={t("undo")}>
-              <IconButton onClick={history.undo} disabled={!history.canUndo}>
-                <UndoIcon ariaLabel={t("undo")} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("redo")}>
-              <IconButton onClick={history.redo} disabled={!history.canRedo}>
-                <RedoIcon ariaLabel={t("redo")} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("flipHorizontal")}>
-              <IconButton
-                onClick={handleFlipHorizontal}
-                disabled={zoomedOut || magnifying || locked}
-                ariaLabel={t("flipHorizontal")}
-              >
-                <FlipVerticalIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("flipVertical")}>
-              <IconButton
-                onClick={handleFlipVertical}
-                disabled={zoomedOut || magnifying || locked}
-                ariaLabel={t("flipVertical")}
-              >
-                <FlipHorizontalIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("rotate90")}>
-              <IconButton
-                onClick={handleRotate90}
-                disabled={zoomedOut || magnifying || locked}
-                ariaLabel={t("rotate90")}
-              >
-                <Rotate90DegreesCWIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("recenter")}>
-              <IconButton
-                disabled={zoomedOut || magnifying || locked}
-                ariaLabel={t("recenter")}
-                onClick={actions.resetAndRecenter}
-              >
-                <RecenterIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("magnify")}>
-              <IconButton
-                onClick={() => setMagnifying(!magnifying)}
-                active={magnifying}
-                disabled={zoomedOut || locked || multiProjectorActive}
-                ariaLabel={t("magnify")}
-                ariaPressed={magnifying}
-              >
-                <ZoomInIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("zoomOut")}>
-              <IconButton
-                onClick={() => setZoomedOut(!zoomedOut)}
-                active={zoomedOut}
-                disabled={magnifying || locked || multiProjectorActive}
-                ariaLabel={t("zoomOut")}
-                ariaPressed={zoomedOut}
-              >
-                <ZoomOutIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("measure")}>
-              <IconButton
-                onClick={() => setMeasuring(!measuring)}
-                active={measuring}
-                disabled={magnifying || locked}
-                ariaLabel={t("measure")}
-                ariaPressed={measuring}
-              >
-                <MarkAndMeasureIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("measureTools")}>
-              <IconButton
-                onClick={() => setMeasureToolsOpen(!measureToolsOpen)}
-                active={measureToolsOpen}
-                disabled={magnifying}
-              >
-                <SetSquareIcon ariaLabel={t("measureTools")} />
-              </IconButton>
-            </Tooltip>
-            {setLocked && (
-              <Tooltip description={locked ? t("unlock") : t("lock")}>
-                <IconButton onClick={() => setLocked(!locked)} active={locked}>
-                  {locked ? (
-                    <LockIcon ariaLabel={t("unlock")} />
+              {onOpenMultiProjector && (
+                <MoreItem label={t("multiProjector")} closes>
+                  <IconButton
+                    onClick={onOpenMultiProjector}
+                    active={multiProjectorActive}
+                    ariaLabel={t("multiProjector")}
+                    ariaPressed={multiProjectorActive}
+                  >
+                    <MultiProjectorIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
+              <MoreItem label={t("invertColor")}>
+                <IconButton
+                  ariaLabel={`${t("invertColor")}: ${displaySettings.theme}`}
+                  onClick={() => {
+                    setDisplaySettings({
+                      ...displaySettings,
+                      theme: nextTheme(displaySettings.theme),
+                    });
+                  }}
+                >
+                  {isDarkTheme(displaySettings) ? (
+                    <InvertColorIcon
+                      fill={strokeColor(displaySettings)}
+                      ariaLabel=""
+                    />
                   ) : (
-                    <LockOpenIcon ariaLabel={t("lock")} />
+                    <InvertColorOffIcon ariaLabel="" />
                   )}
                 </IconButton>
-              </Tooltip>
+              </MoreItem>
+              <MoreItem label={ds("title")}>
+                <DisplayStyleMenu
+                  displaySettings={displaySettings}
+                  setDisplaySettings={setDisplaySettings}
+                />
+              </MoreItem>
+              <MoreItem label={up("title")}>
+                <UnitPreferencesMenu
+                  unitPreferences={unitPreferences}
+                  setUnitPreferences={setUnitPreferences}
+                />
+              </MoreItem>
+              {!isCalibrating && (
+                <MoreItem label={t("overlayOptions")}>
+                  <DropdownCheckboxIconButton
+                    description={t("overlayOptions")}
+                    icon={<GridOnIcon ariaLabel={t("overlayOptions")} />}
+                    disabledIcon={
+                      <GridOffIcon ariaLabel={t("overlayOptions")} />
+                    }
+                    disableOptionKey="disabled"
+                    options={displaySettings.overlay}
+                    optionSettings={overlayOptions}
+                    setSelectedOptions={(options) => {
+                      setDisplaySettings({
+                        ...displaySettings,
+                        overlay: {
+                          ...displaySettings.overlay,
+                          ...options,
+                        },
+                      });
+                    }}
+                  />
+                </MoreItem>
+              )}
+              {!isCalibrating && (
+                <MoreItem label={t("lineWeight")}>
+                  <DropdownIconButton
+                    loadStatus={lineThicknessStatus}
+                    dropdownClassName="w-fit -left-5"
+                    description={t("lineWeight")}
+                    icon={<LineWeightIcon ariaLabel={t("lineWeight")} />}
+                    options={lineThicknessOptions}
+                    setSelection={setLineThickness}
+                    selection={lineThickness}
+                  />
+                </MoreItem>
+              )}
+              {calibrationTools && (
+                <MoreItem label={ct("menu")}>{calibrationTools}</MoreItem>
+              )}
+              <MoreItem label={t("connectRemote")} closes>
+                <IconButton
+                  onClick={remote.openModal}
+                  active={remote.peers > 0}
+                  ariaLabel={`${t("connectRemote")}${remote.peers > 0 ? ` (${remote.peers})` : ""}`}
+                >
+                  <RemoteIcon ariaLabel="" />
+                </IconButton>
+              </MoreItem>
+              {onOpenControls && (
+                <MoreItem label={t("controlsShort")} closes>
+                  <IconButton
+                    onClick={onOpenControls}
+                    ariaLabel={t("controls")}
+                  >
+                    <KeyboardIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
+              <MoreItem label={t("voice")} closes>
+                <IconButton
+                  onClick={onVoiceClick}
+                  active={voiceListening}
+                  ariaLabel={t("voice")}
+                  aria-haspopup="dialog"
+                >
+                  <MicIcon ariaLabel="" />
+                </IconButton>
+              </MoreItem>
+              {!isCalibrating && (
+                <MoreItem label={t("teaching")}>
+                  <IconButton
+                    onClick={onToggleTeaching}
+                    active={teachingActive}
+                    ariaLabel={t("teaching")}
+                    ariaPressed={teachingActive}
+                  >
+                    <BrushIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
+              <MoreItem label={a("settings")} closes>
+                <IconButton
+                  onClick={() => setAccessibilityOpen(true)}
+                  ariaLabel={a("settings")}
+                  aria-haspopup="dialog"
+                  aria-expanded={accessibilityOpen}
+                >
+                  <AccessibilityIcon ariaLabel="" />
+                </IconButton>
+              </MoreItem>
+              <MoreItem label={t("help")}>
+                <IconButton
+                  onClick={onToggleHelp}
+                  active={helpOpen}
+                  ariaLabel={t("help")}
+                  ariaPressed={helpOpen}
+                >
+                  <HelpIcon ariaLabel="" />
+                </IconButton>
+              </MoreItem>
+              {isCalibrating && (
+                <MoreItem label={t("info")}>
+                  <IconButton href="/" ariaLabel={t("info")}>
+                    <InfoIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
+              {isCalibrating && (
+                <MoreItem label={t("mail")} closes>
+                  <IconButton
+                    onClick={() => handleOpenMail()}
+                    active={!mailRead.current}
+                    ariaLabel={t("mail")}
+                    aria-haspopup="dialog"
+                  >
+                    <MailIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
+            </HeaderMoreMenu>
+            {isCalibrating ? (
+              <div className="flex items-center gap-1">
+                <InlineInput
+                  className="relative flex flex-col"
+                  inputClassName="pl-6 pr-7 w-24 xl:w-28"
+                  handleChange={handleWidthChange}
+                  id="width"
+                  label={t("width")}
+                  ariaLabel={`${a("gridWidth")} (${unitOfMeasure.toLocaleLowerCase()})`}
+                  labelRight={unitOfMeasure.toLocaleLowerCase()}
+                  name="width"
+                  value={widthInput}
+                  type="text"
+                />
+                <InlineInput
+                  className="relative flex flex-col"
+                  inputClassName="pl-6 pr-7 w-24 xl:w-28"
+                  handleChange={handleHeightChange}
+                  id="height"
+                  label={t("height")}
+                  ariaLabel={`${a("gridHeight")} (${unitOfMeasure.toLocaleLowerCase()})`}
+                  labelRight={unitOfMeasure.toLocaleLowerCase()}
+                  name="height"
+                  value={heightInput}
+                  type="text"
+                />
+                <InlineSelect
+                  handleChange={(e) => setUnitOfMeasure(e.target.value)}
+                  id="unit_of_measure"
+                  name="unit_of_measure"
+                  ariaLabel={a("unitOfMeasure")}
+                  value={unitOfMeasure}
+                  options={[
+                    { value: IN, label: "in" },
+                    { value: CM, label: "cm" },
+                  ]}
+                />
+                {calibrationModeControl}
+                <Tooltip description={t("delete")}>
+                  <IconButton
+                    onClick={handleResetCalibration}
+                    ariaLabel={t("delete")}
+                  >
+                    <DeleteIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip
+                  description={
+                    showingMovePad ? t("hideMovement") : t("showMovement")
+                  }
+                >
+                  <IconButton
+                    onClick={() => setShowingMovePad(!showingMovePad)}
+                    ariaLabel={t("showMovement")}
+                    ariaPressed={showingMovePad}
+                  >
+                    <MoveIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+              </div>
+            ) : (
+              <div
+                className="flex items-center gap-1"
+                role="toolbar"
+                aria-label={t("tableActions")}
+              >
+                <Tooltip description={t("undo")}>
+                  <IconButton
+                    onClick={history.undo}
+                    disabled={!history.canUndo}
+                    ariaLabel={t("undo")}
+                  >
+                    <UndoIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip description={t("redo")}>
+                  <IconButton
+                    onClick={history.redo}
+                    disabled={!history.canRedo}
+                    ariaLabel={t("redo")}
+                  >
+                    <RedoIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip description={t("flipHorizontal")}>
+                  <IconButton
+                    onClick={handleFlipHorizontal}
+                    disabled={zoomedOut || magnifying || locked}
+                    ariaLabel={t("flipHorizontal")}
+                  >
+                    <FlipVerticalIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip description={t("flipVertical")}>
+                  <IconButton
+                    onClick={handleFlipVertical}
+                    disabled={zoomedOut || magnifying || locked}
+                    ariaLabel={t("flipVertical")}
+                  >
+                    <FlipHorizontalIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip description={t("rotate90")}>
+                  <IconButton
+                    onClick={handleRotate90}
+                    disabled={zoomedOut || magnifying || locked}
+                    ariaLabel={t("rotate90")}
+                  >
+                    <Rotate90DegreesCWIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip description={t("recenter")}>
+                  <IconButton
+                    disabled={zoomedOut || magnifying || locked}
+                    ariaLabel={t("recenter")}
+                    onClick={actions.resetAndRecenter}
+                  >
+                    <RecenterIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip description={t("magnify")}>{magnifyButton}</Tooltip>
+                <Tooltip description={t("zoomOut")}>{zoomOutButton}</Tooltip>
+                <Tooltip description={t("measure")}>
+                  <IconButton
+                    onClick={() => setMeasuring(!measuring)}
+                    active={measuring}
+                    disabled={magnifying || locked}
+                    ariaLabel={t("measure")}
+                    ariaPressed={measuring}
+                  >
+                    <MarkAndMeasureIcon ariaLabel="" />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip description={t("measureTools")}>
+                  {measureToolsButton}
+                </Tooltip>
+                {setLocked && (
+                  <Tooltip description={locked ? t("unlock") : t("lock")}>
+                    <IconButton
+                      onClick={() => setLocked(!locked)}
+                      active={locked}
+                      ariaLabel={locked ? t("unlock") : t("lock")}
+                      ariaPressed={locked}
+                    >
+                      {locked ? (
+                        <LockIcon ariaLabel="" />
+                      ) : (
+                        <LockOpenIcon ariaLabel="" />
+                      )}
+                    </IconButton>
+                  </Tooltip>
+                )}
+              </div>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {statusBadge}
             <label
               className={`${visible(
@@ -774,62 +899,12 @@ export default function Header({
             </label>
             <Button
               onClick={handleCalibrateProjectButtonClick}
-              className="flex align-middle"
+              className="flex align-middle whitespace-nowrap"
               style={ButtonStyle.FILLED}
               color={buttonColor}
             >
               {isCalibrating ? t("project") : t("calibrate")}
             </Button>
-            {onOpenControls && (
-              <Tooltip description={t("controls")}>
-                <IconButton onClick={onOpenControls}>
-                  <KeyboardIcon ariaLabel={t("controls")} />
-                </IconButton>
-              </Tooltip>
-            )}
-            <Tooltip description={t("help")}>
-              <IconButton onClick={onToggleHelp} active={helpOpen}>
-                <HelpIcon ariaLabel={t("help")} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip
-              description={t("teaching")}
-              className={visible(!isCalibrating)}
-            >
-              <IconButton onClick={onToggleTeaching} active={teachingActive}>
-                <BrushIcon ariaLabel={t("teaching")} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("voice")}>
-              <IconButton onClick={onVoiceClick} active={voiceListening}>
-                <MicIcon ariaLabel={t("voice")} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("info")} className={visible(isCalibrating)}>
-              <IconButton href="/" ariaLabel={t("info")}>
-                <InfoIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={t("mail")} className={visible(isCalibrating)}>
-              <IconButton
-                onClick={() => handleOpenMail()}
-                active={!mailRead.current}
-                ariaLabel={t("mail")}
-                aria-haspopup="dialog"
-              >
-                <MailIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip description={a("settings")}>
-              <IconButton
-                onClick={() => setAccessibilityOpen(true)}
-                ariaLabel={a("settings")}
-                aria-haspopup="dialog"
-                aria-expanded={accessibilityOpen}
-              >
-                <AccessibilityIcon ariaLabel="" />
-              </IconButton>
-            </Tooltip>
           </div>
         </nav>
       </header>

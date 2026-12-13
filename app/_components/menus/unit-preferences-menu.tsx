@@ -47,7 +47,12 @@ export default function UnitPreferencesMenu({
   return (
     <div className="relative inline-block" ref={containerRef}>
       <Tooltip description={t("title")} disabled={open}>
-        <IconButton onClick={() => setOpen(!open)} active={open}>
+        <IconButton
+          onClick={() => setOpen(!open)}
+          active={open}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+        >
           <StraightenIcon ariaLabel={t("title")} />
         </IconButton>
       </Tooltip>

@@ -2598,7 +2598,7 @@ export default function Page() {
                           />
 
                           <div
-                            className={`absolute w-screen ${multi.active ? "z-[30]" : ""} ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
+                            className={`absolute w-screen ${multi.active ? "z-[30]" : ""} [&:has([data-more-open=true])]:z-50 ${visible(!menusHidden)} ${menuStates.nav ? "top-0" : "-top-16"} pointer-events-none`}
                           >
                             <div className="pointer-events-auto">
                               <Header

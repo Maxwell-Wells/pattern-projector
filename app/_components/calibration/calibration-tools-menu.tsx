@@ -43,7 +43,12 @@ export default function CalibrationToolsMenu({
   return (
     <div className="relative inline-block" ref={ref}>
       <Tooltip description={t("menu")} disabled={open}>
-        <IconButton onClick={() => setOpen(!open)} active={thickness.active}>
+        <IconButton
+          onClick={() => setOpen(!open)}
+          active={thickness.active}
+          aria-haspopup="menu"
+          aria-expanded={open}
+        >
           <StraightenIcon ariaLabel={t("menu")} />
         </IconButton>
       </Tooltip>

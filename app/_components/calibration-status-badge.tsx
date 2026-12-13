@@ -163,8 +163,9 @@ export default function CalibrationStatusBadge({
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={t("badgeLabel", { status: statusText(status) })}
+        title={statusText(status)}
         onClick={() => setOpen(!open)}
-        className={`rounded-full border-2 px-2 py-0.5 text-xs whitespace-nowrap max-w-[16rem] truncate ${badgeClasses(status.state)}`}
+        className={`rounded-full border-2 px-2 py-0.5 text-xs whitespace-nowrap max-w-[10rem] xl:max-w-[16rem] truncate ${badgeClasses(status.state)}`}
       >
         {size} · {statusText(status)}
         {scaled ? ` · ×${patternScale.toFixed(2)}` : ""}
