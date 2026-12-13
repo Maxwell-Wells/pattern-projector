@@ -143,6 +143,7 @@ import SvgDpiModal from "@/_components/svg-dpi-modal";
 import { toggleFullScreen } from "@/_lib/full-screen";
 import { PiecesNicheProvider } from "@/_hooks/use-niche";
 import RemoteHostProvider from "@/_components/remote/remote-host";
+import VoiceControl from "@/_components/voice/voice-control";
 import { LineControls, LineSummary } from "@/_lib/line-controls";
 import NicheLayer from "@/_components/niche/niche-layer";
 import MarkingBar from "@/_components/pieces/marking-bar";
@@ -365,6 +366,9 @@ export default function Page() {
     cut: 0,
   });
   const lineActionsRef = useRef<LineActions | null>(null);
+  // Voice commands (hands-free control)
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
   // Companion controller (remote) access to the line tool
   const lineControlsRef = useRef<LineControls | null>(null);
   const [lineSummary, setLineSummary] = useState<LineSummary>({
@@ -2281,6 +2285,8 @@ export default function Page() {
                                 onToggleTeaching={() =>
                                   teaching.setActive(!teaching.active)
                                 }
+                                onVoiceClick={() => setVoiceOpen(true)}
+                                voiceListening={voiceListening}
                                 onContextOverride={handleContextOverride}
                                 statusBadge={
                                   <CalibrationStatusBadge
@@ -2505,6 +2511,26 @@ export default function Page() {
                       </LayoutProvider>
                     </PiecesNicheProvider>
                   </FabricProvider>
+                  <VoiceControl
+                    open={voiceOpen}
+                    setOpen={setVoiceOpen}
+                    onListeningChange={setVoiceListening}
+                    isCalibrating={isCalibrating}
+                    magnifying={magnifying}
+                    setMagnifying={setMagnifying}
+                    zoomedOut={zoomedOut}
+                    setZoomedOut={setZoomedOut}
+                    displaySettings={displaySettings}
+                    setDisplaySettings={handleDisplaySettingsChange}
+                    unitOfMeasure={unitOfMeasure}
+                    width={width}
+                    height={height}
+                    layoutWidth={layoutWidth}
+                    layoutHeight={layoutHeight}
+                    lineActionsRef={lineActionsRef}
+                    workingCenter={workingCenter}
+                    locked={locked}
+                  />
                 </RemoteHostProvider>
               </Transformable>
             </TileAssemblyProvider>

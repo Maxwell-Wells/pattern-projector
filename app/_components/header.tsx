@@ -84,6 +84,7 @@ import { LoadStatusEnum } from "@/_lib/load-status-enum";
 import { ButtonStyle, getButtonStyleClasses } from "./theme/styles";
 import { ButtonColor, getColorClasses } from "./theme/colors";
 import MailIcon from "@/_icons/mail-icon";
+import MicIcon from "@/_icons/mic-icon";
 import ZoomInIcon from "@/_icons/zoom-in-icon";
 import { acceptAttribute } from "@/_lib/is-valid-file";
 import { toggleFullScreen } from "@/_lib/full-screen";
@@ -151,6 +152,8 @@ export default function Header({
   onToggleHelp,
   teachingActive,
   onToggleTeaching,
+  onVoiceClick,
+  voiceListening,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -210,6 +213,8 @@ export default function Header({
   onToggleHelp: () => void;
   teachingActive: boolean;
   onToggleTeaching: () => void;
+  onVoiceClick: () => void;
+  voiceListening: boolean;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const [alertIssues, setAlertIssues] = useState<ContextIssue[]>([]);
@@ -780,6 +785,11 @@ export default function Header({
             >
               <IconButton onClick={onToggleTeaching} active={teachingActive}>
                 <BrushIcon ariaLabel={t("teaching")} />
+              </IconButton>
+            </Tooltip>
+            <Tooltip description={t("voice")}>
+              <IconButton onClick={onVoiceClick} active={voiceListening}>
+                <MicIcon ariaLabel={t("voice")} />
               </IconButton>
             </Tooltip>
             <Tooltip description={t("info")} className={visible(isCalibrating)}>

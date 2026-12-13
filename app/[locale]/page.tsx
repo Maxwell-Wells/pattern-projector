@@ -18,6 +18,7 @@ import LanguageSwitcher from "@/_components/language-switcher";
 import { IconButton } from "@/_components/buttons/icon-button";
 import ExpandLessIcon from "@/_icons/expand-less-icon";
 import MoveIcon from "@/_icons/move-icon";
+import MicIcon from "@/_icons/mic-icon";
 import LineWeightIcon from "@/_icons/line-weight-icon";
 import LayersIcon from "@/_icons/layers-icon";
 import SizeIsolationIcon from "@/_icons/size-isolation-icon";
@@ -232,6 +233,13 @@ export default function Home() {
                 <a href="#overlay-options">{chunk}</a>
               ),
             })}
+          </Definition>
+
+          <Definition
+            icon={<MicIcon ariaLabel="" />}
+            title={t("project.voice.title")}
+          >
+            {t("project.voice.description")}
           </Definition>
 
           <Definition
