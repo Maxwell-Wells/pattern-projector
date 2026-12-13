@@ -7,17 +7,17 @@ import {
   UNASSIGNED,
   matchesPerformer,
   performerNames,
-  recutPiece,
+  cutAgainPiece,
 } from "@/_lib/niche";
 import { pieceTitle, usePiecesT } from "@/_components/pieces/piece-text";
 import { useNicheT } from "./niche-text";
 import { Field, Section, buttonClass, helpClass, inputClass } from "./ui";
 
-/** Quick re-cut for one piece: reset its cut marks, note why, bring it to the table. */
-export function useRecut() {
+/** Cut one piece again after an alteration: reset its cut marks, note why, bring it to the table. */
+export function useCutAgain() {
   const pieces = usePieces();
   return (id: string, reason = "") => {
-    pieces.updatePiece(id, (p) => recutPiece(p, reason));
+    pieces.updatePiece(id, (p) => cutAgainPiece(p, reason));
     pieces.select(id);
     pieces.bringToCenter(id);
   };
@@ -28,7 +28,7 @@ export function CostumeSection() {
   const pc = usePiecesT();
   const pieces = usePieces();
   const niche = useNiche();
-  const recut = useRecut();
+  const cutAgain = useCutAgain();
   const { doc } = niche;
   const [newName, setNewName] = useState("");
   const [reason, setReason] = useState("");
@@ -134,14 +134,14 @@ export function CostumeSection() {
           }
         />
       </Field>
-      <Field label={t("costume.recutReason")}>
+      <Field label={t("costume.cutAgainReason")}>
         <input
           className={inputClass}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />
       </Field>
-      <p className={helpClass}>{t("costume.recutHelp")}</p>
+      <p className={helpClass}>{t("costume.cutAgainHelp")}</p>
       {visible.length === 0 ? (
         <p className={helpClass}>{t("costume.noPieces")}</p>
       ) : (
@@ -160,16 +160,24 @@ export function CostumeSection() {
                 {p.niche?.performer && (
                   <span className="text-xs"> · {p.niche.performer}</span>
                 )}
-                {p.niche?.recuts ? (
-                  <span className="text-xs"> · ↻{p.niche.recuts}</span>
+                {p.niche?.cutAgainCount ? (
+                  <span
+                    className="text-xs"
+                    title={pc("cutAgainCount", {
+                      count: p.niche.cutAgainCount,
+                    })}
+                  >
+                    {" "}
+                    · ↻{p.niche.cutAgainCount}
+                  </span>
                 ) : null}
               </button>
               <button
                 type="button"
                 className={buttonClass}
-                onClick={() => recut(p.id, reason)}
+                onClick={() => cutAgain(p.id, reason)}
               >
-                {t("costume.recut")}
+                {t("costume.cutAgain")}
               </button>
             </li>
           ))}

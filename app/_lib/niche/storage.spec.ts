@@ -113,8 +113,16 @@ describe("piece niche data", () => {
       side: "L",
       bevels: [{ edge: 1, deg: 45, dir: "in" }],
       crosshair: true,
-      recuts: 2,
+      cutAgainCount: 2,
     });
     expect(sanitizePiece(JSON.parse(JSON.stringify(p)))!.niche).toBeUndefined();
+    // The new name wins over the legacy `recuts`.
+    expect(
+      sanitizePiece(
+        JSON.parse(
+          JSON.stringify({ ...p, niche: { cutAgainCount: 3, recuts: 1 } }),
+        ),
+      )!.niche,
+    ).toEqual({ cutAgainCount: 3 });
   });
 });

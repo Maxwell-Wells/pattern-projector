@@ -383,7 +383,11 @@ export function sanitizeNiche(v: any): PieceNiche | undefined {
     n.finishedSize = v.finishedSize;
   if (v.hidden === true) n.hidden = true;
   if (typeof v.stitch === "boolean") n.stitch = v.stitch;
-  if (Number.isInteger(v.recuts) && v.recuts > 0) n.recuts = v.recuts;
+  // `recuts` is the pre-integration name of the costume "cut again" counter.
+  const cutAgain = Number.isInteger(v.cutAgainCount)
+    ? v.cutAgainCount
+    : v.recuts;
+  if (Number.isInteger(cutAgain) && cutAgain > 0) n.cutAgainCount = cutAgain;
   return Object.keys(n).length ? n : undefined;
 }
 

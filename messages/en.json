@@ -151,11 +151,11 @@
       },
       "projects": {
         "title": "Projects",
-        "description": "Open the Projects page from the home page to keep a pattern, its sizes, pieces, cut progress, notes and photos together on this device. Save versions, print piece labels with QR codes, bundle cut pieces for sewing, attach the instruction PDF and re-cut a single piece. Nothing leaves your device."
+        "description": "Open the Projects page from the home page to keep a pattern, its sizes, pieces, cut progress, notes and photos together on this device. Save versions, print piece labels with QR codes, bundle cut pieces for sewing, attach the instruction PDF and project a single piece to cut a replacement. Nothing leaves your device."
       },
       "modes": {
         "title": "Modes",
-        "description": "Optional tool sets: leather (hide outline, quality zones, flaws, backbone arrows, hand-stitching holes), quilting (unit cut sizes, fussy-cut windows, yardage), cosplay and foam (bevel angles, mirrored L and R copies) and costume shop (performers, re-cuts, period notes). Tracing tools use taps on the table; Enter closes a shape, Backspace removes the last point and Escape cancels. No new shortcut keys."
+        "description": "Optional tool sets: leather (hide outline, quality zones, flaws, backbone arrows, hand-stitching holes), quilting (unit cut sizes, fussy-cut windows, yardage), cosplay and foam (bevel angles, mirrored L and R copies) and costume shop (performers, cut again after an alteration, period notes). Tracing tools use taps on the table; Enter closes a shape, Backspace removes the last point and Escape cancels. No new shortcut keys."
       },
       "voice": {
         "title": "Voice commands",
@@ -2709,8 +2709,9 @@
       }
     },
     "forPerformer": "For {name}",
-    "recut": "Re-cut",
-    "recutTitle": "Mark all copies of this piece as uncut again for a re-cut (alteration)"
+    "cutAgain": "Cut again",
+    "cutAgainTitle": "Costume shop: mark all copies of this piece uncut so it is cut again after an alteration (counted and noted)",
+    "cutAgainCount": "Cut again {count, plural, one {# time} other {# times}}"
   },
   "Layout": {
     "title": "Fabric layout",
@@ -3296,9 +3297,9 @@
       "missing": "No instructions are attached to this project."
     },
     "recut": {
-      "button": "Re-cut a piece",
-      "title": "Re-cut a piece from {name}",
-      "help": "Project a single piece, for example on a remnant, from the current state or from a saved version.",
+      "button": "Cut a replacement piece",
+      "title": "Cut a replacement piece from {name}",
+      "help": "Project one piece on its own to cut a replacement, for example from a remnant, from the current state or from a saved version. The original piece's cut marks are kept.",
       "file": "Pattern file",
       "version": "From",
       "current": "Current pieces",
@@ -3307,18 +3308,18 @@
       "block": "Over a block-fused rectangle",
       "blockWidth": "Width (mm)",
       "blockHeight": "Height (mm)",
-      "go": "Open for re-cut",
-      "panelTitle": "Re-cut",
-      "panelHelp": "Project only the selected piece, on its own, for a quick re-cut.",
-      "selected": "Re-cut the selected piece",
-      "blockTitle": "Block-fuse re-cut",
-      "selectedBlock": "Re-cut over fused block",
-      "logged": "{count, plural, one {# re-cut} other {# re-cuts}} logged.",
-      "active": "Re-cutting {name}",
+      "go": "Open to cut a replacement",
+      "panelTitle": "Replacement piece",
+      "panelHelp": "Project only the selected piece, on its own, to cut a replacement. Its cut marks are not changed.",
+      "selected": "Cut a replacement for the selected piece",
+      "blockTitle": "Replacement over a block-fused rectangle",
+      "selectedBlock": "Cut replacement over fused block",
+      "logged": "{count, plural, one {# replacement piece} other {# replacement pieces}} logged.",
+      "active": "Replacement piece: {name}",
       "fits": "Fits the {w} x {h} mm block. Lay the fused rectangle on the dashed outline.",
       "tooBig": "Does not fit the block: {mm} mm too big on one side. Move the piece (arrow keys) or use a bigger block.",
       "hint": "Press X when cut, then Done.",
-      "done": "Done: log re-cut",
+      "done": "Done: log replacement",
       "cancel": "Cancel"
     }
   },
@@ -3378,7 +3379,7 @@
       "foam": "Cosplay / foam",
       "foamHelp": "Bevel angles along edges, material thickness and mirrored left/right copies.",
       "costume": "Costume shop",
-      "costumeHelp": "Performer names on pieces, filter by performer, quick re-cuts and period-pattern notes.",
+      "costumeHelp": "Performer names on pieces, filter by performer, cutting a piece again after an alteration and period-pattern notes.",
       "outline": "Fabric outline",
       "outlineHelp": "Trace the real outline of a remnant or hide and check that pieces fit inside it."
     },
@@ -3550,9 +3551,9 @@
       "periodPlaceholder": "e.g. Patterns of Fashion 1, p. 34",
       "projectNote": "Period pattern note for the project",
       "projectNotePlaceholder": "Source, year, adjustments",
-      "recutReason": "Reason for re-cut (optional)",
-      "recutHelp": "Re-cut resets the cut marks of one piece, adds a dated note and brings it to the middle of the table.",
-      "recut": "Re-cut",
+      "cutAgainReason": "Reason for cutting again (optional)",
+      "cutAgainHelp": "Cut again resets the cut marks of one piece so it is cut again after an alteration, counts it, adds a dated note and brings it to the middle of the table. To cut a spare without touching the cut marks, use Replacement piece in the project panel.",
+      "cutAgain": "Cut again",
       "noPieces": "No pieces for this performer."
     }
   },

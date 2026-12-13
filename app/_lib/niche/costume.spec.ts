@@ -5,7 +5,7 @@ import {
   UNASSIGNED,
   matchesPerformer,
   performerNames,
-  recutPiece,
+  cutAgainPiece,
 } from "./costume";
 
 const mk = (performer?: string) => {
@@ -35,18 +35,18 @@ describe("performer filter", () => {
   });
 });
 
-describe("recutPiece", () => {
+describe("cutAgainPiece", () => {
   it("resets cut marks, counts and appends a note", () => {
     let p = mk("Ann");
     p = markNextCut(p, null, 1000);
     expect(p.cuts[0].cutAt[0]).toBe(1000);
-    const r = recutPiece(p, "take in 2 cm", Date.UTC(2026, 0, 5));
+    const r = cutAgainPiece(p, "take in 2 cm", Date.UTC(2026, 0, 5));
     expect(r.cuts[0].cutAt).toEqual([null]);
-    expect(r.niche?.recuts).toBe(1);
+    expect(r.niche?.cutAgainCount).toBe(1);
     expect(r.niche?.performer).toBe("Ann");
-    expect(r.notes).toBe("Re-cut 1 (2026-01-05): take in 2 cm");
-    const r2 = recutPiece(r, "", Date.UTC(2026, 0, 6));
-    expect(r2.niche?.recuts).toBe(2);
+    expect(r.notes).toBe("Cut again 1 (2026-01-05): take in 2 cm");
+    const r2 = cutAgainPiece(r, "", Date.UTC(2026, 0, 6));
+    expect(r2.niche?.cutAgainCount).toBe(2);
     expect(r2.notes.split("\n")).toHaveLength(2);
   });
 });

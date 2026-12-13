@@ -163,8 +163,11 @@ export interface PieceNiche {
   hidden?: boolean;
   /** Leather: show stitch line and holes on this piece (default: all pieces). */
   stitch?: boolean;
-  /** Number of times the piece was re-cut for alterations. */
-  recuts?: number;
+  /**
+   * Costume shop: how many times the piece was reset to be cut again after
+   * an alteration. (Stored as `recuts` before; read as a fallback.)
+   */
+  cutAgainCount?: number;
 }
 
 export interface Piece {
@@ -190,7 +193,7 @@ export interface Piece {
   grainline: PtLine | null;
   nap: Nap;
   notes: string;
-  /** Set on a temporary single-piece re-cut copy (AFT-03); id of the source piece. */
+  /** Set on a temporary replacement-piece copy (projects, AFT-03); id of the source piece. */
   recutOf?: string;
 
   /** Notches, darts and other markings that move with the geometry. */

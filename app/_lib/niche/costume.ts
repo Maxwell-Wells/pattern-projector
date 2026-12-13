@@ -1,5 +1,7 @@
 /**
- * Costume-shop helpers (NICHE-04): performer filter and single-piece re-cut
+ * Costume-shop helpers (NICHE-04): performer filter and "cut again" after an
+ * alteration (distinct from the projects "replacement piece", AFT-03, which
+ * projects a temporary copy and leaves the piece's cut marks alone)
  * for alterations. Pure.
  */
 import { Piece } from "../pieces/model";
@@ -33,18 +35,22 @@ export function performerNames(
 }
 
 /**
- * Prepare a piece for a quick re-cut after an alteration: all copies become
- * uncut again (so it is cut and tracked once more), the re-cut counter goes
- * up and an optional reason is appended to the notes with the date.
+ * "Cut again" after an alteration: all copies become uncut again (so the
+ * piece is cut and tracked once more), the cut-again counter goes up and an
+ * optional reason is appended to the notes with the date.
  */
-export function recutPiece(piece: Piece, reason = "", now = Date.now()): Piece {
-  const count = (piece.niche?.recuts ?? 0) + 1;
+export function cutAgainPiece(
+  piece: Piece,
+  reason = "",
+  now = Date.now(),
+): Piece {
+  const count = (piece.niche?.cutAgainCount ?? 0) + 1;
   const date = new Date(now).toISOString().slice(0, 10);
-  const line = `Re-cut ${count} (${date})${reason.trim() ? `: ${reason.trim()}` : ""}`;
+  const line = `Cut again ${count} (${date})${reason.trim() ? `: ${reason.trim()}` : ""}`;
   return {
     ...piece,
     cuts: piece.cuts.map((c) => ({ ...c, cutAt: c.cutAt.map(() => null) })),
     notes: piece.notes ? `${piece.notes}\n${line}` : line,
-    niche: { ...piece.niche, recuts: count },
+    niche: { ...piece.niche, cutAgainCount: count },
   };
 }
