@@ -19,7 +19,9 @@ import {
   pxToMm,
   resampleOffsets,
   screenPointsFromOffsets,
+  shiftWarp,
   splineBasis,
+  windowCalibration,
 } from "@/_lib/warp";
 import { CM, IN } from "@/_lib/unit";
 
@@ -495,5 +497,106 @@ describe("moveControlPointOffsets", () => {
     expect(
       moveControlPointOffsets(offsets, 0, { x: 5, y: 0 }, H0, 3, W, H),
     ).toBe(offsets);
+  });
+});
+
+describe("multi-projector tiling composes with the calibration", () => {
+  // This window covers the table from (30", 12") on.
+  const origin = { x: 30 * PD, y: 12 * PD };
+  const local = (t: Point): Point => ({ x: t.x - origin.x, y: t.y - origin.y });
+  const tablePts = densePoints(12, 8).map((m) => ({
+    x: m.x + origin.x,
+    y: m.y + origin.y,
+  }));
+  const close = (a: Point, b: Point, eps = 1e-6) => {
+    expect(Math.abs(a.x - b.x)).toBeLessThan(eps);
+    expect(Math.abs(a.y - b.y)).toBeLessThan(eps);
+  };
+
+  test("4-point: table point t lands where local point t − o does", () => {
+    const eff = windowCalibration(H0, origin);
+    const projection = makeProjection(eff, null);
+    for (const t of tablePts) {
+      close(projection.toScreen(t), transformPoint(local(t), H0));
+      close(projection.toMat(projection.toScreen(t)), t, 1e-6);
+    }
+  });
+
+  test("no offset: unchanged transform and warp", () => {
+    expect(windowCalibration(H0, { x: 0, y: 0 })).toBe(H0);
+    const { warp } = fit(barrel(0.06), 5);
+    expect(shiftWarp(warp, { x: 0, y: 0 })).toBe(warp);
+    expect(shiftWarp(null, origin)).toBeNull();
+  });
+
+  test("multipoint: offset is removed before the warp, H(W(t − o))", () => {
+    const { base, warp } = fit(barrel(0.06), 5);
+    const eff = windowCalibration(base, origin);
+    const projection = makeProjection(eff, shiftWarp(warp, origin));
+    const localProjection = makeProjection(base, warp);
+    for (const t of tablePts) {
+      const expected = transformPoint(warp.forward(local(t)), base);
+      close(projection.toScreen(t), expected, 1e-6);
+      close(projection.toScreen(t), localProjection.toScreen(local(t)), 1e-6);
+      // Round trip back to table coordinates (iterative inverse).
+      close(projection.toMat(projection.toScreen(t)), t, 1e-3);
+    }
+  });
+
+  test("multipoint: the old composition (warp before the offset) is wrong", () => {
+    const { base, warp } = fit(barrel(0.06), 5);
+    const eff = windowCalibration(base, origin);
+    const wrong = makeProjection(eff, warp); // H(W(t) − o)
+    const right = makeProjection(eff, shiftWarp(warp, origin));
+    let maxDiff = 0;
+    for (const t of tablePts) {
+      const a = wrong.toScreen(t);
+      const b = right.toScreen(t);
+      maxDiff = Math.max(maxDiff, Math.hypot(a.x - b.x, a.y - b.y));
+    }
+    expect(maxDiff).toBeGreaterThan(1);
+  });
+
+  test("the warp mesh covers this window's part of the table", () => {
+    const { base, warp } = fit(barrel(0.06), 5);
+    const eff = windowCalibration(base, origin);
+    const shifted = shiftWarp(warp, origin)!;
+    expect(shifted.origin).toEqual(origin);
+    const projection = makeProjection(eff, shifted);
+    const mesh = buildWarpMesh(projection, Matrix.eye(3, 3), 1920, 1080, W, H);
+    // With the identity mat → pattern map, pattern = table coordinates.
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < mesh.pattern.length; i += 2) {
+      minX = Math.min(minX, mesh.pattern[i]);
+      maxX = Math.max(maxX, mesh.pattern[i]);
+      minY = Math.min(minY, mesh.pattern[i + 1]);
+      maxY = Math.max(maxY, mesh.pattern[i + 1]);
+    }
+    expect(minX).toBeLessThan(origin.x);
+    expect(maxX).toBeGreaterThan(origin.x + W);
+    expect(minY).toBeLessThan(origin.y);
+    expect(maxY).toBeGreaterThan(origin.y + H);
+    // Every vertex maps to the screen as H(W(t − o)).
+    for (let i = 0; i < mesh.pattern.length; i += 2 * 37) {
+      const t = { x: mesh.pattern[i], y: mesh.pattern[i + 1] };
+      const s = transformPoint(warp.forward(local(t)), base);
+      expect(Math.abs(mesh.screen[i] - s.x)).toBeLessThan(0.01);
+      expect(Math.abs(mesh.screen[i + 1] - s.y)).toBeLessThan(0.01);
+    }
+  });
+
+  test("shifting twice adds the origins", () => {
+    const { warp } = fit(barrel(0.06), 5);
+    const a = { x: 100, y: 50 };
+    const b = { x: -20, y: 30 };
+    const twice = shiftWarp(shiftWarp(warp, a), b)!;
+    const once = shiftWarp(warp, { x: 80, y: 80 })!;
+    expect(twice.origin).toEqual({ x: 80, y: 80 });
+    for (const t of tablePts.slice(0, 20)) {
+      close(twice.forward(t), once.forward(t), 1e-9);
+    }
   });
 });

@@ -286,15 +286,79 @@ export class MeshWarp {
  * Maps between mat coordinates and screen coordinates. With no warp this is
  * exactly the 4-corner homography.
  */
+/**
+ * A mat → mat correction: the refined warp, possibly re-expressed in another
+ * frame (see `shiftWarp`). `origin` is where the warp's own mat origin lies in
+ * the frame its points are given in.
+ */
+export interface MatWarp {
+  readonly isIdentity: boolean;
+  readonly origin?: Point;
+  forward(m: Point): Point;
+  inverse(q: Point): Point;
+}
+
+/**
+ * Re-expresses a window-local warp in table coordinates, for multi-projector
+ * tiling: this window's mat origin sits at `origin` on the shared table. The
+ * result is W'(t) = W(t − o) + o, so that with the window's table-frame
+ * transform H·T(−o) the full map is H(W(t − o)): the offset is removed before
+ * the warp, which is defined over this window's own calibration grid.
+ * With a zero origin the warp is returned unchanged.
+ */
+export function shiftWarp(warp: MatWarp | null, origin: Point): MatWarp | null {
+  if (warp === null || (origin.x === 0 && origin.y === 0)) return warp;
+  const o = {
+    x: origin.x + (warp.origin?.x ?? 0),
+    y: origin.y + (warp.origin?.y ?? 0),
+  };
+  const base = warp;
+  return {
+    isIdentity: base.isIdentity,
+    origin: o,
+    forward(t: Point) {
+      const q = base.forward({ x: t.x - origin.x, y: t.y - origin.y });
+      return { x: q.x + origin.x, y: q.y + origin.y };
+    },
+    inverse(t: Point) {
+      const m = base.inverse({ x: t.x - origin.x, y: t.y - origin.y });
+      return { x: m.x + origin.x, y: m.y + origin.y };
+    },
+  };
+}
+
+/**
+ * The window's table-frame calibration: table → screen when this window's mat
+ * origin sits at `origin` on the shared table (multi-projector tiling). Equals
+ * `calibrationTransform` when the origin is zero.
+ */
+export function windowCalibration(
+  calibrationTransform: Matrix,
+  origin: Point,
+): Matrix {
+  if (origin.x === 0 && origin.y === 0) return calibrationTransform;
+  const shift = new Matrix([
+    [1, 0, -origin.x],
+    [0, 1, -origin.y],
+    [0, 0, 1],
+  ]);
+  return calibrationTransform.mmul(shift);
+}
+
 export interface Projection {
-  warp: MeshWarp | null;
+  warp: MatWarp | null;
   toScreen(mat: Point): Point;
   toMat(screen: Point): Point;
 }
 
+/**
+ * Mat ↔ screen through the calibration and the refined warp. Give the
+ * window's table-frame calibration and the shifted warp (`windowCalibration`,
+ * `shiftWarp`) to work in table coordinates while tiling.
+ */
 export function makeProjection(
   calibrationTransform: Matrix,
-  warp: MeshWarp | null,
+  warp: MatWarp | null,
   perspective?: Matrix,
 ): Projection {
   const inv = perspective ?? inverse(calibrationTransform);
@@ -671,6 +735,10 @@ export function buildWarpMesh(
     outline.push({ x: screenWidth, y: t * screenHeight });
   }
   const limit = 2 * Math.max(calibrationWidthPx, calibrationHeightPx);
+  // The calibrated grid's top-left in the projection's frame (non-zero for a
+  // tiled window working in table coordinates).
+  const ox = projection.warp?.origin?.x ?? 0;
+  const oy = projection.warp?.origin?.y ?? 0;
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
@@ -683,15 +751,15 @@ export function buildWarpMesh(
     maxX = Math.max(maxX, m.x);
     maxY = Math.max(maxY, m.y);
   }
-  minX = Math.max(minX, -limit);
-  minY = Math.max(minY, -limit);
-  maxX = Math.min(maxX, calibrationWidthPx + limit);
-  maxY = Math.min(maxY, calibrationHeightPx + limit);
+  minX = Math.max(minX, ox - limit);
+  minY = Math.max(minY, oy - limit);
+  maxX = Math.min(maxX, ox + calibrationWidthPx + limit);
+  maxY = Math.min(maxY, oy + calibrationHeightPx + limit);
   if (!(maxX > minX) || !(maxY > minY)) {
-    minX = -limit;
-    minY = -limit;
-    maxX = calibrationWidthPx + limit;
-    maxY = calibrationHeightPx + limit;
+    minX = ox - limit;
+    minY = oy - limit;
+    maxX = ox + calibrationWidthPx + limit;
+    maxY = oy + calibrationHeightPx + limit;
   }
   const marginX = (maxX - minX) * 0.02;
   const marginY = (maxY - minY) * 0.02;

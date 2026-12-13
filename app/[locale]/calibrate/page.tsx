@@ -230,6 +230,8 @@ import {
   computeResidualReport,
   emptyOffsets,
   makeProjection,
+  shiftWarp,
+  windowCalibration,
   moveControlPointOffsets,
   parseRefinedCalibration,
   resampleOffsets,
@@ -574,9 +576,8 @@ export default function Page() {
     [region, unitOfMeasure],
   );
   const effCalibration = useMemo(
-    () =>
-      tableShift ? calibrationTransform.mmul(tableShift) : calibrationTransform,
-    [tableShift, calibrationTransform],
+    () => windowCalibration(calibrationTransform, tableOffset),
+    [tableOffset, calibrationTransform],
   );
   const effPerspective = useMemo(
     () => (tableShift ? inverse(effCalibration) : perspective),
@@ -1959,9 +1960,16 @@ export default function Page() {
     (restoreTransforms === null || magnifying)
       ? warp
       : null;
+  // With multi-projector tiling, everything projected works in table
+  // coordinates: the warp (defined on this window's own grid) is shifted so
+  // the table offset is removed before it is applied (see shiftWarp).
+  const tableWarp = useMemo(
+    () => shiftWarp(projectionWarp, tableOffset),
+    [projectionWarp, tableOffset],
+  );
   const projection = useMemo(
-    () => makeProjection(calibrationTransform, projectionWarp, perspective),
-    [calibrationTransform, projectionWarp, perspective],
+    () => makeProjection(effCalibration, tableWarp, effPerspective),
+    [effCalibration, tableWarp, effPerspective],
   );
 
   const moveControlPoint = useCallback(
@@ -2264,7 +2272,7 @@ export default function Page() {
                             menusHidden={menusHidden}
                             menuStates={menuStates}
                             file={file}
-                            warp={projectionWarp}
+                            warp={tableWarp}
                             lineMenuContainer={lineMenuContainer}
                             lineMenuHidden={isCalibrating}
                             lineActionsRef={lineActionsRef}

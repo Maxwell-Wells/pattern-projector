@@ -27,7 +27,7 @@ import {
   drawPolyline,
   drawPolylineArrow,
 } from "@/_lib/drawing";
-import { MeshWarp, projectSegment } from "@/_lib/warp";
+import { MatWarp, projectSegment } from "@/_lib/warp";
 import {
   useLinesContext,
   useTransformContext,
@@ -202,7 +202,7 @@ export default function MeasureCanvas({
    * The refined (multi-point) warp, when it applies. Lines are drawn through
    * it and pointer positions are mapped back through its inverse.
    */
-  warp?: MeshWarp | null;
+  warp?: MatWarp | null;
 }) {
   const a = useTranslations("Accessibility");
   const announce = useAnnounce();
