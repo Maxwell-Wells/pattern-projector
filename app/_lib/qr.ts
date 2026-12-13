@@ -1,7 +1,8 @@
 /**
  * Minimal QR Code encoder (byte mode, versions 1-40, all four error
  * correction levels). Written for Pattern Projector so that pairing a phone
- * needs no network and no third-party library. The algorithm follows the
+ * (companion remote) and the piece labels (projects) need no network and no
+ * third-party library. This is the app's only QR encoder. The algorithm follows the
  * public ISO/IEC 18004 specification; the block tables below are transcribed
  * from it. Output is a square matrix of booleans (true = dark module).
  */
@@ -120,9 +121,24 @@ function alignmentPositions(ver: number): number[] {
   return result;
 }
 
+/** UTF-8 bytes. Lone surrogates are encoded as-is rather than throwing. */
 function utf8Bytes(text: string): number[] {
-  const bin = unescape(encodeURIComponent(text));
-  return Array.from(bin, (c) => c.charCodeAt(0));
+  const out: number[] = [];
+  for (const ch of Array.from(text)) {
+    const cp = ch.codePointAt(0) as number;
+    if (cp < 0x80) out.push(cp);
+    else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 63));
+    else if (cp < 0x10000)
+      out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+    else
+      out.push(
+        0xf0 | (cp >> 18),
+        0x80 | ((cp >> 12) & 63),
+        0x80 | ((cp >> 6) & 63),
+        0x80 | (cp & 63),
+      );
+  }
+  return out;
 }
 
 /** Largest number of bytes that fit in the given version and level. */
@@ -231,15 +247,36 @@ function penalty(m: boolean[][]): number {
   return score;
 }
 
+/** Square module matrix, true = dark. */
+export type QrMatrix = boolean[][];
+
+export interface QrOptions {
+  /**
+   * Largest version to use (1-40, default 40). Small printed labels cap it
+   * so the modules stay big enough to scan.
+   */
+  maxVersion?: number;
+}
+
+/** Largest payload in bytes that fits `ecc` within `maxVersion`. */
+export function qrCapacity(ecc: QrEcc = "L", maxVersion = 40): number {
+  return qrByteCapacity(Math.max(1, Math.min(40, maxVersion)), ecc);
+}
+
 /**
  * Encodes text as a QR code. Picks the smallest version that fits at the
  * requested error correction level. Throws if the text is too long.
  */
-export function encodeQr(text: string, ecc: QrEcc = "L"): boolean[][] {
+export function encodeQr(
+  text: string,
+  ecc: QrEcc = "L",
+  options: QrOptions = {},
+): QrMatrix {
+  const maxVersion = Math.max(1, Math.min(40, options.maxVersion ?? 40));
   const bytes = utf8Bytes(text);
   let ver = 1;
-  while (ver <= 40 && qrByteCapacity(ver, ecc) < bytes.length) ver++;
-  if (ver > 40) throw new Error("Text is too long for a QR code");
+  while (ver <= maxVersion && qrByteCapacity(ver, ecc) < bytes.length) ver++;
+  if (ver > maxVersion) throw new Error("Text is too long for a QR code");
 
   // Data bits: mode (byte), char count, payload, terminator, padding.
   const bits: number[] = [];

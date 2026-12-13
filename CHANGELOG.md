@@ -131,6 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keyboard focus is always visible; tooltips also appear on keyboard focus
 - The operating system's reduce-motion setting is respected
 - Header rotate/flip/recentre handlers moved into a shared hook used by both the header and the remote
+- One built-in QR encoder (`app/_lib/qr.ts`) now serves both the companion-remote pairing code and the piece-label QR codes; labels cap the code at version 10 as before
 - The header fits from 1024 px wide: the table actions (undo/redo, flip, rotate, recentre, magnify, zoom out, line tool, measuring tools, lock), the calibration status, Open and Calibrate/Project stay visible; display, units, overlays, line weight, calibration tools, multi-projector, remote, controls, voice, teaching, accessibility and help moved into a labelled "More tools" panel (Escape closes nested popups first, then the panel)
 
 ### Fixed

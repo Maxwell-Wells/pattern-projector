@@ -9,7 +9,7 @@ import {
   isMirroredCopy,
   materialKey,
 } from "@/_lib/pieces/model";
-import { encodeQr } from "./qr";
+import { encodeQr } from "@/_lib/qr";
 
 export interface LabelData {
   pieceId: string;
@@ -160,7 +160,7 @@ export async function buildLabelPdf(
       const qrSize =
         options.qr && label.link ? Math.min(ch - pad * 2, cw * 0.38) : 0;
       if (qrSize > 0 && label.link) {
-        const m = encodeQr(label.link, "L");
+        const m = encodeQr(label.link, "L", { maxVersion: 10 });
         const quiet = 2;
         const cell = qrSize / (m.length + quiet * 2);
         const qx = x + cw - pad - qrSize;

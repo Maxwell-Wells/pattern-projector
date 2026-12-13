@@ -1,4 +1,10 @@
-import { encodeQr, qrByteCapacity, rsDivisor, rsRemainder } from "./qr";
+import {
+  encodeQr,
+  qrByteCapacity,
+  qrCapacity,
+  rsDivisor,
+  rsRemainder,
+} from "./qr";
 
 describe("qr encoder", () => {
   it("computes the Reed-Solomon codewords of the ISO HELLO WORLD example", () => {
@@ -53,5 +59,31 @@ describe("qr encoder", () => {
 
   it("throws when the text is too long", () => {
     expect(() => encodeQr("a".repeat(3000), "L")).toThrow();
+  });
+
+  // Formerly the separate projects (piece label) encoder's tests.
+  it("caps the version for small labels", () => {
+    const link = "x".repeat(qrCapacity("M", 10));
+    expect(encodeQr(link, "M", { maxVersion: 10 }).length).toBe(57);
+    expect(() => encodeQr(link + "x", "M", { maxVersion: 10 })).toThrow();
+    expect(qrCapacity("M", 10)).toBe(213);
+  });
+
+  it("level L is no larger than level M", () => {
+    const text = "https://example.com/en/calibrate?project=abc&piece=def";
+    expect(encodeQr(text, "L").length).toBeLessThanOrEqual(
+      encodeQr(text, "M").length,
+    );
+  });
+
+  it("encodes multi-byte characters and lone surrogates", () => {
+    expect(() => encodeQr("Ärmel ↑ 袖")).not.toThrow();
+    expect(() => encodeQr("bad \ud800 surrogate")).not.toThrow();
+  });
+
+  it("grows by 4 modules per version", () => {
+    const a = encodeQr("x".repeat(100), "M");
+    expect(a.length).toBeGreaterThan(21);
+    expect(a.length % 4).toBe(1);
   });
 });
