@@ -100,6 +100,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Single-piece re-cut from the current pieces or any saved version, optionally over a true-size block-fused rectangle with a fit check; instruction PDF attached to the project, shown in a side panel or a second window with piece names and numbers highlighted
 - Rare, dismissible warnings for the selected piece: pair copy not mirrored on a single layer, grain more than 2 degrees off, nap reversed
 - Export panel (side menu): true-scale PDF projector file (source page embedded as clipped vector content, raster fallback) with 10 cm and 4" test squares; tiled PDF for Letter or A4 with margins, overlap, page labels (A1, A2…), alignment marks, a page map and a test-square page; SVG in mm with layers for outline, grainline, labels and markings; DXF with AAMA-style layers (1 outline, 7 grainline) and piece blocks with name, size and quantity; layout image (PNG). Exports keep the designer's copyright text detected on the source page and always credit the source file; they are personal copies
+- Modes menu with optional tool sets built on pattern pieces: leather (quality zones, flaws, backbone/stretch arrows, no-pin hints, warnings for pieces on avoid zones or flaws, hand-stitching line and holes at a chosen pitch), fabric outline capture (trace a hide or remnant by tapping, saved per project, pieces outside it are reported), quilting (square, HST, QST, flying geese and strip-set cut sizes with 1/4 in allowance, fussy-cut windows, cut N identical, rotary-cut lists, yardage per fabric), cosplay/foam (per-edge bevel annotations, material thickness, mirrored L/R copies) and costume shop (performer names on labels, performer filter, single-piece re-cut, period-pattern notes)
+- Companion controller (remote): a second window on the same device or a phone on the same Wi-Fi can drive the projector with large buttons (next/previous line, mark cut, nudge, rotate, flip, recentre, invert, grid, magnify, zoom out) and shows a live, pinch-zoomable picture of the mat. Open it from "Connect remote" in the header. No server is involved: windows talk over BroadcastChannel, phones over a WebRTC data channel paired by QR codes (local network only, host candidates, no STUN). See docs/companion-controller.md.
+- Dependency-free QR code encoder and a versioned, unit-tested remote message protocol
 
 ### Changed
 
@@ -115,8 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dialogs keep focus inside, close with Escape and return focus to where it was
 - Keyboard focus is always visible; tooltips also appear on keyboard focus
 - The operating system's reduce-motion setting is respected
-
-- Modes menu with optional tool sets built on pattern pieces: leather (quality zones, flaws, backbone/stretch arrows, no-pin hints, warnings for pieces on avoid zones or flaws, hand-stitching line and holes at a chosen pitch), fabric outline capture (trace a hide or remnant by tapping, saved per project, pieces outside it are reported), quilting (square, HST, QST, flying geese and strip-set cut sizes with 1/4 in allowance, fussy-cut windows, cut N identical, rotary-cut lists, yardage per fabric), cosplay/foam (per-edge bevel annotations, material thickness, mirrored L/R copies) and costume shop (performer names on labels, performer filter, single-piece re-cut, period-pattern notes)
+- Header rotate/flip/recentre handlers moved into a shared hook used by both the header and the remote
 
 ### Fixed
 

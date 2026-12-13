@@ -140,6 +140,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useAnnounce } from "@/_hooks/use-announcer";
 import { useOptionalPieces } from "@/_hooks/use-pieces";
+import { LineControls, LineSummary } from "@/_lib/line-controls";
 
 export default function MeasureCanvas({
   perspective,
@@ -163,6 +164,8 @@ export default function MeasureCanvas({
   lineMenuContainer,
   lineMenuHidden = false,
   onSelectedLineChange,
+  lineControlsRef,
+  onLinesChange,
   children,
   warp = null,
 }: {
@@ -190,6 +193,10 @@ export default function MeasureCanvas({
   lineMenuHidden?: boolean;
   /** Reports the selected line in mat space (or null) for contextual warnings. */
   onSelectedLineChange?: (line: Line | null) => void;
+  /** Filled with handles to drive the line tool from elsewhere (remote). */
+  lineControlsRef?: MutableRefObject<LineControls | null>;
+  /** Called when the number of lines or the selected line changes. */
+  onLinesChange?: (summary: LineSummary) => void;
   children: React.ReactNode;
   /**
    * The refined (multi-point) warp, when it applies. Lines are drawn through
@@ -976,44 +983,61 @@ export default function MeasureCanvas({
     ]);
   }
 
+  // One set of line actions serves the table controls (lineActionsRef) and the
+  // companion controller (lineControlsRef). Rebuilt every render so they
+  // always see the latest state.
+  const lineActions: LineActions = {
+    next: () => {
+      const i = nextIndex(selectedLine, lines.length);
+      if (i < 0) return false;
+      setSelectedLine(i);
+      alignLine(i);
+      return true;
+    },
+    previous: () => {
+      const i = previousIndex(selectedLine, lines.length);
+      if (i < 0) return false;
+      setSelectedLine(i);
+      alignLine(i);
+      return true;
+    },
+    markCut: () => {
+      if (selectedLine < 0 || selectedLine >= lines.length) return false;
+      handleDeleteLine();
+      return true;
+    },
+    restoreCut: () => {
+      const last = cutLines[cutLines.length - 1];
+      if (!last) return false;
+      const index = Math.min(last.index, lines.length);
+      setLines(lines.toSpliced(index, 0, last.line), {
+        selectedLine: index,
+      });
+      setCutLines(cutLines.slice(0, -1));
+      return true;
+    },
+    flipAlong: () => {
+      if (selectedLine < 0 || selectedLine >= lines.length) return false;
+      transformer.flipAlong(transformLine(lines[selectedLine], transform));
+      return true;
+    },
+  };
   if (lineActionsRef) {
-    lineActionsRef.current = {
-      next: () => {
-        const i = nextIndex(selectedLine, lines.length);
-        if (i < 0) return false;
-        setSelectedLine(i);
-        alignLine(i);
-        return true;
-      },
-      previous: () => {
-        const i = previousIndex(selectedLine, lines.length);
-        if (i < 0) return false;
-        setSelectedLine(i);
-        alignLine(i);
-        return true;
-      },
-      markCut: () => {
-        if (selectedLine < 0 || selectedLine >= lines.length) return false;
-        handleDeleteLine();
-        return true;
-      },
-      restoreCut: () => {
-        const last = cutLines[cutLines.length - 1];
-        if (!last) return false;
-        const index = Math.min(last.index, lines.length);
-        setLines(lines.toSpliced(index, 0, last.line), {
-          selectedLine: index,
-        });
-        setCutLines(cutLines.slice(0, -1));
-        return true;
-      },
-      flipAlong: () => {
-        if (selectedLine < 0 || selectedLine >= lines.length) return false;
-        transformer.flipAlong(transformLine(lines[selectedLine], transform));
-        return true;
-      },
+    lineActionsRef.current = lineActions;
+  }
+  if (lineControlsRef) {
+    lineControlsRef.current = {
+      next: lineActions.next,
+      prev: lineActions.previous,
+      // "Cut" from the phone marks the line cut, so it can be restored (U).
+      cut: lineActions.markCut,
+      snapshot: () => ({ lines, selected: selectedLine }),
     };
   }
+
+  useEffect(() => {
+    onLinesChange?.({ count: lines.length, selected: selectedLine });
+  }, [lines.length, selectedLine, onLinesChange]);
 
   useEffect(() => {
     onLineStatus?.({

@@ -31,8 +31,8 @@ import Rotate90DegreesCWIcon from "@/_icons/rotate-90-degrees-cw-icon";
 import {
   DisplaySettings,
   isDarkTheme,
+  nextTheme,
   strokeColor,
-  themes,
 } from "@/_lib/display-settings";
 import { CM, IN } from "@/_lib/unit";
 import RecenterIcon from "@/_icons/recenter-icon";
@@ -72,6 +72,7 @@ import {
 } from "@/_hooks/use-transform-context";
 import UndoIcon from "@/_icons/undo-icon";
 import RedoIcon from "@/_icons/redo-icon";
+import { useProjectionActions } from "@/_hooks/use-projection-actions";
 import { DropdownIconButton } from "./buttons/dropdown-icon-button";
 import MarkAndMeasureIcon from "@/_icons/mark-and-measure-icon";
 import FlippedPatternIcon from "@/_icons/flipped-pattern-icon";
@@ -92,6 +93,8 @@ import { UnitPreferences } from "@/_lib/measure-units";
 import SetSquareIcon from "@/_icons/set-square-icon";
 import StraightenIcon from "@/_icons/straighten-icon";
 import FabricIcon from "@/_icons/fabric-icon";
+import { useRemoteHost } from "@/_components/remote/remote-host";
+import RemoteIcon from "@/_icons/remote-icon";
 
 export default function Header({
   isCalibrating,
@@ -217,6 +220,7 @@ export default function Header({
   const history = useHistoryContext();
   const t = useTranslations("Header");
   const a = useTranslations("Accessibility");
+  const remote = useRemoteHost();
 
   const fileInputClassNames = useMemo(() => {
     if (!isCalibrating && fileLoadStatus === LoadStatusEnum.LOADING) {
@@ -286,17 +290,19 @@ export default function Header({
     }
   }
 
-  const handleRotate90 = () => {
-    transformer.rotate(workingCenter, 90);
-  };
-
-  const handleFlipHorizontal = () => {
-    transformer.flipHorizontal(workingCenter);
-  };
-
-  const handleFlipVertical = () => {
-    transformer.flipVertical(workingCenter);
-  };
+  // The header always passes the working centre, so width/height (used only
+  // for the calibration-centre fallback) are not needed here.
+  const actions = useProjectionActions({
+    width: 0,
+    height: 0,
+    unitOfMeasure,
+    layoutWidth,
+    layoutHeight,
+    center: workingCenter,
+  });
+  const handleRotate90 = actions.rotate90;
+  const handleFlipHorizontal = actions.flipHorizontal;
+  const handleFlipVertical = actions.flipVertical;
 
   const handleOpenMail = () => {
     setMailOpen(true);
@@ -496,11 +502,9 @@ export default function Header({
               <IconButton
                 ariaLabel={`${t("invertColor")}: ${displaySettings.theme}`}
                 onClick={() => {
-                  const currentIdx = themes().indexOf(displaySettings.theme);
-                  const theme = themes()[(currentIdx + 1) % themes().length];
                   setDisplaySettings({
                     ...displaySettings,
-                    theme,
+                    theme: nextTheme(displaySettings.theme),
                   });
                 }}
               >
@@ -522,6 +526,13 @@ export default function Header({
               unitPreferences={unitPreferences}
               setUnitPreferences={setUnitPreferences}
             />
+            <Tooltip
+              description={`${t("connectRemote")}${remote.peers > 0 ? ` (${remote.peers})` : ""}`}
+            >
+              <IconButton onClick={remote.openModal} active={remote.peers > 0}>
+                <RemoteIcon ariaLabel={t("connectRemote")} />
+              </IconButton>
+            </Tooltip>
             {!isCalibrating && (
               <DropdownCheckboxIconButton
                 description={t("overlayOptions")}
@@ -659,13 +670,7 @@ export default function Header({
               <IconButton
                 disabled={zoomedOut || magnifying || locked}
                 ariaLabel={t("recenter")}
-                onClick={() => {
-                  transformer.resetAndRecenter(
-                    workingCenter,
-                    layoutWidth,
-                    layoutHeight,
-                  );
-                }}
+                onClick={actions.resetAndRecenter}
               >
                 <RecenterIcon ariaLabel="" />
               </IconButton>

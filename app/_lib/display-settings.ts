@@ -59,6 +59,12 @@ export function themes() {
   return [Theme.Light, Theme.Green, Theme.Dark, Theme.Custom];
 }
 
+/** The theme the "invert colours" button switches to. */
+export function nextTheme(theme: Theme): Theme {
+  const all = themes();
+  return all[(all.indexOf(theme) + 1) % all.length];
+}
+
 type ThemeOrSettings = Theme | DisplaySettings;
 
 function split(t: ThemeOrSettings): [Theme, DisplayStyle] {
