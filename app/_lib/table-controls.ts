@@ -168,7 +168,10 @@ export function keyTokensFromEvent(e: KeyEventLike): string[] {
   }
   let key = e.key === " " ? "Space" : e.key;
   if (key.length === 1) {
-    key = key.toLowerCase();
+    const lower = key.toLowerCase();
+    // Shift+letter is its own shortcut (e.g. Shift+H flips a piece while H
+    // flips the whole pattern), so it doesn't trigger the plain letter.
+    key = e.shiftKey && /^[a-z]$/.test(lower) ? `Shift+${lower}` : lower;
   } else if (e.shiftKey) {
     key = `Shift+${key}`;
   }

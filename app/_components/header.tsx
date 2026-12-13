@@ -68,10 +68,7 @@ import { ModalTitle } from "./modal/modal-title";
 import { ModalText } from "./modal/modal-text";
 import { ModalActions } from "./modal/modal-actions";
 import { Button } from "./buttons/button";
-import {
-  useHistoryContext,
-  useTransformerContext,
-} from "@/_hooks/use-transform-context";
+import { useHistoryContext } from "@/_hooks/use-transform-context";
 import UndoIcon from "@/_icons/undo-icon";
 import RedoIcon from "@/_icons/redo-icon";
 import { useProjectionActions } from "@/_hooks/use-projection-actions";
@@ -228,7 +225,6 @@ export default function Header({
   const issueText = useIssueText();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
-  const transformer = useTransformerContext();
   const history = useHistoryContext();
   const t = useTranslations("Header");
   const a = useTranslations("Accessibility");

@@ -116,6 +116,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Keyboard shortcuts from all features are listed in one registry with a test against clashes (see docs/shortcuts.md). Next/previous, mark cut, undo cut and nudge keys (Page Up/Down, B, U, arrows, clicker, pedal, numpad, gamepad) now act on layout sections, pattern pieces or lines, whichever you are working on. Changed keys: marking tick K → Y (K stays lock), piece focus F → Shift+F, align grain G → A, previous piece B → P, layout sections , / . → Page Up / Page Down. Shift+letter no longer also triggers the plain-letter control.
+- Voice commands and the companion remote refuse to move a locked pattern.
 - YouTube videos are click-to-load (via youtube-nocookie.com) instead of loading on page open, and the Buy Me a Coffee widget script is removed. The donation links remain as plain links; no third-party requests are made until you click.
 - Flip lines are dash-dot and unselected line-tool lines are dashed, so they don't rely on colour alone
 - "Save window size and continue" now marks the calibration as unverified (shown prominently in the badge and on the projection) and logs the override

@@ -38,6 +38,8 @@ import { LineActions, LineStatus } from "@/_components/canvases/measure-canvas";
 import StatusStrip from "@/_components/status-strip";
 import LockIcon from "@/_icons/lock-icon";
 import { useOptionalPieces } from "@/_hooks/use-pieces";
+import { useOptionalLayout } from "@/_hooks/use-layout";
+import { CSS_PIXELS_PER_INCH } from "@/_lib/pixels-per-inch";
 
 const FEEDBACK_MS = 2500;
 
@@ -127,8 +129,16 @@ export default function TableControls({
   const [, setTick] = useState(0);
   const unlockArmedAt = useRef<number | null>(null);
   const { settings, bindings } = config;
-  // With a pattern piece selected, the piece controls nudge the piece.
-  const pieceSelected = useOptionalPieces()?.selected != null;
+  // Routing (see docs/shortcuts.md): the same physical controls (arrows,
+  // Page Up/Down on a clicker, a pedal, numpad, gamepad) drive whatever is
+  // being worked on: layout sections while projecting a fabric layout, pattern
+  // pieces when there are pieces, otherwise lines from the line tool.
+  const pieces = useOptionalPieces();
+  const layout = useOptionalLayout();
+  const piecesActive =
+    !!pieces && !pieces.interactionDisabled && pieces.pieces.length > 0;
+  const pieceSelected = piecesActive && pieces?.selected != null;
+  const sectionsActive = !!layout && layout.projecting && !!layout.fabric;
 
   // Clear stale feedback (a single timer, no animation).
   useEffect(() => {
@@ -162,7 +172,17 @@ export default function TableControls({
     const lines = lineActionsRef.current;
     const onOff = (on: boolean) => (on ? t("on") : t("off"));
     if (isNudge(action)) {
-      if (pieceSelected) return false;
+      if (pieceSelected && pieces) {
+        // With a piece selected, nudges move the piece (by its nudge step).
+        const large = action.startsWith("nudgeLarge");
+        const px =
+          (pieces.settings.nudgeMm / 25.4) *
+          CSS_PIXELS_PER_INCH *
+          (large ? 10 : 1);
+        pieces.nudge(nudgeVector(action, px));
+        say(t("feedback.pieceNudged"));
+        return true;
+      }
       const large = action.startsWith("nudgeLarge");
       const amount =
         settings.nudgeAmount * (large ? settings.largeNudgeMultiplier : 1);
@@ -179,6 +199,17 @@ export default function TableControls({
     switch (action) {
       case "line.next":
       case "line.previous": {
+        const dir = action === "line.next" ? 1 : -1;
+        if (sectionsActive && layout) {
+          layout.setSection(layout.section + dir);
+          say(t(dir > 0 ? "feedback.sectionNext" : "feedback.sectionPrevious"));
+          return true;
+        }
+        if (piecesActive && pieces) {
+          pieces.step(dir);
+          say(t(dir > 0 ? "feedback.pieceNext" : "feedback.piecePrevious"));
+          return true;
+        }
         const ok = action === "line.next" ? lines?.next() : lines?.previous();
         if (!ok) {
           say(t("feedback.noLines"), false);
@@ -188,6 +219,11 @@ export default function TableControls({
         return true;
       }
       case "line.markCut":
+        if (pieceSelected && pieces) {
+          pieces.markCut();
+          say(t("feedback.pieceCut"));
+          return true;
+        }
         if (!lines?.markCut()) {
           say(t("feedback.noLineSelected"), false);
           return true;
@@ -195,6 +231,11 @@ export default function TableControls({
         say(t("feedback.line.markCut"));
         return true;
       case "line.restoreCut":
+        if (pieceSelected && pieces) {
+          pieces.unmarkCut();
+          say(t("feedback.pieceUncut"));
+          return true;
+        }
         if (!lines?.restoreCut()) {
           say(t("feedback.nothingToRestore"), false);
           return true;

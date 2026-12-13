@@ -164,18 +164,20 @@ Pure modules (all with specs):
 
 ## Shortcuts (projection mode)
 
-| Key                      | Action                                                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
-| F                        | Focus mode on/off                                                                             |
-| PageDown / N, PageUp / B | Next / previous piece in cutting order (clicker friendly)                                     |
-| X / U                    | Mark the next copy of the current piece as cut / undo the last cut mark                       |
-| [ / ]                    | Rotate the selected piece counter-clockwise / clockwise (180° with grain lock)                |
-| Shift+H / Shift+V        | Flip the selected piece horizontally / vertically                                             |
-| G                        | Align the selected piece's grain to the table axis                                            |
-| Arrow keys               | Nudge the selected piece (Shift = ×10). With no selection they move the whole page as before. |
-| Escape                   | Cancel tool, then leave focus mode, then deselect                                             |
+All shortcuts are listed in `app/_lib/shortcuts.ts` and documented in [shortcuts.md](shortcuts.md). For pieces:
 
-Shortcuts are ignored while typing in a text field.
+| Key                        | Action                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| Shift+F                    | Focus mode on/off                                                              |
+| Page Down / N, Page Up / P | Next / previous piece in cutting order (a clicker or pedal does the same)      |
+| X or B / U                 | Mark the next copy of the selected piece as cut / undo the last cut mark       |
+| [ / ]                      | Rotate the selected piece counter-clockwise / clockwise (180° with grain lock) |
+| Shift+H / Shift+V          | Flip the selected piece horizontally / vertically                              |
+| A                          | Align the selected piece's grain to the table axis                             |
+| Arrow keys                 | Nudge the selected piece (Shift = ×10). With no selection they move the page.  |
+| Escape                     | Cancel tool, then leave focus mode, then deselect                              |
+
+Page Up/Down, B, U and the arrows are table-control bindings (remappable); they act on pieces when there are pieces. Shortcuts are ignored while typing in a text field.
 
 ## Known limits
 

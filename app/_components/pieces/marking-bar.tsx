@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import { useMarking } from "@/_hooks/use-marking";
 import { usePieces } from "@/_hooks/use-pieces";
 import { useKeyDown } from "@/_hooks/use-key-down";
-import { KeyCode } from "@/_lib/key-code";
+import { shortcutKeys } from "@/_lib/shortcuts";
 import { IconButton } from "@/_components/buttons/icon-button";
 import Tooltip from "@/_components/tooltip/tooltip";
 import { visible } from "@/_components/theme/css-functions";
@@ -33,16 +33,16 @@ export default function MarkingBar({ menusHidden }: { menusHidden: boolean }) {
 
   useKeyDown(() => {
     if (enabled) m.setActive(!m.active);
-  }, [KeyCode.ShiftM]);
+  }, shortcutKeys("marking.toggle"));
   useKeyDown(() => {
     if (enabled && m.active) m.tick();
-  }, [KeyCode.KeyK]);
+  }, shortcutKeys("marking.tick"));
   useKeyDown(() => {
     if (enabled && m.active) m.step(-1);
-  }, [KeyCode.KeyJ]);
+  }, shortcutKeys("marking.previous"));
   useKeyDown(() => {
     if (enabled && m.active && selected) m.toggleWrongSide();
-  }, [KeyCode.KeyW]);
+  }, shortcutKeys("marking.wrongSide"));
   // Escape cancels the marking tool (the piece menu skips it meanwhile).
   useEffect(() => {
     if (!m.tool) return;

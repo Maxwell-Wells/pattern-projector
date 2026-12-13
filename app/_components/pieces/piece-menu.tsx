@@ -9,7 +9,6 @@ import { useCallback, useEffect } from "react";
 import { usePieces } from "@/_hooks/use-pieces";
 import { useOptionalMarking } from "@/_hooks/use-marking";
 import { isEditableTarget, useKeyDown } from "@/_hooks/use-key-down";
-import { KeyCode } from "@/_lib/key-code";
 import { IconButton } from "@/_components/buttons/icon-button";
 import Tooltip from "@/_components/tooltip/tooltip";
 import { visible } from "@/_components/theme/css-functions";
@@ -32,6 +31,7 @@ import { CSS_PIXELS_PER_INCH } from "@/_lib/pixels-per-inch";
 import { grainDeviation, materialKey, cutCount, progress } from "@/_lib/pieces";
 import { materialName, pieceTitle, usePiecesT } from "./piece-text";
 import { closeDraftPolygon } from "./pieces-interaction";
+import { shortcutKeys } from "@/_lib/shortcuts";
 
 export default function PieceMenu({
   menusHidden,
@@ -53,71 +53,48 @@ export default function PieceMenu({
     [pieces, nudgePx],
   );
 
-  // Arrow keys nudge the selected piece (the whole page otherwise, see Draggable).
-  useEffect(() => {
-    if (!active || !selected) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (isEditableTarget(e.target)) return;
-      const m = e.shiftKey ? 10 : 1;
-      const d: Record<string, [number, number]> = {
-        ArrowLeft: [-m, 0],
-        ArrowRight: [m, 0],
-        ArrowUp: [0, -m],
-        ArrowDown: [0, m],
-      };
-      const v = d[e.code];
-      if (v) {
-        e.preventDefault();
-        nudge(v[0], v[1]);
-      }
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [active, selected, nudge]);
+  // Arrow keys, next/previous (Page Up/Down, clicker, pedal), mark cut (B)
+  // and undo cut (U) reach pieces through the table controls; see
+  // docs/shortcuts.md.
 
   const whenActive = (f: () => void) => () => {
     if (active) f();
   };
   useKeyDown(
     whenActive(() => pieces.setFocus(!state.focus)),
-    [KeyCode.KeyF],
+    shortcutKeys("pieces.focus"),
   );
   useKeyDown(
     whenActive(() => pieces.step(1)),
-    [KeyCode.PageDown, KeyCode.KeyN],
+    shortcutKeys("pieces.next"),
   );
   useKeyDown(
     whenActive(() => pieces.step(-1)),
-    [KeyCode.PageUp, KeyCode.KeyB],
+    shortcutKeys("pieces.previous"),
   );
   useKeyDown(
     whenActive(() => pieces.markCut()),
-    [KeyCode.KeyX],
-  );
-  useKeyDown(
-    whenActive(() => pieces.unmarkCut()),
-    [KeyCode.KeyU],
+    shortcutKeys("pieces.markCut"),
   );
   useKeyDown(
     whenActive(() => pieces.rotate(-settings.rotateStep)),
-    [KeyCode.BracketLeft],
+    shortcutKeys("pieces.rotateLeft"),
   );
   useKeyDown(
     whenActive(() => pieces.rotate(settings.rotateStep)),
-    [KeyCode.BracketRight],
+    shortcutKeys("pieces.rotateRight"),
   );
   useKeyDown(
     whenActive(() => pieces.flip("horizontal")),
-    [KeyCode.ShiftH],
+    shortcutKeys("pieces.flipHorizontal"),
   );
   useKeyDown(
     whenActive(() => pieces.flip("vertical")),
-    [KeyCode.ShiftV],
+    shortcutKeys("pieces.flipVertical"),
   );
   useKeyDown(
     whenActive(() => pieces.alignGrain()),
-    [KeyCode.KeyG],
+    shortcutKeys("pieces.alignGrain"),
   );
   useKeyDown(() => {
     // The marking bar handles Escape while a marking tool is active.
@@ -125,7 +102,7 @@ export default function PieceMenu({
     if (pieces.tool !== "select") pieces.setTool("select");
     else if (state.focus) pieces.setFocus(false);
     else pieces.select(null);
-  }, [KeyCode.Escape]);
+  }, shortcutKeys("pieces.cancel"));
   // Enter closes the polygon, Backspace removes its last point (only while a
   // creation tool is active, so Enter keeps working on focused buttons).
   const creating = pieces.tool !== "select";

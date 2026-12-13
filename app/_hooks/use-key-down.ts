@@ -9,7 +9,8 @@ import { isShortcutBlockedTarget } from "@/_lib/keyboard";
  */
 export const useKeyDown = (
   callback: (e: KeyboardEvent) => void,
-  keyCodes: KeyCode[],
+  /** KeyboardEvent.key values (KeyCode members or `shortcutKeys(id)`). */
+  keyCodes: readonly (KeyCode | string)[],
   enabled?: (e: KeyboardEvent) => boolean,
 ) => {
   const onKeyDown = useCallback(

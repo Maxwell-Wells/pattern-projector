@@ -123,7 +123,7 @@
       },
       "controls": {
         "title": "Controls: clicker, pedal, keypad, gamepad",
-        "description": "Open the controls panel to use a presenter clicker, foot pedal, numeric keypad or game controller at the table, choose a preset, or remap any action by pressing a key. Defaults: Page Down/Page Up next/previous line, B or . mark cut (U restores), arrows nudge (Shift for a larger step), F flip along line, I invert colours, G grid, O all overlays, S status strip."
+        "description": "Open the controls panel to use a presenter clicker, foot pedal, numeric keypad or game controller at the table, choose a preset, or remap any action by pressing a key. Defaults: Page Down/Page Up next/previous (layout section, piece or line), B or . mark cut (U restores), arrows nudge the selected piece or the pattern (Shift for a larger step), F flip along line, I invert colours, G grid, O all overlays, S status strip. The full list is in docs/shortcuts.md."
       },
       "lock": {
         "title": "Lock (K)",
@@ -143,11 +143,11 @@
       },
       "pieces": {
         "title": "Pattern pieces",
-        "description": "Separate the page into pieces with the lasso or auto-detect, or add pieces by size. Each piece can be moved, rotated (with grain lock) and flipped on its own, and has a name, size, materials, cut quantity, grainline, fold and notes. The pieces menu also has the cutting list per material and cut tracking. Shortcuts: F focus mode, PageDown/N next piece, PageUp/B previous piece, X mark a copy as cut, U undo the last cut mark, [ and ] rotate, Shift+H and Shift+V flip, G align grain, arrow keys nudge the selected piece, Escape deselect. Marking (Marks tab): Shift+M marking mode, K tick the current mark and go on, J previous mark, W wrong side."
+        "description": "Separate the page into pieces with the lasso or auto-detect, or add pieces by size. Each piece can be moved, rotated (with grain lock) and flipped on its own, and has a name, size, materials, cut quantity, grainline, fold and notes. The pieces menu also has the cutting list per material and cut tracking. Shortcuts: Shift+F focus mode, Page Down or N next piece, Page Up or P previous piece, X or B mark a copy as cut, U undo the last cut mark, [ and ] rotate, Shift+H and Shift+V flip, A align grain, arrow keys nudge the selected piece, Escape deselect. A clicker or foot pedal set up in the controls panel steps through pieces too. Marking (Marks tab): Shift+M marking mode, Y tick the current mark and go on, J previous mark, W wrong side."
       },
       "layout": {
         "title": "Fabric layout",
-        "description": "Plan how the pieces sit on your fabric, per material (shell, lining, interfacing…), each with its own fabric profile: usable width, length, fold, nap, repeat, stretch, right side, shrinkage, skew and flaws. Pieces stay on grain, napped fabric blocks 180° turns unless you allow it per piece, cut quantities become mirrored pairs on single layer or one pair per piece on folded fabric, and fold pieces go on the fold. Auto-nest keeps the blade gap and avoids flaws; you can then move, lock and adjust pieces. The pre-flight check lists overlaps, missing or mirrored-wrong pieces, nap, fold, flaw and matching problems. The planner also estimates yardage per width, checks if a remnant is big enough, generates quilting units, highlights leftovers, saves layouts per width and can show the designer's cutting diagram underneath. Project layout shows it on the table at true scale, one section at a time. Shortcuts while projecting: , previous section, . next section."
+        "description": "Plan how the pieces sit on your fabric, per material (shell, lining, interfacing…), each with its own fabric profile: usable width, length, fold, nap, repeat, stretch, right side, shrinkage, skew and flaws. Pieces stay on grain, napped fabric blocks 180° turns unless you allow it per piece, cut quantities become mirrored pairs on single layer or one pair per piece on folded fabric, and fold pieces go on the fold. Auto-nest keeps the blade gap and avoids flaws; you can then move, lock and adjust pieces. The pre-flight check lists overlaps, missing or mirrored-wrong pieces, nap, fold, flaw and matching problems. The planner also estimates yardage per width, checks if a remnant is big enough, generates quilting units, highlights leftovers, saves layouts per width and can show the designer's cutting diagram underneath. Project layout shows it on the table at true scale, one section at a time. Shortcuts while projecting: Page Up previous section, Page Down next section (or the previous/next buttons of a clicker or pedal)."
       },
       "projects": {
         "title": "Projects",
@@ -1020,6 +1020,13 @@
         "toggle": "Status strip {state}"
       },
       "nudged": "Nudged {direction} {step}",
+    "pieceNudged": "Moved piece",
+    "pieceNext": "Next piece",
+    "piecePrevious": "Previous piece",
+    "pieceCut": "Piece marked cut",
+    "pieceUncut": "Piece cut undone",
+    "sectionNext": "Next section",
+    "sectionPrevious": "Previous section",
       "noLines": "No lines: draw one with the line tool (L)",
       "noLineSelected": "No line selected",
       "nothingToRestore": "Nothing to restore",
@@ -1868,10 +1875,10 @@
     "progressAll": "Cut {cut}/{total}",
     "grainOk": "Grain aligned",
     "grainOff": "Grain off by {degrees}°",
-    "previous": "Previous piece (PageUp or B)",
-    "next": "Next piece (PageDown or N)",
-    "focusOn": "Focus on one piece (F)",
-    "focusOff": "Show all pieces (F)",
+    "previous": "Previous piece (Page Up or P)",
+    "next": "Next piece (Page Down or N)",
+    "focusOn": "Focus on one piece (Shift+F)",
+    "focusOff": "Show all pieces (Shift+F)",
     "markCut": "Mark a copy as cut (X)",
     "unmarkCut": "Undo last cut mark (U)",
     "rotateLeft": "Rotate {degrees}° counter-clockwise ([)",
@@ -1881,7 +1888,7 @@
     "grainLockOff": "Grain lock off: free rotation",
     "lockShort": "180°",
     "freeShort": "Free",
-    "alignGrain": "Align grain to the table (G)",
+    "alignGrain": "Align grain to the table (A)",
     "flipHorizontal": "Flip piece horizontally (Shift+H)",
     "flipVertical": "Flip piece vertically (Shift+V)",
     "bringToCenter": "Bring to centre",
@@ -2986,7 +2993,7 @@
       "prev": "Previous",
       "next": "Next",
       "section": "Section {n}/{total}",
-      "sectionHelp": "The table shows {length} of fabric at a time. Use , and . to change section.",
+      "sectionHelp": "The table shows {length} of fabric at a time. Use Page Up and Page Down to change section.",
       "advance": "pull the fabric {length} along",
       "dragHelp": "Drag a piece to slide it over the real fabric (motifs, fussy cutting).",
       "left": "LEFT",
@@ -3000,7 +3007,7 @@
   "Marking": {
     "title": "Marking",
     "modeOn": "Marking mode",
-    "modeHelp": "Cut pieces (and the selected piece) show only their markings, large and high-contrast, with the outline kept faint. Shortcuts: Shift+M marking mode, K tick the current mark and go to the next, J previous mark, W wrong side.",
+    "modeHelp": "Cut pieces (and the selected piece) show only their markings, large and high-contrast, with the outline kept faint. Shortcuts: Shift+M marking mode, Y tick the current mark and go to the next, J previous mark, W wrong side.",
     "exit": "Leave marking mode",
     "selectPiece": "Select a piece to see its marks.",
     "notCutYet": "This piece is not marked as cut yet.",
@@ -3270,7 +3277,7 @@
       "double": "Double layer (fold or two layers)",
       "dismiss": "Don't warn again for this piece",
       "unmirrored": "Copy {copy} of {quantity} is cut on a single layer and should be {need, select, mirrored {the mirror image, but it is shown as drawn. Flip it with Shift+H.} other {as drawn, but it is shown mirrored. Flip it with Shift+H.}}",
-      "grain": "The grainline is {degrees}° off the table's grain direction. Press G to align it, or the cut will not hang straight.",
+      "grain": "The grainline is {degrees}° off the table's grain direction. Press A to align it, or the cut will not hang straight.",
       "nap": "The nap arrow points against the nap direction. The piece would be cut upside down. Rotate it 180° ([ or ])."
     },
     "instructions": {

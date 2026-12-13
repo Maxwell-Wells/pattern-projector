@@ -595,7 +595,10 @@ export default function Page() {
   // Magnify and zoom out can't be shared between tiled windows, so the table
   // controls' M and Z do nothing while multi-projector is on.
   const noopSetBoolean = useCallback(
-    (_v: React.SetStateAction<boolean>) => {},
+    (
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _v: React.SetStateAction<boolean>,
+    ) => {},
     [],
   );
 

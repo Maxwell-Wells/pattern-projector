@@ -11,8 +11,6 @@ import Matrix, { inverse } from "ml-matrix";
 import { useLayout } from "@/_hooks/use-layout";
 import { usePieces } from "@/_hooks/use-pieces";
 import { useTransformContext } from "@/_hooks/use-transform-context";
-import { useKeyDown } from "@/_hooks/use-key-down";
-import { KeyCode } from "@/_lib/key-code";
 import { transformPoint } from "@/_lib/geometry";
 import {
   Affine,
@@ -96,8 +94,8 @@ export function LayoutInteraction({
   );
   const active = L.projecting && !!L.fabric;
 
-  useKeyDown(() => active && L.setSection(L.section - 1), [KeyCode.Comma]);
-  useKeyDown(() => active && L.setSection(L.section + 1), [KeyCode.Period]);
+  // Previous/next section: the table controls' previous/next (Page Up/Down,
+  // clicker, pedal…) step sections while a layout is projected.
 
   function toFabric(e: React.PointerEvent): Pt {
     const p = transformPoint(

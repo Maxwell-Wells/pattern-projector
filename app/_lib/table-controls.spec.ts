@@ -40,7 +40,11 @@ const projecting: ControlContext = {
 
 describe("keyTokensFromEvent", () => {
   it("lower-cases single characters", () => {
-    expect(keyTokensFromEvent({ key: "H", shiftKey: true })).toEqual(["Key:h"]);
+    expect(keyTokensFromEvent({ key: "H" })).toEqual(["Key:h"]);
+    // Shift+letter is a separate shortcut from the plain letter.
+    expect(keyTokensFromEvent({ key: "H", shiftKey: true })).toEqual([
+      "Key:Shift+h",
+    ]);
     expect(keyTokensFromEvent({ key: "." })).toEqual(["Key:."]);
   });
 
