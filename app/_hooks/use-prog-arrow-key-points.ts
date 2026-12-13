@@ -1,3 +1,4 @@
+import { calibrationContextKey } from "@/_lib/multi-projector";
 import useProgArrowKeyHandler from "@/_hooks/use-prog-arrow-key-handler";
 import { getCalibrationContext } from "@/_lib/calibration-context";
 import { KeyCode } from "@/_lib/key-code";
@@ -30,7 +31,7 @@ export default function useProgArrowKeyPoints(
     if (corners.size) {
       dispatch({ type: "offset", offset: getOffset(key, px), corners });
       localStorage.setItem(
-        "calibrationContext",
+        calibrationContextKey(),
         JSON.stringify(getCalibrationContext(fullScreen)),
       );
     }

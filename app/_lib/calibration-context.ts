@@ -10,6 +10,7 @@
  * The snapshot is saved when the user starts projecting, and compared with
  * the live context to detect and explain changes.
  */
+import { calibrationContextKey } from "@/_lib/multi-projector";
 export default interface CalibrationContext {
   windowInnerWidth: number;
   windowInnerHeight: number;
@@ -414,7 +415,7 @@ export function getCalibrationContextUpdatedWithEvent(
 
 /** Reads the context saved when projecting started, if any. */
 export function getSavedCalibrationContext(): CalibrationContext | null {
-  const saved = localStorage.getItem("calibrationContext");
+  const saved = localStorage.getItem(calibrationContextKey());
   if (saved === null) return null;
   try {
     return JSON.parse(saved) as CalibrationContext;

@@ -112,6 +112,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Digitize page: photograph a pattern on a cutting mat or on a printable calibration sheet (PDF with corner markers, detected automatically) and get a true-scale image. Perspective is corrected, optional radial lens correction (k1, k2) is estimated from extra points and straight lines, several photos can be joined through shared points, and an estimated accuracy is shown. All processing is on-device in a Web Worker.
 - Line tracing: adaptive threshold or single-colour filter, centre-line or outline tracing, simplification and smoothing, pick an outline from overlapping lines, straighten, notch marks and a grainline.
 - Save the result as an SVG sized in millimetres with layers "Traced outline", "Notches", "Grainline" and "Reference photo", download it or open it directly in the projector.
+- Multi-projector tiling (CAL-09): cover a long table with several projectors, each in its own browser window. Every window calibrates to a region of a shared table frame, windows sync the pattern (file, position, layers, theme, overlays) over BroadcastChannel, the overlap gets complementary gamma-corrected edge-blend ramps, and a seam-check crosshair grid shows alignment across windows. Opt-in from the new "Multi-projector" header button; single-projector use is unchanged.
 
 ### Changed
 

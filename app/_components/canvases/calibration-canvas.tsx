@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { calibrationContextKey } from "@/_lib/multi-projector";
 import React, {
   Dispatch,
   SetStateAction,
@@ -427,7 +428,7 @@ export default function CalibrationCanvas({
     if (dragPoint === null) return;
 
     localStorage.setItem(
-      "calibrationContext",
+      calibrationContextKey(),
       JSON.stringify(
         getCalibrationContextUpdatedWithEvent(e, fullScreenHandle.active),
       ),

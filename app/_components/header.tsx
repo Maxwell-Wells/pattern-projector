@@ -1,3 +1,4 @@
+import { calibrationContextKey } from "@/_lib/multi-projector";
 import { useTranslations } from "next-intl";
 import {
   ChangeEvent,
@@ -35,6 +36,7 @@ import {
   strokeColor,
 } from "@/_lib/display-settings";
 import { CM, IN } from "@/_lib/unit";
+import MultiProjectorIcon from "@/_icons/multi-projector-icon";
 import RecenterIcon from "@/_icons/recenter-icon";
 import { Point } from "@/_lib/point";
 import AccessibilityIcon from "@/_icons/accessibility-icon";
@@ -154,6 +156,8 @@ export default function Header({
   onToggleTeaching,
   onVoiceClick,
   voiceListening,
+  multiProjectorActive = false,
+  onOpenMultiProjector,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -215,6 +219,9 @@ export default function Header({
   onToggleTeaching: () => void;
   onVoiceClick: () => void;
   voiceListening: boolean;
+  /** Multi-projector tiling is on for this window (magnify and zoom out are off). */
+  multiProjectorActive?: boolean;
+  onOpenMultiProjector?: () => void;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const [alertIssues, setAlertIssues] = useState<ContextIssue[]>([]);
@@ -238,7 +245,7 @@ export default function Header({
       e,
       fullScreenHandle.active,
     );
-    localStorage.setItem("calibrationContext", JSON.stringify(current));
+    localStorage.setItem(calibrationContextKey(), JSON.stringify(current));
     setCalibrationValidated(true);
     setIsCalibrating(false);
 
@@ -251,7 +258,7 @@ export default function Header({
     e: React.PointerEvent<HTMLButtonElement>,
   ) {
     if (isCalibrating) {
-      const expectedContext = localStorage.getItem("calibrationContext");
+      const expectedContext = localStorage.getItem(calibrationContextKey());
       if (invalidCalibration) {
         setCalibrationAlert(t("invalidCalibration"));
       } else if (expectedContext) {
@@ -503,6 +510,16 @@ export default function Header({
                 <ExpandLessIcon ariaLabel="" />
               </IconButton>
             </Tooltip>
+            {onOpenMultiProjector && (
+              <Tooltip description={t("multiProjector")}>
+                <IconButton
+                  onClick={onOpenMultiProjector}
+                  active={multiProjectorActive}
+                >
+                  <MultiProjectorIcon ariaLabel={t("multiProjector")} />
+                </IconButton>
+              </Tooltip>
+            )}
             <Tooltip description={t("invertColor")}>
               <IconButton
                 ariaLabel={`${t("invertColor")}: ${displaySettings.theme}`}
@@ -684,7 +701,7 @@ export default function Header({
               <IconButton
                 onClick={() => setMagnifying(!magnifying)}
                 active={magnifying}
-                disabled={zoomedOut || locked}
+                disabled={zoomedOut || locked || multiProjectorActive}
                 ariaLabel={t("magnify")}
                 ariaPressed={magnifying}
               >
@@ -695,7 +712,7 @@ export default function Header({
               <IconButton
                 onClick={() => setZoomedOut(!zoomedOut)}
                 active={zoomedOut}
-                disabled={magnifying || locked}
+                disabled={magnifying || locked || multiProjectorActive}
                 ariaLabel={t("zoomOut")}
                 ariaPressed={zoomedOut}
               >

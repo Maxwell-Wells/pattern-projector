@@ -1,3 +1,4 @@
+import { calibrationContextKey } from "@/_lib/multi-projector";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CalibrationContext from "@/_lib/calibration-context";
 import {
@@ -44,7 +45,7 @@ export type VerifyReason = "switch" | "manual";
 
 function readCalibrationContext(): CalibrationContext | null {
   try {
-    const s = localStorage.getItem("calibrationContext");
+    const s = localStorage.getItem(calibrationContextKey());
     return s ? (JSON.parse(s) as CalibrationContext) : null;
   } catch (e) {
     return null;
