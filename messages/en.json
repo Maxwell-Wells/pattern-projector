@@ -1438,7 +1438,7 @@
       },
       "cut": {
         "title": "Cut",
-        "body": "Hold the fabric still with <patternWeights>pattern weights</patternWeights>. Cut along the <cutLine>cut line</cutLine>, through the middle of the projected line. Cutting a <cutPair>pair</cutPair>? Cut on doubled fabric, or flip the pattern for the second piece. Use magnify to see fine lines.",
+        "body": "Hold the fabric still with <patternWeights>pattern weights</patternWeights>. Cut along the <cutLine>cut line</cutLine>, through the middle of the projected line. Cutting a <cutPair>pair</cutPair>? Cut on doubled fabric, or flip the pattern for the second piece. To check a fine detail, magnify (M) to look, then press M again BEFORE you cut. Never cut while magnified or zoomed out: the pattern is not true size.",
         "checks": {
           "weights": "Fabric is weighted and won't shift",
           "cutLine": "Cut through the middle of the line",
@@ -4090,5 +4090,9 @@
     "notVerified": "You haven't checked this calibration with a ruler yet. Until you do, patterns may be the wrong size.",
     "calibrateNow": "Calibrate now",
     "projectAnyway": "Project anyway"
+  },
+  "NotTrueSize": {
+    "magnifying": "Not true size – press M to cut",
+    "zoomedOut": "Not true size – press Z to cut"
   }
 }

@@ -117,6 +117,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guided calibration: a new "Check the image isn't mirrored" step after focusing projects big writing, the word TOP and an arrow to the right, and asks whether it reads normally from where you stand. If not, it explains how to change the projector's Front / Rear / Ceiling mode. The guide has no plain "Next" on this step
 - The calibration grid shows "↑ TOP" inside its top edge, so a mirrored or upside-down projector is visible on every recalibration
 - "Project" now stops with a "Calibrate before you project" card while the grid is still the untouched default, or the calibration was never checked with a ruler: "Calibrate now" opens the guided calibration, "Project anyway" goes ahead (and is remembered for that calibration until the browser closes)
+- While magnified or zoomed out, a large "Not true size – press M to cut" (or Z) band is projected across the top of the table
 
 ### Changed
 
@@ -143,6 +144,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The installed app opens `/en/calibrate` (English), and file handling uses the same page
 - The mount step no longer says "a mirror is fine": with a mirror, set the projector to Rear mode so the image is not reversed
 - "Skip guide" on the very first visit asks "Have you used a projector for sewing before?" before skipping
+- The beginner guide's Cut step no longer suggests cutting while magnified: magnify to look, press M again before you cut
 
 ### Fixed
 

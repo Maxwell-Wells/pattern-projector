@@ -219,6 +219,7 @@ import FabricCanvas from "@/_components/fabric/fabric-canvas";
 import Minimap from "@/_components/fabric/minimap";
 import useWorkspace from "@/_hooks/use-workspace";
 import RestoreToast from "@/_components/restore-toast";
+import NotTrueSizeBanner from "@/_components/not-true-size-banner";
 import {
   PROJECT_ANYWAY_KEY,
   ProjectBlockReason,
@@ -2965,6 +2966,12 @@ export default function Page() {
                             isIdle={isIdle}
                             menusHidden={menusHidden}
                           />
+                          {!isCalibrating && file !== null && (
+                            <NotTrueSizeBanner
+                              magnifying={magnifying}
+                              zoomedOut={zoomedOut}
+                            />
+                          )}
                           {!isCalibrating &&
                             restoreToastOpen &&
                             file !== null && (
