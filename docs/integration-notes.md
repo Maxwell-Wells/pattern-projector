@@ -132,12 +132,24 @@ Nothing was dropped feature-wise. Some changes were made to reconcile branches:
 - The layout `,`/`.` handlers and the piece Page Up/Down, U and arrow handlers were replaced by routing.
 - The magnify and zoom keys do nothing while multi-projector tiling is on. This matches the branch.
 
+## Follow-up fixes (after the merges)
+
+- **Header width (fixed).** Rarely used header tools are in a labelled "More tools" disclosure panel (`header-more-menu.tsx`). Table actions, the status pill, Open and Calibrate/Project always show. Checked at 1024, 1280, 1440 and 1920 px in both modes. Escape closes an open nested popup first, then the panel, and focus returns to the More button.
+- **Two QR encoders (fixed).** `app/_lib/qr.ts` is the only encoder. Labels use `encodeQr(link, "L", { maxVersion: 10 })`. The projects tests now live in `qr.spec.ts`.
+- **Two "re-cut" ideas (renamed, not merged).** They are different operations:
+  - projects **Replacement piece** (`recutOf`, `project.recuts`, `?recut=`) projects a temporary copy and leaves the original's cut marks alone;
+  - costume-shop **Cut again** resets the piece's own cut marks after an alteration. It is stored as `niche.cutAgainCount`, and the legacy `niche.recuts` is still read.
+- **Multi-projector with refined warp (fixed).** `windowCalibration()` and `shiftWarp()` give H(W(t − offset)) to the pattern renderer, the overlays and the line tool. Tests are in `warp.spec.ts`.
+- **Preset clashes (fixed).** Active drawing tools (piece outline, marking, niche tools) claim Escape/Enter/Backspace/Delete (`drawing-claim.ts`), and the table controls drop those keys meanwhile. `shortcuts.spec.ts` checks every preset.
+- **Disabled Layers/Stitch buttons (intentional).** Layers is off without optional-content layers. Stitch is off before a PDF is open, or for SVG files (a one-page PDF keeps Stitch on). The buttons are now focusable (`aria-disabled`), and their tooltip says why.
+- **End-to-end test.** `yarn e2e` (`e2e/`) walks the piece workflow against a production build. Bugs it found:
+  - the fabric layout and the export ignored seam allowance; they now use the cut line via `withCutLine`;
+  - a "Maximum update depth" loop when no calibration profile was active; the default thickness is now memoised in `useCalibrationTools`.
+
 ## Remaining risks
 
 - **Bad commit message.** The merge-2 commit (remove-external-embeds) has stray "# Conflicts" lines in its message. It was already pushed and force-push is not allowed.
-- **Two QR encoders.** `app/_lib/qr.ts` (companion) and `app/_lib/projects/qr.ts` (projects) are both tested but duplicate each other. They should be unified later.
-- **Two "re-cut" ideas.** The costume `niche.recuts` counter and the projects `recutOf` single-piece re-cut copy coexist.
-- **Multi-projector with refined warp.** The table offset is not applied to the refined (multi-point) warp renderer. Untested in combination.
-- **Clashes in opt-in presets.** The presenter preset binds Esc to lock (Escape also cancels piece tools), and the pedal-3 preset binds Enter to mark cut (Enter also closes a piece outline). These presets are opt-in and remappable. The registry test checks the default bindings.
-- **Header width.** The header has many icon buttons and overflows below about 1500 px.
-- **Smoke-test coverage.** It covers page loads, opening a PDF, each side panel and header dialog, and the G/T/K keys. It does not cover piece creation, the camera, WebRTC, speech or multi-window sync.
+- **Escape outside drawing.** With the presenter preset, Esc still both locks and (via the routed piece cancel) leaves focus mode or deselects when no drawing tool is active. Only drawing tools take precedence.
+- **Auto-detect corners.** Traced outlines keep tiny (≈0.4 pt) stair steps at corners. Per-edge seam lengths can attribute about 0.03 in of a corner to the neighbouring edge; total sizes are right.
+- **Bottom-left toasts overlap.** "Restored previous session" and "Calibration not checked" are both drawn in the bottom-left corner after a reload.
+- **Not covered by tests.** The camera, WebRTC, speech, multi-window sync and a real tiled + warped projection are not covered end to end; the warp composition is unit-tested only. The e2e walk needs Playwright installed outside the project.
