@@ -30,7 +30,8 @@ import {
   getDefaultThicknessSettings,
 } from "@/_lib/calibration-corrections";
 
-export const WIZARD_STORAGE_KEY = "calibrationWizard";
+export { WIZARD_STORAGE_KEY } from "@/_lib/calibration-guide";
+import { WIZARD_STORAGE_KEY } from "@/_lib/calibration-guide";
 
 export type CalibrationPanel =
   | "profiles"

@@ -16,9 +16,9 @@ import {
 import {
   CALIBRATION_GUIDE_STEPS,
   CalibrationGuideStep,
+  WIZARD_STORAGE_KEY,
   needsAnswer,
 } from "@/_lib/calibration-guide";
-import { WIZARD_STORAGE_KEY } from "@/_hooks/use-calibration-tools";
 import ProjectionCanvas from "./projection-canvas";
 import DockedCard from "./docked-card";
 import TestSquare from "./test-square";

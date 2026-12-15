@@ -219,6 +219,12 @@ import FabricCanvas from "@/_components/fabric/fabric-canvas";
 import Minimap from "@/_components/fabric/minimap";
 import useWorkspace from "@/_hooks/use-workspace";
 import RestoreToast from "@/_components/restore-toast";
+import {
+  PROJECT_ANYWAY_KEY,
+  ProjectBlockReason,
+  hasEverVerified,
+  projectBlockReason,
+} from "@/_lib/projection-readiness";
 import { getHistoryShortcut, isTextInput } from "@/_lib/history-shortcut";
 import { loadLastFile, saveLastFile } from "@/_lib/last-file-store";
 import {
@@ -1243,6 +1249,25 @@ export default function Page() {
   useEffect(() => {
     setVerifiedFingerprint(sessionStorage.getItem(CALIBRATION_VERIFIED_KEY));
   }, []);
+
+  // B4: "Project" stops and asks while the grid is untouched or the
+  // calibration was never checked with a ruler.
+  function getProjectBlockReason(): ProjectBlockReason | null {
+    let acknowledged = false;
+    try {
+      acknowledged =
+        sessionStorage.getItem(PROJECT_ANYWAY_KEY) === currentFingerprint;
+    } catch (e) {}
+    return projectBlockReason({
+      points,
+      defaultPoints: getDefaultPoints(),
+      everVerified:
+        calibrationVerified ||
+        hasEverVerified(localStorage) ||
+        (calibrationTools.active?.lastVerifiedAt ?? null) !== null,
+      acknowledged,
+    });
+  }
 
   function markCalibrationVerified() {
     sessionStorage.setItem(CALIBRATION_VERIFIED_KEY, currentFingerprint);
@@ -2717,6 +2742,18 @@ export default function Page() {
                                 }
                                 voiceListening={voiceListening}
                                 onContextOverride={handleContextOverride}
+                                getProjectBlockReason={getProjectBlockReason}
+                                onProjectAnyway={() => {
+                                  try {
+                                    sessionStorage.setItem(
+                                      PROJECT_ANYWAY_KEY,
+                                      currentFingerprint,
+                                    );
+                                  } catch (e) {}
+                                }}
+                                onCalibrateNow={() =>
+                                  calibrationTools.open("wizard")
+                                }
                                 statusBadge={
                                   <CalibrationStatusBadge
                                     width={width}

@@ -6,6 +6,9 @@
  */
 import { Point } from "@/_lib/point";
 
+/** localStorage: "done" or "skipped" once the guide was finished or skipped. */
+export const WIZARD_STORAGE_KEY = "calibrationWizard";
+
 export const CALIBRATION_GUIDE_STEPS = [
   "mount",
   "connect",

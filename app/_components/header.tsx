@@ -96,6 +96,7 @@ import FabricIcon from "@/_icons/fabric-icon";
 import { useRemoteHost } from "@/_components/remote/remote-host";
 import RemoteIcon from "@/_icons/remote-icon";
 import HeaderMoreMenu, { MoreItem } from "@/_components/header-more-menu";
+import { ProjectBlockReason } from "@/_lib/projection-readiness";
 
 export default function Header({
   isCalibrating,
@@ -156,6 +157,9 @@ export default function Header({
   voiceListening,
   multiProjectorActive = false,
   onOpenMultiProjector,
+  getProjectBlockReason,
+  onProjectAnyway,
+  onCalibrateNow,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -220,9 +224,17 @@ export default function Header({
   /** Multi-projector tiling is on for this window (magnify and zoom out are off). */
   multiProjectorActive?: boolean;
   onOpenMultiProjector?: () => void;
+  /** Why "Project" should stop and ask first (uncalibrated or never checked). */
+  getProjectBlockReason?: () => ProjectBlockReason | null;
+  onProjectAnyway?: () => void;
+  onCalibrateNow?: () => void;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const [alertIssues, setAlertIssues] = useState<ContextIssue[]>([]);
+  const [blockReason, setBlockReason] = useState<ProjectBlockReason | null>(
+    null,
+  );
+  const pc = useTranslations("ProjectCheck");
   const issueText = useIssueText();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
@@ -258,47 +270,58 @@ export default function Header({
     e: React.PointerEvent<HTMLButtonElement>,
   ) {
     if (isCalibrating) {
-      const expectedContext = localStorage.getItem(calibrationContextKey());
-      if (invalidCalibration) {
-        setCalibrationAlert(t("invalidCalibration"));
-      } else if (expectedContext) {
-        const expected = JSON.parse(expectedContext);
-        if (
-          getIsInvalidatedCalibrationContextWithPointerEvent(
-            expected,
-            e,
-            fullScreenHandle.active,
-            true,
-          )
-        ) {
-          // Explain what changed, and give the user a chance to recalibrate
-          // or continue (which marks the calibration as unverified).
-          const issues = getInvalidatingIssues(
-            diagnoseCalibrationContext(
-              expected,
-              getCalibrationContextUpdatedWithEvent(e, fullScreenHandle.active),
-            ),
-          );
-          setAlertIssues(
-            issues.length > 0
-              ? issues
-              : [
-                  {
-                    code: ContextIssueCode.WindowMoved,
-                    severity: ContextIssueSeverity.Invalid,
-                  },
-                ],
-          );
-          setCalibrationAlert(t("calibrationAlertContinue"));
-        } else {
-          saveContextAndProject(e);
+      if (!invalidCalibration) {
+        const reason = getProjectBlockReason?.() ?? null;
+        if (reason !== null) {
+          setBlockReason(reason);
+          return;
         }
+      }
+      projectAfterChecks(e);
+    } else {
+      // go to calibration.
+      setIsCalibrating(true);
+    }
+  }
+
+  function projectAfterChecks(e: React.PointerEvent<HTMLButtonElement>) {
+    const expectedContext = localStorage.getItem(calibrationContextKey());
+    if (invalidCalibration) {
+      setCalibrationAlert(t("invalidCalibration"));
+    } else if (expectedContext) {
+      const expected = JSON.parse(expectedContext);
+      if (
+        getIsInvalidatedCalibrationContextWithPointerEvent(
+          expected,
+          e,
+          fullScreenHandle.active,
+          true,
+        )
+      ) {
+        // Explain what changed, and give the user a chance to recalibrate
+        // or continue (which marks the calibration as unverified).
+        const issues = getInvalidatingIssues(
+          diagnoseCalibrationContext(
+            expected,
+            getCalibrationContextUpdatedWithEvent(e, fullScreenHandle.active),
+          ),
+        );
+        setAlertIssues(
+          issues.length > 0
+            ? issues
+            : [
+                {
+                  code: ContextIssueCode.WindowMoved,
+                  severity: ContextIssueSeverity.Invalid,
+                },
+              ],
+        );
+        setCalibrationAlert(t("calibrationAlertContinue"));
       } else {
         saveContextAndProject(e);
       }
     } else {
-      // go to calibration.
-      setIsCalibrating(true);
+      saveContextAndProject(e);
     }
   }
 
@@ -499,6 +522,37 @@ export default function Header({
               </Button>
             </>
           )}
+        </ModalActions>
+      </Modal>
+      <Modal open={blockReason !== null} onClose={() => setBlockReason(null)}>
+        <ModalTitle>{pc("title")}</ModalTitle>
+        <ModalText>
+          {blockReason === "notVerified"
+            ? pc("notVerified")
+            : pc("notCalibrated")}
+        </ModalText>
+        <ModalActions>
+          <Button
+            onClick={(e) => {
+              setBlockReason(null);
+              onProjectAnyway?.();
+              // A click is a PointerEvent in every browser that runs this.
+              projectAfterChecks(
+                e as unknown as React.PointerEvent<HTMLButtonElement>,
+              );
+            }}
+          >
+            {pc("projectAnyway")}
+          </Button>
+          <Button
+            style={ButtonStyle.FILLED}
+            onClick={() => {
+              setBlockReason(null);
+              onCalibrateNow?.();
+            }}
+          >
+            {pc("calibrateNow")}
+          </Button>
         </ModalActions>
       </Modal>
       <header

@@ -116,6 +116,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deployment settings for Vercel (`vercel.json`) and `docs/deploy.md`: how to host the app, install it in Chrome and make every page work offline
 - Guided calibration: a new "Check the image isn't mirrored" step after focusing projects big writing, the word TOP and an arrow to the right, and asks whether it reads normally from where you stand. If not, it explains how to change the projector's Front / Rear / Ceiling mode. The guide has no plain "Next" on this step
 - The calibration grid shows "↑ TOP" inside its top edge, so a mirrored or upside-down projector is visible on every recalibration
+- "Project" now stops with a "Calibrate before you project" card while the grid is still the untouched default, or the calibration was never checked with a ruler: "Calibrate now" opens the guided calibration, "Project anyway" goes ahead (and is remembered for that calibration until the browser closes)
 
 ### Changed
 

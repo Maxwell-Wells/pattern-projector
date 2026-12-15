@@ -4083,5 +4083,12 @@
     "displaysDenied": "Display details were not allowed.",
     "manual": "This browser cannot place windows on displays. Click Open window, drag the new window onto its projector, then press the full screen button in that window. Calibrate each window separately.",
     "followerBadge": "Projector {name} ({role})"
+  },
+  "ProjectCheck": {
+    "title": "Calibrate before you project",
+    "notCalibrated": "You haven't matched the grid to your mat yet. Patterns will be the wrong size.",
+    "notVerified": "You haven't checked this calibration with a ruler yet. Until you do, patterns may be the wrong size.",
+    "calibrateNow": "Calibrate now",
+    "projectAnyway": "Project anyway"
   }
 }
