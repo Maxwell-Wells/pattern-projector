@@ -18,6 +18,7 @@ import {
 } from "@/_lib/guidance";
 import { GlossaryTermId } from "@/_lib/glossary";
 import { DisplaySettings } from "@/_lib/display-settings";
+import { ToolSettings } from "@/_lib/simple-mode";
 import StepIllustration from "./guide-illustrations";
 import GlossaryPanel, {
   GlossaryEntryCard,
@@ -48,18 +49,13 @@ export interface GuidePanelProps {
   setDisplaySettings: (d: DisplaySettings) => void;
   openLayersMenu: () => void;
   startLineTool: () => void;
+  toolSettings: ToolSettings;
+  setToolSettings: (s: ToolSettings) => void;
 }
 
 export default function GuidePanel(props: GuidePanelProps) {
   const t = useTranslations("Guide");
-  const {
-    open,
-    setOpen,
-    tab,
-    setTab,
-    settings,
-    isCalibrating,
-  } = props;
+  const { open, setOpen, tab, setTab, settings, isCalibrating } = props;
   const [termId, setTermId] = useState<GlossaryTermId | null>(null);
   const [glossaryFocus, setGlossaryFocus] = useState<GlossaryTermId | null>(
     null,
@@ -118,9 +114,7 @@ export default function GuidePanel(props: GuidePanelProps) {
         </IconButton>
       </div>
       <div className="flex-1 overflow-y-auto p-3 text-sm">
-        {tab === "guide" && (
-          <GuideTabContent {...props} tags={tags} />
-        )}
+        {tab === "guide" && <GuideTabContent {...props} tags={tags} />}
         {tab === "glossary" && <GlossaryPanel focusId={glossaryFocus} />}
         {tab === "settings" && <SettingsTab {...props} />}
       </div>
@@ -233,9 +227,7 @@ function GuideTabContent(
           </li>
         ))}
       </ol>
-      <h2 className="font-semibold text-base">
-        {t(`steps.${stepId}.title`)}
-      </h2>
+      <h2 className="font-semibold text-base">{t(`steps.${stepId}.title`)}</h2>
       <StepIllustration step={stepId} label={t(`steps.${stepId}.title`)} />
       <p>{t.rich(`steps.${stepId}.body`, tags as any)}</p>
       <p className="text-xs text-gray-600 dark:text-gray-400">
@@ -348,6 +340,8 @@ function SettingsTab({
   settings,
   setGuideEnabled,
   unsilenceWarning,
+  toolSettings,
+  setToolSettings,
 }: GuidePanelProps) {
   const t = useTranslations("Guide.settings");
   const w = useTranslations("Warnings");
@@ -356,6 +350,43 @@ function SettingsTab({
   );
   return (
     <div className="flex flex-col gap-4">
+      <section className="flex flex-col gap-1">
+        <h2 className="font-semibold">{t("toolsTitle")}</h2>
+        <label className="flex gap-2 items-start cursor-pointer">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={toolSettings.simpleMode}
+            onChange={(e) =>
+              setToolSettings({
+                ...toolSettings,
+                simpleMode: e.target.checked,
+              })
+            }
+          />
+          <span>{t("simpleMode")}</span>
+        </label>
+        <p className="text-xs">
+          {toolSettings.simpleMode ? t("simpleModeOn") : t("simpleModeOff")}
+        </p>
+        <label
+          className={`flex gap-2 items-start mt-1 ${toolSettings.simpleMode ? "opacity-50" : "cursor-pointer"}`}
+        >
+          <input
+            type="checkbox"
+            className="mt-1"
+            disabled={toolSettings.simpleMode}
+            checked={toolSettings.cameraTools && !toolSettings.simpleMode}
+            onChange={(e) =>
+              setToolSettings({
+                ...toolSettings,
+                cameraTools: e.target.checked,
+              })
+            }
+          />
+          <span>{t("cameraTools")}</span>
+        </label>
+      </section>
       <section className="flex flex-col gap-1">
         <h2 className="font-semibold">{t("guideTitle")}</h2>
         <label className="flex gap-2 items-center cursor-pointer">
@@ -379,7 +410,10 @@ function SettingsTab({
           <>
             <ul className="flex flex-col gap-1">
               {silenced.map((id) => (
-                <li key={id} className="flex justify-between gap-2 items-center">
+                <li
+                  key={id}
+                  className="flex justify-between gap-2 items-center"
+                >
                   <span>
                     {(w.raw(`${id}.title`) as string).replace(/\{\w+\}/g, "…")}
                   </span>

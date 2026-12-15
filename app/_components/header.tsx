@@ -97,6 +97,15 @@ import { useRemoteHost } from "@/_components/remote/remote-host";
 import RemoteIcon from "@/_icons/remote-icon";
 import HeaderMoreMenu, { MoreItem } from "@/_components/header-more-menu";
 import { ProjectBlockReason } from "@/_lib/projection-readiness";
+import TuneIcon from "@/_icons/tune-icon";
+import {
+  Tool,
+  ToolSettings,
+  getDefaultToolSettings,
+  hiddenOverlayOptions,
+  isExperimental,
+  toolPlacement,
+} from "@/_lib/simple-mode";
 
 export default function Header({
   isCalibrating,
@@ -160,6 +169,8 @@ export default function Header({
   getProjectBlockReason,
   onProjectAnyway,
   onCalibrateNow,
+  toolSettings = getDefaultToolSettings(),
+  onShowAllTools,
 }: {
   isCalibrating: boolean;
   setIsCalibrating: Dispatch<SetStateAction<boolean>>;
@@ -228,6 +239,10 @@ export default function Header({
   getProjectBlockReason?: () => ProjectBlockReason | null;
   onProjectAnyway?: () => void;
   onCalibrateNow?: () => void;
+  /** Simple mode decides which tools are shown and where. */
+  toolSettings?: ToolSettings;
+  /** Opens Help → Settings, where simple mode is switched off. */
+  onShowAllTools?: () => void;
 }) {
   const [calibrationAlert, setCalibrationAlert] = useState("");
   const [alertIssues, setAlertIssues] = useState<ContextIssue[]>([]);
@@ -235,6 +250,11 @@ export default function Header({
     null,
   );
   const pc = useTranslations("ProjectCheck");
+  const place = (tool: Tool) => toolPlacement(tool, toolSettings);
+  const inMore = (tool: Tool) => place(tool) === "more";
+  const inHeader = (tool: Tool) => place(tool) === "header";
+  const label = (tool: Tool, text: string) =>
+    isExperimental(tool) ? `${text} ${t("experimentalTag")}` : text;
   const issueText = useIssueText();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mailRead = useRef(true);
@@ -387,6 +407,13 @@ export default function Header({
     },
   };
 
+  const hiddenOverlays = hiddenOverlayOptions(toolSettings);
+  const shownOverlayOptions = Object.fromEntries(
+    Object.entries(overlayOptions).filter(
+      ([key]) => !hiddenOverlays.includes(key),
+    ),
+  ) as typeof overlayOptions;
+
   const lineThicknessOptions = [
     {
       text: "0px",
@@ -469,6 +496,37 @@ export default function Header({
       ariaPressed={measureToolsOpen}
     >
       <SetSquareIcon ariaLabel="" />
+    </IconButton>
+  );
+
+  const measureButton = (
+    <IconButton
+      onClick={() => setMeasuring(!measuring)}
+      active={measuring}
+      disabled={magnifying || locked}
+      ariaLabel={t("measure")}
+      ariaPressed={measuring}
+    >
+      <MarkAndMeasureIcon ariaLabel="" />
+    </IconButton>
+  );
+  // Invert colours is the first thing projector sewists reach for, so it
+  // lives in the header (the I key also works).
+  const invertButton = (
+    <IconButton
+      ariaLabel={`${t("invertColor")}: ${displaySettings.theme}`}
+      onClick={() => {
+        setDisplaySettings({
+          ...displaySettings,
+          theme: nextTheme(displaySettings.theme),
+        });
+      }}
+    >
+      {isDarkTheme(displaySettings) ? (
+        <InvertColorIcon fill={strokeColor(displaySettings)} ariaLabel="" />
+      ) : (
+        <InvertColorOffIcon ariaLabel="" />
+      )}
     </IconButton>
   );
 
@@ -607,8 +665,11 @@ export default function Header({
                 remote.peers > 0
               }
             >
-              {onOpenMultiProjector && (
-                <MoreItem label={t("multiProjector")} closes>
+              {onOpenMultiProjector && inMore("multiProjector") && (
+                <MoreItem
+                  label={label("multiProjector", t("multiProjector"))}
+                  closes
+                >
                   <IconButton
                     onClick={onOpenMultiProjector}
                     active={multiProjectorActive}
@@ -619,26 +680,6 @@ export default function Header({
                   </IconButton>
                 </MoreItem>
               )}
-              <MoreItem label={t("invertColor")}>
-                <IconButton
-                  ariaLabel={`${t("invertColor")}: ${displaySettings.theme}`}
-                  onClick={() => {
-                    setDisplaySettings({
-                      ...displaySettings,
-                      theme: nextTheme(displaySettings.theme),
-                    });
-                  }}
-                >
-                  {isDarkTheme(displaySettings) ? (
-                    <InvertColorIcon
-                      fill={strokeColor(displaySettings)}
-                      ariaLabel=""
-                    />
-                  ) : (
-                    <InvertColorOffIcon ariaLabel="" />
-                  )}
-                </IconButton>
-              </MoreItem>
               <MoreItem label={ds("title")}>
                 <DisplayStyleMenu
                   displaySettings={displaySettings}
@@ -661,7 +702,7 @@ export default function Header({
                     }
                     disableOptionKey="disabled"
                     options={displaySettings.overlay}
-                    optionSettings={overlayOptions}
+                    optionSettings={shownOverlayOptions}
                     setSelectedOptions={(options) => {
                       setDisplaySettings({
                         ...displaySettings,
@@ -690,15 +731,30 @@ export default function Header({
               {calibrationTools && (
                 <MoreItem label={ct("menu")}>{calibrationTools}</MoreItem>
               )}
-              <MoreItem label={t("connectRemote")} closes>
-                <IconButton
-                  onClick={remote.openModal}
-                  active={remote.peers > 0}
-                  ariaLabel={`${t("connectRemote")}${remote.peers > 0 ? ` (${remote.peers})` : ""}`}
+              {!isCalibrating && inMore("measure") && (
+                <MoreItem label={t("measure")} closes>
+                  {measureButton}
+                </MoreItem>
+              )}
+              {!isCalibrating && inMore("measureTools") && (
+                <MoreItem label={t("measureTools")} closes>
+                  {measureToolsButton}
+                </MoreItem>
+              )}
+              {inMore("connectRemote") && (
+                <MoreItem
+                  label={label("connectRemote", t("connectRemote"))}
+                  closes
                 >
-                  <RemoteIcon ariaLabel="" />
-                </IconButton>
-              </MoreItem>
+                  <IconButton
+                    onClick={remote.openModal}
+                    active={remote.peers > 0}
+                    ariaLabel={`${label("connectRemote", t("connectRemote"))}${remote.peers > 0 ? ` (${remote.peers})` : ""}`}
+                  >
+                    <RemoteIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
               {onOpenControls && (
                 <MoreItem label={t("controlsShort")} closes>
                   <IconButton
@@ -709,17 +765,19 @@ export default function Header({
                   </IconButton>
                 </MoreItem>
               )}
-              <MoreItem label={t("voice")} closes>
-                <IconButton
-                  onClick={onVoiceClick}
-                  active={voiceListening}
-                  ariaLabel={t("voice")}
-                  aria-haspopup="dialog"
-                >
-                  <MicIcon ariaLabel="" />
-                </IconButton>
-              </MoreItem>
-              {!isCalibrating && (
+              {inMore("voice") && (
+                <MoreItem label={label("voice", t("voice"))} closes>
+                  <IconButton
+                    onClick={onVoiceClick}
+                    active={voiceListening}
+                    ariaLabel={label("voice", t("voice"))}
+                    aria-haspopup="dialog"
+                  >
+                    <MicIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
+              {!isCalibrating && inMore("teaching") && (
                 <MoreItem label={t("teaching")}>
                   <IconButton
                     onClick={onToggleTeaching}
@@ -731,16 +789,18 @@ export default function Header({
                   </IconButton>
                 </MoreItem>
               )}
-              <MoreItem label={a("settings")} closes>
-                <IconButton
-                  onClick={() => setAccessibilityOpen(true)}
-                  ariaLabel={a("settings")}
-                  aria-haspopup="dialog"
-                  aria-expanded={accessibilityOpen}
-                >
-                  <AccessibilityIcon ariaLabel="" />
-                </IconButton>
-              </MoreItem>
+              {inMore("accessibility") && (
+                <MoreItem label={a("settings")} closes>
+                  <IconButton
+                    onClick={() => setAccessibilityOpen(true)}
+                    ariaLabel={a("settings")}
+                    aria-haspopup="dialog"
+                    aria-expanded={accessibilityOpen}
+                  >
+                    <AccessibilityIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
               <MoreItem label={t("help")}>
                 <IconButton
                   onClick={onToggleHelp}
@@ -758,7 +818,7 @@ export default function Header({
                   </IconButton>
                 </MoreItem>
               )}
-              {isCalibrating && (
+              {isCalibrating && inMore("mail") && (
                 <MoreItem label={t("mail")} closes>
                   <IconButton
                     onClick={() => handleOpenMail()}
@@ -767,6 +827,17 @@ export default function Header({
                     aria-haspopup="dialog"
                   >
                     <MailIcon ariaLabel="" />
+                  </IconButton>
+                </MoreItem>
+              )}
+              {onShowAllTools && inMore("showAllTools") && (
+                <MoreItem label={t("showAllTools")} closes>
+                  <IconButton
+                    onClick={onShowAllTools}
+                    ariaLabel={t("showAllTools")}
+                    aria-haspopup="dialog"
+                  >
+                    <TuneIcon ariaLabel="" />
                   </IconButton>
                 </MoreItem>
               )}
@@ -892,21 +963,18 @@ export default function Header({
                   </IconButton>
                 </Tooltip>
                 <Tooltip description={t("magnify")}>{magnifyButton}</Tooltip>
-                <Tooltip description={t("zoomOut")}>{zoomOutButton}</Tooltip>
-                <Tooltip description={t("measure")}>
-                  <IconButton
-                    onClick={() => setMeasuring(!measuring)}
-                    active={measuring}
-                    disabled={magnifying || locked}
-                    ariaLabel={t("measure")}
-                    ariaPressed={measuring}
-                  >
-                    <MarkAndMeasureIcon ariaLabel="" />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip description={t("measureTools")}>
-                  {measureToolsButton}
-                </Tooltip>
+                {inHeader("zoomOut") && (
+                  <Tooltip description={t("zoomOut")}>{zoomOutButton}</Tooltip>
+                )}
+                <Tooltip description={t("invertColor")}>{invertButton}</Tooltip>
+                {inHeader("measure") && (
+                  <Tooltip description={t("measure")}>{measureButton}</Tooltip>
+                )}
+                {inHeader("measureTools") && (
+                  <Tooltip description={t("measureTools")}>
+                    {measureToolsButton}
+                  </Tooltip>
+                )}
                 {setLocked && (
                   <Tooltip description={locked ? t("unlock") : t("lock")}>
                     <IconButton

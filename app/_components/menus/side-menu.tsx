@@ -34,6 +34,11 @@ import ExportPanel from "@/_components/menus/export-panel";
 import DownloadIcon from "@/_icons/download-icon";
 import ModesIcon from "@/_icons/modes-icon";
 import ModesPanel from "@/_components/niche/modes-panel";
+import {
+  ToolSettings,
+  getDefaultToolSettings,
+  isRailItemVisible,
+} from "@/_lib/simple-mode";
 
 export default function SideMenu({
   menuStates,
@@ -50,6 +55,7 @@ export default function SideMenu({
   setSvgDpi,
   scaleCheckPanel,
   sizeMenu,
+  toolSettings = getDefaultToolSettings(),
 }: {
   menuStates: MenuStates;
   setMenuStates: Dispatch<SetStateAction<MenuStates>>;
@@ -67,6 +73,8 @@ export default function SideMenu({
   scaleCheckPanel?: ReactNode;
   /** "My size" and line styles panel (SIZE-01, IMP-03). */
   sizeMenu?: ReactNode;
+  /** Simple mode shows only stitch, layers, my size and scale. */
+  toolSettings?: ToolSettings;
 }) {
   const sz = useTranslations("SizeMenu");
   const sc = useTranslations("ScaleMenu");
@@ -98,7 +106,7 @@ export default function SideMenu({
 
   // Rail buttons, top to bottom. DOM order matches what is seen so the tab
   // order does too.
-  const rail: {
+  const allRail: {
     menu: SideMenuType;
     label: string;
     icon: ReactNode;
@@ -162,6 +170,10 @@ export default function SideMenu({
       icon: <StraightenIcon ariaLabel="" />,
     },
   ];
+  const shown = (menu: SideMenuType) => isRailItemVisible(menu, toolSettings);
+  const rail = allRail.filter((item) => shown(item.menu));
+  // A panel left open from "all tools" closes with simple mode.
+  const open = (menu: SideMenuType) => menuStates[menu] && shown(menu);
 
   return (
     <div className="pointer-events-auto flex w-fit">
@@ -191,7 +203,7 @@ export default function SideMenu({
         ))}
       </div>
 
-      {menuStates.stitch && (
+      {open(SideMenuType.stitch) && (
         <StitchMenu
           dispatchStitchSettings={dispatchStitchSettings}
           stitchSettings={stitchSettings}
@@ -200,7 +212,7 @@ export default function SideMenu({
           layers={layers}
         />
       )}
-      {menuStates.scale && (
+      {open(SideMenuType.scale) && (
         <ScaleMenu
           patternScale={patternScale}
           dispatchPatternScaleAction={dispatchPatternScaleAction}
@@ -210,21 +222,21 @@ export default function SideMenu({
           {scaleCheckPanel}
         </ScaleMenu>
       )}
-      {menuStates.fabric && <FabricMenu />}
-      {menuStates.guides && <GuidesMenu />}
-      {menuStates.sizes && sizeMenu}
-      {menuStates.pieces && <PiecesPanel />}
-      {menuStates.layout && <LayoutPanel />}
-      {menuStates.project && <ProjectPanel />}
-      {menuStates.modes && <ModesPanel />}
-      {menuStates.export && (
+      {open(SideMenuType.fabric) && <FabricMenu />}
+      {open(SideMenuType.guides) && <GuidesMenu />}
+      {open(SideMenuType.sizes) && sizeMenu}
+      {open(SideMenuType.pieces) && <PiecesPanel />}
+      {open(SideMenuType.layout) && <LayoutPanel />}
+      {open(SideMenuType.project) && <ProjectPanel />}
+      {open(SideMenuType.modes) && <ModesPanel />}
+      {open(SideMenuType.export) && (
         <ExportPanel
           file={file}
           stitchSettings={stitchSettings}
           layers={layers}
         />
       )}
-      {menuStates.layers && (
+      {open(SideMenuType.layers) && (
         <LayerMenu dispatchLayerAction={dispatchLayersAction} layers={layers} />
       )}
     </div>

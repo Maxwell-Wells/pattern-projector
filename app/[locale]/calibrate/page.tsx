@@ -220,6 +220,8 @@ import Minimap from "@/_components/fabric/minimap";
 import useWorkspace from "@/_hooks/use-workspace";
 import RestoreToast from "@/_components/restore-toast";
 import NotTrueSizeBanner from "@/_components/not-true-size-banner";
+import { useToolSettings } from "@/_hooks/use-tool-settings";
+import { cameraToolsVisible } from "@/_lib/simple-mode";
 import {
   PROJECT_ANYWAY_KEY,
   ProjectBlockReason,
@@ -664,6 +666,7 @@ export default function Page() {
   const guideProgress = useGuideProgress(file?.name);
   const teaching = useTeaching(file?.name ?? null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const toolSettings = useToolSettings();
   const [helpTab, setHelpTab] = useState<GuideTab>("guide");
   const [selectedMatLine, setSelectedMatLine] = useState<Line | null>(null);
   const [svgDpiAssumed, setSvgDpiAssumed] = useState(false);
@@ -2755,6 +2758,11 @@ export default function Page() {
                                 onCalibrateNow={() =>
                                   calibrationTools.open("wizard")
                                 }
+                                toolSettings={toolSettings.settings}
+                                onShowAllTools={() => {
+                                  setHelpTab("settings");
+                                  setHelpOpen(true);
+                                }}
                                 statusBadge={
                                   <CalibrationStatusBadge
                                     width={width}
@@ -2910,6 +2918,7 @@ export default function Page() {
                                     pickedStyle={pickedStyle}
                                   />
                                 }
+                                toolSettings={toolSettings.settings}
                               />
                             )}
                             <GuidePanel
@@ -2938,6 +2947,8 @@ export default function Page() {
                                 })
                               }
                               startLineTool={() => setMeasuring(true)}
+                              toolSettings={toolSettings.settings}
+                              setToolSettings={toolSettings.setSettings}
                             />
                           </div>
                           {/* The line menu renders here so it follows the header and side
@@ -2953,19 +2964,21 @@ export default function Page() {
                           >
                             <ExpandMoreIcon ariaLabel="" />
                           </IconButton>
-                          <CameraTools
-                            points={points}
-                            dispatch={dispatch}
-                            width={width}
-                            height={height}
-                            unitOfMeasure={unitOfMeasure}
-                            displaySettings={displaySettings}
-                            setDisplaySettings={handleDisplaySettingsChange}
-                            lineColour={lineColour}
-                            setLineColour={setLineColour}
-                            isIdle={isIdle}
-                            menusHidden={menusHidden}
-                          />
+                          {cameraToolsVisible(toolSettings.settings) && (
+                            <CameraTools
+                              points={points}
+                              dispatch={dispatch}
+                              width={width}
+                              height={height}
+                              unitOfMeasure={unitOfMeasure}
+                              displaySettings={displaySettings}
+                              setDisplaySettings={handleDisplaySettingsChange}
+                              lineColour={lineColour}
+                              setLineColour={setLineColour}
+                              isIdle={isIdle}
+                              menusHidden={menusHidden}
+                            />
+                          )}
                           {!isCalibrating && file !== null && (
                             <NotTrueSizeBanner
                               magnifying={magnifying}

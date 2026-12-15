@@ -418,7 +418,9 @@
     "teaching": "Teaching mode: draw on the pattern",
     "connectRemote": "Connect remote",
     "voice": "Voice commands",
-    "multiProjector": "Multi-projector"
+    "multiProjector": "Multi-projector",
+    "experimentalTag": "(experimental)",
+    "showAllTools": "Show all tools…"
   },
   "ScaleMenu": {
     "scale": "Scale Pattern",
@@ -1471,7 +1473,12 @@
       "silenced": "Silenced",
       "unsilence": "Show again",
       "unsilenceAll": "Show all warnings again",
-      "noneSilenced": "No warnings are silenced."
+      "noneSilenced": "No warnings are silenced.",
+      "toolsTitle": "Tools",
+      "simpleMode": "Simple mode: show only the everyday tools (recommended)",
+      "simpleModeOn": "Pattern pieces, fabric layout, projects, export, modes, teaching, accessibility and the experimental phone remote, voice and multi-projector tools are hidden. Untick to show all tools. Nothing is lost either way.",
+      "simpleModeOff": "All tools are shown. Experimental tools are labelled. Tick to go back to the everyday tools.",
+      "cameraTools": "Camera tools (experimental): needs a webcam aimed at the table. Only available with all tools shown."
     }
   },
   "Warnings": {
@@ -3774,7 +3781,7 @@
     }
   },
   "Camera": {
-    "title": "Camera tools",
+    "title": "Camera tools (experimental)",
     "close": "Close",
     "privacy": "The camera is used only in this browser. Images are never stored or sent anywhere.",
     "startCamera": "Start camera",

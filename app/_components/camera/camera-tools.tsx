@@ -36,11 +36,7 @@ import {
 import { LineColourName } from "@/_lib/camera/contrast";
 import { VisionClient } from "@/_lib/camera/vision-client";
 import { DisplaySettings, Theme, themes } from "@/_lib/display-settings";
-import {
-  CameraSession,
-  CaptureOverlay,
-  mmPerUnit,
-} from "./camera-session";
+import { CameraSession, CaptureOverlay, mmPerUnit } from "./camera-session";
 import { CameraPreview, PreviewState } from "./camera-preview";
 import { CalibrateTab } from "./camera-calibrate-tab";
 import { DriftTab } from "./camera-drift-tab";
@@ -92,7 +88,10 @@ export default function CameraTools({
   const [overlay, setOverlay] = useState<CaptureOverlay>(null);
   const [preview, setPreview] = useState<PreviewState>({ shapes: [] });
   const [report, setReport] = useState<DriftReport | null>(null);
-  const [notice, setNotice] = useState<{ msg: string; level: "info" | "warn" } | null>(null);
+  const [notice, setNotice] = useState<{
+    msg: string;
+    level: "info" | "warn";
+  } | null>(null);
   const [buttonsOn, setButtonsOn] = useState(false);
   const cancelRef = useRef(false);
   const visionRef = useRef<VisionClient | null>(null);
@@ -178,7 +177,14 @@ export default function CameraTools({
       }
     }, 15000);
     return () => clearInterval(id);
-  }, [settings.idleCheck, settings.idleMinutes, isIdle, reference, camera.status, runPassiveDriftCheck]);
+  }, [
+    settings.idleCheck,
+    settings.idleMinutes,
+    isIdle,
+    reference,
+    camera.status,
+    runPassiveDriftCheck,
+  ]);
 
   const session: CameraSession = {
     camera,
@@ -206,7 +212,8 @@ export default function CameraTools({
     setLocalTransform: transformer.setLocalTransform,
     cycleTheme: () => {
       const list = themes();
-      const next = list[(list.indexOf(displaySettings.theme) + 1) % list.length];
+      const next =
+        list[(list.indexOf(displaySettings.theme) + 1) % list.length];
       setDisplaySettings({ ...displaySettings, theme: next });
     },
     lineColour,
@@ -226,7 +233,13 @@ export default function CameraTools({
   const content = (() => {
     switch (tab) {
       case "calibrate":
-        return <CalibrateTab s={session} setPreview={setPreview} fieldClass={fieldClass} />;
+        return (
+          <CalibrateTab
+            s={session}
+            setPreview={setPreview}
+            fieldClass={fieldClass}
+          />
+        );
       case "drift":
         return (
           <DriftTab
@@ -257,7 +270,7 @@ export default function CameraTools({
     <>
       <div className={menusHidden ? "hidden" : ""}>
         <IconButton
-          className="fixed left-2 top-20 z-40 !p-2 border-2 border-black dark:border-white"
+          className="fixed right-2 bottom-4 z-40 !p-2 border-2 border-black dark:border-white"
           onClick={() => setOpen((o) => !o)}
           active={open}
         >
@@ -266,7 +279,7 @@ export default function CameraTools({
       </div>
       <section
         aria-label={t("title")}
-        className={`fixed left-2 top-36 z-40 w-[28rem] max-w-[95vw] max-h-[75vh] overflow-y-auto rounded border-2 border-black dark:border-white bg-white dark:bg-black text-black dark:text-white p-3 ${open && !menusHidden ? "" : "hidden"}`}
+        className={`fixed right-2 bottom-20 z-40 w-[28rem] max-w-[95vw] max-h-[75vh] overflow-y-auto rounded border-2 border-black dark:border-white bg-white dark:bg-black text-black dark:text-white p-3 ${open && !menusHidden ? "" : "hidden"}`}
       >
         <div className="flex justify-between items-center mb-2">
           <h2 className="font-bold text-lg">{t("title")}</h2>
@@ -279,7 +292,10 @@ export default function CameraTools({
           {camera.status === "on" ? (
             <Button onClick={camera.stop}>{t("stopCamera")}</Button>
           ) : (
-            <Button onClick={() => camera.start(settings.deviceId)} disabled={camera.status === "starting"}>
+            <Button
+              onClick={() => camera.start(settings.deviceId)}
+              disabled={camera.status === "starting"}
+            >
               {t("startCamera")}
             </Button>
           )}
@@ -301,11 +317,16 @@ export default function CameraTools({
             </select>
           )}
           {camera.size && (
-            <span className="text-xs">{camera.size.width}x{camera.size.height}</span>
+            <span className="text-xs">
+              {camera.size.width}x{camera.size.height}
+            </span>
           )}
         </div>
         {camera.status === "error" && (
-          <p role="alert" className="text-red-700 dark:text-red-400 text-sm mb-2">
+          <p
+            role="alert"
+            className="text-red-700 dark:text-red-400 text-sm mb-2"
+          >
             {t("cameraError", { error: camera.error ?? "" })}
           </p>
         )}
@@ -349,7 +370,11 @@ export default function CameraTools({
         >
           <div className="flex gap-2 items-start">
             <span>{notice.msg}</span>
-            <button type="button" className="underline" onClick={() => setNotice(null)}>
+            <button
+              type="button"
+              className="underline"
+              onClick={() => setNotice(null)}
+            >
               {t("dismiss")}
             </button>
           </div>
@@ -357,12 +382,22 @@ export default function CameraTools({
       )}
 
       {overlay && (
-        <div className="fixed inset-0 z-[100] bg-black cursor-none" role="presentation">
-          <span className="absolute left-2 top-2 text-xs text-gray-600">{t("escToCancel")}</span>
+        <div
+          className="fixed inset-0 z-[100] bg-black cursor-none"
+          role="presentation"
+        >
+          <span className="absolute left-2 top-2 text-xs text-gray-600">
+            {t("escToCancel")}
+          </span>
           {overlay.kind === "dot" && (
             <div
               className="absolute rounded-full bg-white"
-              style={{ left: overlay.x - 14, top: overlay.y - 14, width: 28, height: 28 }}
+              style={{
+                left: overlay.x - 14,
+                top: overlay.y - 14,
+                width: 28,
+                height: 28,
+              }}
             />
           )}
         </div>

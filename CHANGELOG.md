@@ -118,6 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The calibration grid shows "↑ TOP" inside its top edge, so a mirrored or upside-down projector is visible on every recalibration
 - "Project" now stops with a "Calibrate before you project" card while the grid is still the untouched default, or the calibration was never checked with a ruler: "Calibrate now" opens the guided calibration, "Project anyway" goes ahead (and is remembered for that calibration until the browser closes)
 - While magnified or zoomed out, a large "Not true size – press M to cut" (or Z) band is projected across the top of the table
+- Simple mode, on by default (Help → Settings → Tools, or "Show all tools…" in More tools): the header keeps undo/redo, flip, rotate, centre, magnify, invert, lock, the calibration badge, Open and Calibrate; the side rail keeps Stitch, Layers, My size and Scale; More tools keeps display style, units, overlay options, line weight, calibration tools, the line tool, measuring tools, controls and help. Pattern pieces, fabric layout, projects, export, modes, fabric and guides menus, the minimap and guides overlays, teaching, accessibility, mail, zoom out (Z still works) and the experimental tools are hidden until "Simple mode" is unticked. Nothing is removed
 
 ### Changed
 
@@ -145,6 +146,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The mount step no longer says "a mirror is fine": with a mirror, set the projector to Rear mode so the image is not reversed
 - "Skip guide" on the very first visit asks "Have you used a projector for sewing before?" before skipping
 - The beginner guide's Cut step no longer suggests cutting while magnified: magnify to look, press M again before you cut
+- Invert colours is back in the header
+- Experimental hardware features (multi-projector, phone remote, voice) are only shown with all tools, labelled "(experimental)". Camera tools are no longer rendered unless all tools are shown and "Camera tools (experimental)" is ticked in Help → Settings, and their button moved to the bottom right, so it no longer covers the Stitch menu button
 
 ### Fixed
 
