@@ -5,6 +5,9 @@
  *   yarn e2e           # builds, starts `next start` on port 3141, runs, stops
  *   E2E_BASE=http://localhost:3000 node e2e/piece-workflow.js   # existing server
  *
+ * First the gift checks: the calibration guide's orientation step, Project
+ * blocked until calibrated ("Calibrate now" / "Project anyway") and Simple
+ * mode as the default (then switched off for the piece walk).
  * Open a generated PDF with two pieces -> auto-detect one, lasso the other
  * -> set grainlines -> cut quantity -> seam allowance -> fabric layout ->
  * step pieces with N/P and Page Down/Up -> mark cut / undo cut -> reload and
@@ -110,13 +113,81 @@ async function main() {
     await page.mouse.click(s.x, s.y, opts);
   }
 
-  // ---------------------------------------------------------------- open
+  // ------------------------------------------- calibration guide (gift)
   await page.goto(`${BASE}/en/calibrate`, { waitUntil: "networkidle" });
   await pause(800);
+  const card = page.locator('[role=dialog][aria-modal="false"]');
+  check(
+    await card.getByText("Step 1 of 8").isVisible(),
+    "first visit opens the 8-step calibration guide",
+  );
+  for (let i = 0; i < 3; i++) {
+    await card.getByRole("button", { name: "Next", exact: true }).click();
+    await pause(250);
+  }
+  check(
+    await card.getByText("Check the image isn't mirrored").isVisible(),
+    "step 4 is the orientation check",
+  );
+  check(
+    (await card.getByRole("button", { name: "Next", exact: true }).count()) ===
+      0,
+    "the orientation check has no plain Next",
+  );
+  await shot("orientation-check");
+  await card.getByRole("button", { name: /backwards or upside down/ }).click();
+  await pause(250);
+  check(
+    await card.getByText(/projection mode in its own menu/).isVisible(),
+    "answering no explains the projector's Front / Rear / Ceiling mode",
+  );
+  await card.getByRole("button", { name: "Yes, it reads normally" }).click();
+  await pause(250);
+  check(
+    await card.getByText("Is it rectangular?").isVisible(),
+    "answering yes moves on to the keystone step",
+  );
+  await card.getByRole("button", { name: "Skip guide" }).click();
+  await pause(250);
+  check(
+    await card
+      .getByText(/Have you used a projector for sewing before/)
+      .isVisible(),
+    "skipping on the first visit asks first",
+  );
+  await card.getByRole("button", { name: "No, show me the guide" }).click();
+  await pause(250);
+  check(
+    await card.getByText("Is it rectangular?").isVisible(),
+    "'No, show me the guide' stays in the guide",
+  );
+
+  // ------------------------------------ Project is blocked until calibrated
   await page.locator("input[type=file]").first().setInputFiles(pdfPath);
   await pause(1500);
+  const blockTitle = page.getByText("Calibrate before you project");
   await button(/^Project$/).click();
+  await pause(500);
+  check(
+    await blockTitle.isVisible(),
+    "Project with the default grid shows 'Calibrate before you project'",
+  );
+  await shot("project-blocked");
+  await button("Calibrate now").click();
+  await pause(500);
+  check(
+    !(await blockTitle.isVisible()) &&
+      (await button(/^Project$/).isVisible()) &&
+      (await card.isVisible()),
+    "'Calibrate now' stays in calibration with the guide open",
+  );
+  await button(/^Project$/).click();
+  await pause(500);
+  check(await blockTitle.isVisible(), "Project asks again");
+  await button("Project anyway").click();
   await pause(1200);
+
+  // ---------------------------------------------------------------- open
   const cont = page.getByRole("button", { name: /^Continue$/ });
   if ((await cont.count()) && (await cont.first().isVisible())) {
     await cont.first().click();
@@ -124,7 +195,62 @@ async function main() {
   }
   await page.waitForSelector(".react-pdf__Page__canvas");
   await pause(800);
+  check(
+    await button(/^Calibrate$/).isVisible(),
+    "'Project anyway' projects the pattern",
+  );
   await shot("projecting");
+
+  // ------------------------------------------- Simple mode is the default
+  check(
+    (await page
+      .getByRole("button", { name: "Show pattern pieces" })
+      .count()) === 0 &&
+      (await page
+        .getByRole("button", { name: "Show fabric layout" })
+        .count()) === 0,
+    "simple mode hides pattern pieces and fabric layout",
+  );
+  check(
+    (await page.getByRole("button", { name: /Camera tools/ }).count()) === 0,
+    "camera tools are not rendered",
+  );
+  check(
+    await page
+      .getByRole("toolbar")
+      .getByRole("button", { name: /^Invert colors/ })
+      .isVisible(),
+    "invert is in the header",
+  );
+  await button(/More tools/).click();
+  await pause(300);
+  const more = page.getByRole("group", { name: /More tools/ });
+  check(
+    (await more.getByText(/Multi-projector|Connect remote|Voice/).count()) ===
+      0,
+    "More tools has no experimental hardware in simple mode",
+  );
+  await shot("simple-more-tools");
+  await more.getByRole("button", { name: /Show all tools/ }).click();
+  await pause(400);
+  const simpleBox = page.getByRole("checkbox", { name: /Simple mode/ });
+  check(await simpleBox.isChecked(), "Help → Settings: Simple mode is on");
+  await simpleBox.uncheck();
+  await pause(400);
+  check(
+    await page.getByRole("button", { name: "Show pattern pieces" }).isVisible(),
+    "unticking Simple mode shows all tools",
+  );
+  await button(/More tools/).click();
+  await pause(300);
+  check(
+    await more.getByText(/Multi-projector \(experimental\)/).isVisible(),
+    "experimental tools are labelled when shown",
+  );
+  await page.keyboard.press("Escape");
+  await pause(200);
+  await button("Collapse panel").click();
+  await pause(300);
 
   // ------------------------------------------------------- create pieces
   await button("Show pattern pieces").click();
