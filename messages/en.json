@@ -778,7 +778,9 @@
     "back": "Back",
     "next": "Next",
     "skip": "Skip guide",
-    "done": "Done"
+    "done": "Done",
+    "moveCardUp": "Move card to top",
+    "moveCardDown": "Move card to bottom"
   },
   "Profiles": {
     "title": "Calibration profiles",
