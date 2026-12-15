@@ -23,6 +23,8 @@ import {
   useState,
 } from "react";
 import { usePieces } from "@/_hooks/use-pieces";
+import { useOptionalSeams } from "@/_hooks/use-seams";
+import { withCutLine } from "@/_lib/pieces/seam";
 import {
   useTransformContext,
   useTransformerContext,
@@ -293,6 +295,25 @@ export function LayoutProvider({
     [fileName],
   );
 
+  // Pieces as cut: with a seam allowance the cut line is laid out.
+  const seams = useOptionalSeams();
+  const seamGeometry = seams?.geometry;
+  const [cutCache] = useState(
+    () => new WeakMap<Piece, { g: unknown; cut: Piece }>(),
+  );
+  const cutPieces = useMemo(
+    () =>
+      pieces.pieces.map((p) => {
+        const g = seamGeometry?.get(p.id) ?? null;
+        const c = cutCache.get(p);
+        if (c && c.g === g) return c.cut;
+        const cut = withCutLine(p, g);
+        cutCache.set(p, { g, cut });
+        return cut;
+      }),
+    [pieces.pieces, seamGeometry, cutCache],
+  );
+
   const materials = useMemo(() => {
     const keys: string[] = [];
     for (const p of pieces.pieces) {
@@ -320,7 +341,7 @@ export function LayoutProvider({
     if (pieces.state.doc.fileName !== fileName) return;
     if (!activeKey || !fabric) return;
     const layout = doc.layouts[activeKey] ?? newMaterialLayout(activeKey);
-    let synced = syncInstances(layout, pieces.pieces, fabric);
+    let synced = syncInstances(layout, cutPieces, fabric);
     if (pendingPlacements.current.size > 0) {
       synced = synced.map((i) => {
         const at = pendingPlacements.current.get(i.pieceId);
@@ -341,7 +362,7 @@ export function LayoutProvider({
     loadedFile,
     activeKey,
     fabric,
-    pieces.pieces,
+    cutPieces,
     pieces.state.doc.fileName,
     fileName,
     update,
@@ -352,18 +373,18 @@ export function LayoutProvider({
     () =>
       fabric
         ? planContext(
-            pieces.pieces,
+            cutPieces,
             doc.pieceOptions,
             fabric,
             patternScale,
             doc.settings,
           )
         : null,
-    [fabric, pieces.pieces, doc.pieceOptions, patternScale, doc.settings],
+    [fabric, cutPieces, doc.pieceOptions, patternScale, doc.settings],
   );
   const pieceById = useMemo(
-    () => new Map(pieces.pieces.map((p) => [p.id, p])),
-    [pieces.pieces],
+    () => new Map(cutPieces.map((p) => [p.id, p])),
+    [cutPieces],
   );
   const nameOf = useCallback((p: Piece) => {
     const name = p.name.trim() || "?";

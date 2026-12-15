@@ -8,6 +8,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePieces } from "@/_hooks/use-pieces";
+import { useOptionalSeams } from "@/_hooks/use-seams";
+import { withCutLine } from "@/_lib/pieces/seam";
 import { Layers } from "@/_lib/layers";
 import { StitchSettings } from "@/_lib/interfaces/stitch-settings";
 import { buildExportModel, fitsPdfPage } from "@/_lib/export/scene";
@@ -70,6 +72,7 @@ export default function ExportPanel({
 }) {
   const t = useTranslations("Export");
   const pieces = usePieces();
+  const seams = useOptionalSeams();
   const fileName = file?.name ?? "default";
   const [opts, setOpts] = useState<Options>(DEFAULTS);
   const [copyright, setCopyright] = useState<string[]>([]);
@@ -104,7 +107,11 @@ export default function ExportPanel({
   const empty = pieces.pieces.length === 0;
 
   function model(testSquares: boolean) {
-    return buildExportModel(pieces.pieces, {
+    // With a seam allowance on, the cut line is exported as the outline.
+    const cut = pieces.pieces.map((p) =>
+      withCutLine(p, seams?.geometry.get(p.id)),
+    );
+    return buildExportModel(cut, {
       patternScale: pieces.patternScale,
       sourceName: fileName,
       testSquares,

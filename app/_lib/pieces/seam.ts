@@ -458,6 +458,25 @@ export function pieceSeamGeometry(
   return seamGeometry(piece.outline, piece.seam, defaults, sizeScale);
 }
 
+/**
+ * The piece as it is cut: with a seam allowance on, its outline is the cut
+ * line. Used by the fabric layout (nesting, collisions, yardage) and the
+ * export, so they include the allowance. A raster piece keeps its original
+ * outline as the clip, so no extra page area shows inside the allowance.
+ * Returns the piece itself when there is no seam geometry.
+ */
+export function withCutLine(
+  piece: Piece,
+  geometry: SeamGeometry | null | undefined,
+): Piece {
+  if (!geometry || geometry.cut.length < 3) return piece;
+  const source =
+    piece.source.kind === "raster" && !piece.source.clip?.length
+      ? { ...piece.source, clip: piece.outline }
+      : piece.source;
+  return { ...piece, outline: geometry.cut, source };
+}
+
 // ---------------------------------------------------------------------------
 // Parsing
 // ---------------------------------------------------------------------------

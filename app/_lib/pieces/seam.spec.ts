@@ -16,8 +16,11 @@ import {
   seamLineStyles,
   setVertexOffset,
   toggleCorner,
+  withCutLine,
   workingOutline,
 } from "./seam";
+import { createRasterPiece } from "./create";
+import { bounds } from "./geometry";
 import { sanitizePiece } from "./storage";
 
 const rect: Pt[] = [
@@ -316,5 +319,33 @@ describe("formatting", () => {
     expect(formatLength(90, "in")).toBe('1 1/4"');
     expect(formatLength(72, "in")).toBe('1"');
     expect(formatLength(-36, "in")).toBe('−1/2"');
+  });
+});
+
+describe("withCutLine (layout and export use the cut line)", () => {
+  const piece = createRasterPiece({
+    outline: rect,
+    fileName: "a.pdf",
+    method: "lasso",
+    layoutSignature: "x",
+    pieces: [],
+  })!;
+
+  it("returns the piece unchanged without seam geometry", () => {
+    expect(withCutLine(piece, null)).toBe(piece);
+    expect(withCutLine(piece, undefined)).toBe(piece);
+  });
+
+  it("uses the cut line as outline and keeps the printed outline as clip", () => {
+    const g = seamGeometry(rect, newSeamSpec(rect), defaults);
+    const cut = withCutLine(piece, g);
+    const b = bounds(cut.outline);
+    expect(b.width).toBeCloseTo(100 + 2 * 10, 6);
+    expect(b.height).toBeCloseTo(200 + 2 * 10, 6);
+    expect(cut.source.kind === "raster" && cut.source.clip).toEqual(rect);
+    // Everything else is the same piece.
+    expect(cut.id).toBe(piece.id);
+    expect(cut.anchor).toEqual(piece.anchor);
+    expect(piece.outline).toEqual(rect);
   });
 });
