@@ -114,6 +114,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Save the result as an SVG sized in millimetres with layers "Traced outline", "Notches", "Grainline" and "Reference photo", download it or open it directly in the projector.
 - Multi-projector tiling (CAL-09): cover a long table with several projectors, each in its own browser window. Every window calibrates to a region of a shared table frame, windows sync the pattern (file, position, layers, theme, overlays) over BroadcastChannel, the overlap gets complementary gamma-corrected edge-blend ramps, and a seam-check crosshair grid shows alignment across windows. Opt-in from the new "Multi-projector" header button; single-projector use is unchanged.
 - Deployment settings for Vercel (`vercel.json`) and `docs/deploy.md`: how to host the app, install it in Chrome and make every page work offline
+- Guided calibration: a new "Check the image isn't mirrored" step after focusing projects big writing, the word TOP and an arrow to the right, and asks whether it reads normally from where you stand. If not, it explains how to change the projector's Front / Rear / Ceiling mode. The guide has no plain "Next" on this step
+- The calibration grid shows "↑ TOP" inside its top edge, so a mirrored or upside-down projector is visible on every recalibration
 
 ### Changed
 
@@ -138,6 +140,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Disabled side-menu buttons (Layers when a pattern has no layers, Stitch before a PDF is open or for SVG files) stay greyed out but can be focused, and their tooltip, now shown to the right of the rail, explains why they are unavailable
 - The header fits from 1024 px wide: the table actions (undo/redo, flip, rotate, recentre, magnify, zoom out, line tool, measuring tools, lock), the calibration status, Open and Calibrate/Project stay visible; display, units, overlays, line weight, calibration tools, multi-projector, remote, controls, voice, teaching, accessibility and help moved into a labelled "More tools" panel (Escape closes nested popups first, then the panel)
 - The installed app opens `/en/calibrate` (English), and file handling uses the same page
+- The mount step no longer says "a mirror is fine": with a mirror, set the projector to Rear mode so the image is not reversed
+- "Skip guide" on the very first visit asks "Have you used a projector for sewing before?" before skipping
 
 ### Fixed
 

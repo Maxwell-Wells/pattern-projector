@@ -62,6 +62,12 @@ export class CanvasState {
    * case drawing uses `perspective` exactly as before.
    */
   warpToScreen: ((p: Point) => Point) | null = null;
+
+  /**
+   * Label drawn inside the top edge of the calibration grid ("↑ TOP"), so a
+   * mirrored or upside-down projection shows on every recalibration.
+   */
+  topLabel: string | null = null;
 }
 
 /** Maps a point in calibration units to the screen. */
@@ -450,6 +456,7 @@ export function drawGrid(
       overlayTextScale(cs.displaySettings),
       cs.unitPreferences,
       cs.warpToScreen,
+      cs.topLabel,
     );
   }
   ctx.restore();
@@ -472,6 +479,7 @@ export function drawDimensionLabels(
   textScale: number = 1,
   unitPreferences: UnitPreferences = getDefaultUnitPreferences(),
   warpToScreen: ((p: Point) => Point) | null = null,
+  topLabel: string | null = null,
 ) {
   const fontSize = 48 * textScale;
   const inset = 36 * textScale;
@@ -509,6 +517,15 @@ export function drawDimensionLabels(
     line[1].x + inset,
     line[1].y + heightLabelHeight * 0.5,
   );
+  if (topLabel) {
+    const top = { x: width * 0.5, y: 0 };
+    const p = warpToScreen
+      ? warpToScreen(top)
+      : transformPoints([top], perspective)[0];
+    const topWidth = ctx.measureText(topLabel).width;
+    const topHeight = ctx.measureText(topLabel).actualBoundingBoxAscent;
+    ctx.fillText(topLabel, p.x - topWidth * 0.5, p.y + inset + topHeight);
+  }
 }
 
 function drawFlippedPattern(cs: CanvasState) {

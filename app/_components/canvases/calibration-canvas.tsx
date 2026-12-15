@@ -116,6 +116,7 @@ export default function CalibrationCanvas({
   refine?: RefineProps | null;
 }) {
   const a = useTranslations("Accessibility");
+  const gridTop = useTranslations("Wizard")("gridTop");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [hoverControl, setHoverControl] = useState<number>(-1);
 
@@ -213,6 +214,7 @@ export default function CalibrationCanvas({
           null,
         );
         cs.unitPreferences = unitPreferences;
+        cs.topLabel = gridTop;
         if (refine) {
           drawRefine(cs, refine, controlScreenPoints(), hoverControl);
         } else {

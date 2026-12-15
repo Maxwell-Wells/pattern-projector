@@ -10,22 +10,21 @@ import { CM, IN } from "@/_lib/unit";
 import {
   drawFocusTarget,
   drawKeystoneRectangle,
+  drawOrientationCheck,
   testSquareLabel,
 } from "@/_lib/calibration-patterns";
+import {
+  CALIBRATION_GUIDE_STEPS,
+  CalibrationGuideStep,
+  needsAnswer,
+} from "@/_lib/calibration-guide";
+import { WIZARD_STORAGE_KEY } from "@/_hooks/use-calibration-tools";
 import ProjectionCanvas from "./projection-canvas";
 import DockedCard from "./docked-card";
 import TestSquare from "./test-square";
 
-const STEPS = [
-  "mount",
-  "connect",
-  "focus",
-  "keystone",
-  "size",
-  "drag",
-  "verify",
-] as const;
-type Step = (typeof STEPS)[number];
+const STEPS = CALIBRATION_GUIDE_STEPS;
+type Step = CalibrationGuideStep;
 
 /**
  * Guided calibration (CAL-01). Only shown while calibrating; it is a docked,
@@ -71,11 +70,25 @@ export default function CalibrationWizard({
   const [index, setIndex] = useState(0);
   const [keystoneNo, setKeystoneNo] = useState(false);
   const [verifyFailed, setVerifyFailed] = useState(false);
+  const [orientationNo, setOrientationNo] = useState(false);
+  const [askSkip, setAskSkip] = useState(false);
   const step: Step = STEPS[index];
 
   const drawFocus = useCallback(
     (ctx: CanvasRenderingContext2D) => drawFocusTarget(ctx, strokeColor),
     [strokeColor],
+  );
+  const orientationText = t("orientation.projected");
+  const orientationTop = t("orientation.projectedTop");
+  const orientationRight = t("orientation.projectedRight");
+  const drawOrientation = useCallback(
+    (ctx: CanvasRenderingContext2D) =>
+      drawOrientationCheck(ctx, strokeColor, {
+        text: orientationText,
+        top: orientationTop,
+        right: orientationRight,
+      }),
+    [strokeColor, orientationText, orientationTop, orientationRight],
   );
   const drawKeystone = useCallback(
     (ctx: CanvasRenderingContext2D) => drawKeystoneRectangle(ctx, strokeColor),
@@ -86,17 +99,32 @@ export default function CalibrationWizard({
     setIndex(STEPS.indexOf(s));
     setVerifyFailed(false);
     setKeystoneNo(false);
+    setOrientationNo(false);
+  }
+
+  // On the very first visit, "Skip guide" first asks whether she has done
+  // this before, so a newcomer doesn't skip calibration by accident.
+  function skip() {
+    let firstTime = false;
+    try {
+      firstTime = localStorage.getItem(WIZARD_STORAGE_KEY) === null;
+    } catch (e) {}
+    if (firstTime) {
+      setAskSkip(true);
+    } else {
+      onFinish("skipped");
+    }
   }
 
   const nav = (
     <>
-      <Button onClick={() => onFinish("skipped")} className="mr-auto">
+      <Button onClick={skip} className="mr-auto">
         {c("skip")}
       </Button>
       {index > 0 && (
         <Button onClick={() => go(STEPS[index - 1])}>{c("back")}</Button>
       )}
-      {step !== "verify" && (
+      {!needsAnswer(step) && (
         <Button style={ButtonStyle.FILLED} onClick={() => go(STEPS[index + 1])}>
           {c("next")}
         </Button>
@@ -165,6 +193,38 @@ export default function CalibrationWizard({
         />
       );
       body = <p>{t("focus.text")}</p>;
+      break;
+    case "orientation":
+      projection = (
+        <ProjectionCanvas
+          draw={drawOrientation}
+          background={fillColor}
+          className="z-[150]"
+        />
+      );
+      body = (
+        <>
+          <p>{t("orientation.text")}</p>
+          <p className="font-semibold mt-2">{t("orientation.question")}</p>
+          {orientationNo && (
+            <div className="mt-2 rounded border-2 border-amber-500 p-2">
+              <p>{t("orientation.noHelp")}</p>
+              <p className="mt-1">{t("orientation.noHelpApp")}</p>
+            </div>
+          )}
+        </>
+      );
+      actions = (
+        <>
+          {nav}
+          <Button onClick={() => setOrientationNo(true)}>
+            {t("orientation.no")}
+          </Button>
+          <Button style={ButtonStyle.FILLED} onClick={() => go("keystone")}>
+            {t("orientation.yes")}
+          </Button>
+        </>
+      );
       break;
     case "keystone":
       projection = (
@@ -302,6 +362,18 @@ export default function CalibrationWizard({
       }
       break;
     }
+  }
+
+  if (askSkip) {
+    body = <p>{t("skipCheck.question")}</p>;
+    actions = (
+      <>
+        <Button onClick={() => setAskSkip(false)}>{t("skipCheck.no")}</Button>
+        <Button style={ButtonStyle.FILLED} onClick={() => onFinish("skipped")}>
+          {t("skipCheck.yes")}
+        </Button>
+      </>
+    );
   }
 
   return (

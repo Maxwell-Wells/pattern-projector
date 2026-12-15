@@ -819,7 +819,7 @@
     "stepOf": "Step {step} of {count}",
     "mount": {
       "title": "Mount the projector",
-      "text": "Mount the projector directly above the cutting area, pointing straight down (a mirror is fine). The closer to straight overhead, the sharper and more even the projection.",
+      "text": "Mount the projector directly above the cutting area, pointing straight down (if you use a mirror, set the projector to Rear mode so the image is not reversed). The closer to straight overhead, the sharper and more even the projection.",
       "tip1": "Use a sturdy mount: a ceiling mount, boom arm or shelf bracket. Wobbly tripods drift.",
       "tip2": "Turn off auto-keystone, digital zoom, eco/auto-brightness and any “smart” picture modes on the projector. They can change the image after you calibrate.",
       "tip3": "Use the projector's native resolution if you can."
@@ -864,7 +864,25 @@
       "backToDrag": "Back to dragging corners",
       "backToSize": "Back to the size step"
     },
-    "finished": "Calibration verified. You can re-run this guide from the calibration tools menu."
+    "finished": "Calibration verified. You can re-run this guide from the calibration tools menu.",
+    "orientation": {
+      "title": "Check the image isn't mirrored",
+      "text": "Big writing, the word TOP and an arrow are projected on the table. Stand where you will stand to cut.",
+      "question": "Does the writing read normally from where you stand (not backwards or upside down), with the arrow pointing to your right?",
+      "yes": "Yes, it reads normally",
+      "no": "No, it's backwards or upside down",
+      "noHelp": "Change the projector's projection mode in its own menu (often called Front / Rear / Ceiling, or Flip / Mirror) until the writing reads normally from where you stand. Then check again here.",
+      "noHelpApp": "Don't fix it by flipping the pattern in this app: the calibration would accept a mirror image, and asymmetric pieces would be cut on the wrong side.",
+      "projected": "Pattern Projector reads this way",
+      "projectedTop": "↑ TOP",
+      "projectedRight": "this way to the RIGHT"
+    },
+    "gridTop": "↑ TOP",
+    "skipCheck": {
+      "question": "Have you used a projector for sewing before? If not, follow the guide: an uncalibrated projector projects every pattern at the wrong size.",
+      "yes": "Yes, skip the guide",
+      "no": "No, show me the guide"
+    }
   },
   "Thickness": {
     "title": "Material thickness compensation",
@@ -1023,13 +1041,13 @@
         "toggle": "Status strip {state}"
       },
       "nudged": "Nudged {direction} {step}",
-    "pieceNudged": "Moved piece",
-    "pieceNext": "Next piece",
-    "piecePrevious": "Previous piece",
-    "pieceCut": "Piece marked cut",
-    "pieceUncut": "Piece cut undone",
-    "sectionNext": "Next section",
-    "sectionPrevious": "Previous section",
+      "pieceNudged": "Moved piece",
+      "pieceNext": "Next piece",
+      "piecePrevious": "Previous piece",
+      "pieceCut": "Piece marked cut",
+      "pieceUncut": "Piece cut undone",
+      "sectionNext": "Next section",
+      "sectionPrevious": "Previous section",
       "noLines": "No lines: draw one with the line tool (L)",
       "noLineSelected": "No line selected",
       "nothingToRestore": "Nothing to restore",

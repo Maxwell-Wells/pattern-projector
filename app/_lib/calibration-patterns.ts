@@ -7,6 +7,7 @@ import Matrix from "ml-matrix";
 import { Point } from "@/_lib/point";
 import { transformPoint } from "@/_lib/geometry";
 import { CM } from "@/_lib/unit";
+import { orientationLayout } from "@/_lib/calibration-guide";
 
 /** Side of the verification square in calibration units: 10 cm or 4 in. */
 export function testSquareSide(unitOfMeasure: string): number {
@@ -184,5 +185,42 @@ export function drawCrosshair(
   ctx.font = "bold 22px sans-serif";
   const lp = T({ x: p.x + arm * 0.5, y: p.y - arm * 0.5 });
   ctx.fillText(label, lp.x, lp.y);
+  ctx.restore();
+}
+
+/**
+ * Orientation check: a sentence, a "TOP" label and an arrow to the right.
+ * None of it is symmetric, so a mirrored (rear / ceiling mode) or upside-down
+ * projection reads backwards on the table.
+ */
+export function drawOrientationCheck(
+  ctx: CanvasRenderingContext2D,
+  color: string,
+  labels: { text: string; top: string; right: string },
+): void {
+  const { width, height } = ctx.canvas;
+  const l = orientationLayout(width, height);
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `bold ${l.fontSize}px sans-serif`;
+  ctx.fillText(labels.text, l.text.x, l.text.y, width * 0.9);
+  ctx.font = `bold ${Math.round(l.fontSize * 0.7)}px sans-serif`;
+  ctx.fillText(labels.top, l.topLabel.x, l.topLabel.y);
+  ctx.font = `${Math.round(l.fontSize * 0.5)}px sans-serif`;
+  ctx.textBaseline = "bottom";
+  ctx.fillText(labels.right, l.rightLabel.x, l.rightLabel.y);
+  const [from, to] = l.arrow;
+  const head = l.fontSize * 0.6;
+  ctx.lineWidth = Math.max(4, l.fontSize * 0.12);
+  line(ctx, from, to);
+  ctx.beginPath();
+  ctx.moveTo(to.x + ctx.lineWidth, to.y);
+  ctx.lineTo(to.x - head, to.y - head * 0.6);
+  ctx.lineTo(to.x - head, to.y + head * 0.6);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }
