@@ -8,6 +8,7 @@ import {
 } from "@/_lib/geometry";
 import { DisplaySettings, strokeColor } from "@/_lib/display-settings";
 import { CM } from "@/_lib/unit";
+import { statusTextPlacement } from "@/_lib/calibration-verification";
 import {
   checkGridLines,
   dragKit,
@@ -98,8 +99,6 @@ export default function VerificationCanvas({
     if (showStatus && statusText) {
       drawStatus(
         ctx,
-        transforms.toScreen,
-        height,
         statusText,
         statusAlert ? ALERT_COLOR : color,
         statusAlert,
@@ -337,22 +336,19 @@ function drawKit(
 
 function drawStatus(
   ctx: CanvasRenderingContext2D,
-  m: Matrix,
-  height: number,
   text: string,
   color: string,
   bold: boolean,
 ) {
-  const p = transformPoint({ x: 0, y: height }, m);
+  const place = statusTextPlacement(ctx.canvas.width, ctx.canvas.height, bold);
   ctx.save();
-  ctx.font = `${bold ? "bold " : ""}14px sans-serif`;
+  ctx.globalAlpha = place.alpha;
+  ctx.font = `${bold ? "bold " : ""}${place.fontPx}px sans-serif`;
   ctx.fillStyle = color;
-  ctx.textAlign = "left";
+  ctx.textAlign = place.align;
   ctx.textBaseline = "bottom";
-  // Just below the calibrated area (outside the test kit's reach), kept on
-  // screen even if the calibration corner is near or off the screen edge.
-  const x = Math.min(Math.max(p.x, 4), ctx.canvas.width - 4);
-  const y = Math.min(Math.max(p.y + 22, 20), ctx.canvas.height - 4);
-  ctx.fillText(text, x, y);
+  // A fixed screen corner, not next to the calibrated area: the pattern
+  // covers the whole table, so text by the grid lands on cut lines.
+  ctx.fillText(text, place.x, place.y);
   ctx.restore();
 }

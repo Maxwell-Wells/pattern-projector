@@ -243,3 +243,23 @@ export function parseVerificationRecord(
     return empty;
   }
 }
+
+/**
+ * Where the projected calibration status line goes (C6): the bottom-right
+ * corner of the screen, away from the middle of the cutting area, and a
+ * little dimmed so it doesn't read as a pattern line. Alerts stay full
+ * strength.
+ */
+export function statusTextPlacement(
+  canvasWidth: number,
+  canvasHeight: number,
+  alert: boolean,
+): { x: number; y: number; align: "right"; alpha: number; fontPx: number } {
+  return {
+    x: Math.max(canvasWidth - 8, 0),
+    y: Math.max(canvasHeight - 6, 0),
+    align: "right",
+    alpha: alert ? 1 : 0.6,
+    fontPx: alert ? 14 : 13,
+  };
+}

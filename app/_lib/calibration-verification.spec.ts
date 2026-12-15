@@ -8,6 +8,7 @@ import {
   markVerified,
   parseVerificationRecord,
   reconcileVerification,
+  statusTextPlacement,
   ResetReason,
   VerificationState,
 } from "@/_lib/calibration-verification";
@@ -123,5 +124,18 @@ describe("calibration verification", () => {
       log = appendOverrideLog(log, { at: i, issues: [] });
     expect(log).toHaveLength(20);
     expect(log[0].at).toBe(5);
+  });
+});
+
+describe("statusTextPlacement", () => {
+  it("puts the status in the bottom-right screen corner, dimmed", () => {
+    const p = statusTextPlacement(1920, 1080, false);
+    expect(p.x).toBeGreaterThan(1900);
+    expect(p.y).toBeGreaterThan(1070);
+    expect(p.align).toBe("right");
+    expect(p.alpha).toBeLessThan(1);
+  });
+  it("keeps alerts at full strength", () => {
+    expect(statusTextPlacement(1366, 768, true).alpha).toBe(1);
   });
 });

@@ -150,6 +150,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Invert colours is back in the header
 - Experimental hardware features (multi-projector, phone remote, voice) are only shown with all tools, labelled "(experimental)". Camera tools are no longer rendered unless all tools are shown and "Camera tools (experimental)" is ticked in Help → Settings, and their button moved to the bottom right, so it no longer covers the Stitch menu button
 - Game controllers are no longer listened to by default. Binding a gamepad button, choosing the gamepad preset or ticking "Use game controllers" in Controls turns them on
+- The projected calibration status ("24×16 in · Not verified this session") is drawn small and dimmed in the bottom-right corner of the screen instead of next to the grid, where it landed on cut lines. "Display changed" alerts stay bold and full strength
 
 ### Fixed
 
