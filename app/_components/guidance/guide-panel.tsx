@@ -26,7 +26,7 @@ import GlossaryPanel, {
   useTermTags,
 } from "./glossary-panel";
 
-export type GuideTab = "guide" | "glossary" | "settings";
+export type GuideTab = "guide" | "firstEvening" | "glossary" | "settings";
 
 export interface GuidePanelProps {
   open: boolean;
@@ -55,6 +55,7 @@ export interface GuidePanelProps {
 
 export default function GuidePanel(props: GuidePanelProps) {
   const t = useTranslations("Guide");
+  const fe = useTranslations("FirstEvening");
   const { open, setOpen, tab, setTab, settings, isCalibrating } = props;
   const [termId, setTermId] = useState<GlossaryTermId | null>(null);
   const [glossaryFocus, setGlossaryFocus] = useState<GlossaryTermId | null>(
@@ -89,8 +90,10 @@ export default function GuidePanel(props: GuidePanelProps) {
       className="pointer-events-auto fixed right-0 top-16 bottom-0 w-80 max-w-[85vw] flex flex-col bg-white dark:bg-black bg-opacity-95 dark:bg-opacity-95 border-l-2 border-t-2 border-black dark:border-white rounded-tl-lg text-black dark:text-white"
     >
       <div className="flex items-center justify-between gap-2 p-2 border-b border-gray-300 dark:border-gray-700">
-        <div role="tablist" className="flex gap-1">
-          {(["guide", "glossary", "settings"] as GuideTab[]).map((id) => (
+        <div role="tablist" className="flex flex-wrap gap-1">
+          {(
+            ["guide", "firstEvening", "glossary", "settings"] as GuideTab[]
+          ).map((id) => (
             <button
               key={id}
               role="tab"
@@ -99,13 +102,15 @@ export default function GuidePanel(props: GuidePanelProps) {
               onClick={() => setTab(id)}
               className={`px-2 py-1 rounded text-sm ${tab === id ? "bg-purple-600 text-white" : "hover:bg-gray-200 dark:hover:bg-gray-800"}`}
             >
-              {t(
-                id === "guide"
-                  ? "tabGuide"
-                  : id === "glossary"
-                    ? "tabGlossary"
-                    : "tabSettings",
-              )}
+              {id === "firstEvening"
+                ? fe("tab")
+                : t(
+                    id === "guide"
+                      ? "tabGuide"
+                      : id === "glossary"
+                        ? "tabGlossary"
+                        : "tabSettings",
+                  )}
             </button>
           ))}
         </div>
@@ -115,6 +120,7 @@ export default function GuidePanel(props: GuidePanelProps) {
       </div>
       <div className="flex-1 overflow-y-auto p-3 text-sm">
         {tab === "guide" && <GuideTabContent {...props} tags={tags} />}
+        {tab === "firstEvening" && <FirstEveningTab />}
         {tab === "glossary" && <GlossaryPanel focusId={glossaryFocus} />}
         {tab === "settings" && <SettingsTab {...props} />}
       </div>
@@ -433,6 +439,41 @@ function SettingsTab({
           </>
         )}
       </section>
+    </div>
+  );
+}
+
+/** The printed first-evening guide (docs/first-evening-guide.md), in the app. */
+function FirstEveningTab() {
+  const t = useTranslations("FirstEvening");
+  const list = (keys: string[]) => (
+    <ul className="list-disc ml-5 flex flex-col gap-1">
+      {keys.map((k) => (
+        <li key={k}>{t(k as any)}</li>
+      ))}
+    </ul>
+  );
+  const section = (title: string, body: React.ReactNode) => (
+    <section className="flex flex-col gap-1">
+      <h3 className="font-semibold">{t(title as any)}</h3>
+      {body}
+    </section>
+  );
+  return (
+    <div className="flex flex-col gap-3" data-testid="first-evening">
+      <h2 className="font-semibold text-base">{t("title")}</h2>
+      {section(
+        "needTitle",
+        list(["need1", "need2", "need3", "need4", "need5"]),
+      )}
+      {[1, 2, 3, 4, 5].map((n) => (
+        <div key={n}>
+          {section(`step${n}Title`, <p>{t(`step${n}` as any)}</p>)}
+        </div>
+      ))}
+      {section("offTitle", list(["off1", "off2", "off3", "off4"]))}
+      {section("moreTitle", <p>{t("more")}</p>)}
+      <p className="text-xs">{t("saved")}</p>
     </div>
   );
 }

@@ -99,6 +99,17 @@ export default function Home() {
             ),
           })}
         </p>
+        <a href="#first-evening">
+          <h2 id="first-evening">{t("firstEvening.title")} #</h2>
+        </a>
+        <ol>
+          <li>{t("firstEvening.step1")}</li>
+          <li>{t("firstEvening.step2")}</li>
+          <li>{t("firstEvening.step3")}</li>
+          <li>{t("firstEvening.step4")}</li>
+          <li>{t("firstEvening.step5")}</li>
+        </ol>
+        <p>{t("firstEvening.more")}</p>
         <p>
           {t.rich("contribute.donation", {
             donateLink: (chunk) => (
@@ -194,375 +205,382 @@ export default function Home() {
           <li>{t("project.move")}</li>
           <li>{t("project.cut")}</li>
         </ol>
-        <a href="#tools">
-          <h2 id="tools">{t("tools")} #</h2>
-        </a>
-        <p>{t("project.tools")}</p>
-        <dl>
-          <Definition
-            icon={<FullScreenIcon ariaLabel="" />}
-            title={t("project.fullscreen.title")}
-          >
-            {t("project.fullscreen.description")}
-          </Definition>
+        <details>
+          <summary className="cursor-pointer font-semibold">
+            {t("firstEvening.allTools")}
+          </summary>
+          <a href="#tools">
+            <h2 id="tools">{t("tools")} #</h2>
+          </a>
+          <p>{t("project.tools")}</p>
+          <dl>
+            <Definition
+              icon={<FullScreenIcon ariaLabel="" />}
+              title={t("project.fullscreen.title")}
+            >
+              {t("project.fullscreen.description")}
+            </Definition>
 
-          <Definition
-            icon={<ExpandLessIcon ariaLabel="" />}
-            title={t("project.showMenu.title")}
-          >
-            {t("project.showMenu.description")}
-          </Definition>
+            <Definition
+              icon={<ExpandLessIcon ariaLabel="" />}
+              title={t("project.showMenu.title")}
+            >
+              {t("project.showMenu.description")}
+            </Definition>
 
-          <Definition
-            icon={<InvertColorIcon ariaLabel="" />}
-            title={t("project.invert.title")}
-          >
-            {t("project.invert.description")}
-          </Definition>
+            <Definition
+              icon={<InvertColorIcon ariaLabel="" />}
+              title={t("project.invert.title")}
+            >
+              {t("project.invert.description")}
+            </Definition>
 
-          <Definition
-            icon={<MoveIcon ariaLabel="" />}
-            title={t("project.moveTool.title")}
-          >
-            {t("project.moveTool.description")}
-          </Definition>
+            <Definition
+              icon={<MoveIcon ariaLabel="" />}
+              title={t("project.moveTool.title")}
+            >
+              {t("project.moveTool.description")}
+            </Definition>
 
-          <Definition
-            icon={<GridOnIcon ariaLabel="" />}
-            title={t("project.overlayOptions.title")}
-          >
-            {t.rich("project.overlayOptions.description", {
-              overlayOptionsLink: (chunk) => (
-                <a href="#overlay-options">{chunk}</a>
-              ),
-            })}
-          </Definition>
+            <Definition
+              icon={<GridOnIcon ariaLabel="" />}
+              title={t("project.overlayOptions.title")}
+            >
+              {t.rich("project.overlayOptions.description", {
+                overlayOptionsLink: (chunk) => (
+                  <a href="#overlay-options">{chunk}</a>
+                ),
+              })}
+            </Definition>
 
-          <Definition
-            icon={<MicIcon ariaLabel="" />}
-            title={t("project.voice.title")}
-          >
-            {t("project.voice.description")}
-          </Definition>
+            <Definition
+              icon={<MicIcon ariaLabel="" />}
+              title={t("project.voice.title")}
+            >
+              {t("project.voice.description")}
+            </Definition>
 
-          <Definition
-            icon={<LineWeightIcon ariaLabel="" />}
-            title={t("project.lineWeight.title")}
-          >
-            {t("project.lineWeight.description")}
-          </Definition>
+            <Definition
+              icon={<LineWeightIcon ariaLabel="" />}
+              title={t("project.lineWeight.title")}
+            >
+              {t("project.lineWeight.description")}
+            </Definition>
 
-          <Definition
-            icon={
-              <>
-                <FlipVerticalIcon ariaLabel="" />
-                <FlipHorizontalIcon ariaLabel="" />
-              </>
-            }
-            title={t("project.flip.title")}
-          >
-            {t("project.flip.description")}
-          </Definition>
+            <Definition
+              icon={
+                <>
+                  <FlipVerticalIcon ariaLabel="" />
+                  <FlipHorizontalIcon ariaLabel="" />
+                </>
+              }
+              title={t("project.flip.title")}
+            >
+              {t("project.flip.description")}
+            </Definition>
 
-          <Definition
-            icon={<Rotate90DegreesCWIcon ariaLabel="" />}
-            title={t("project.rotate.title")}
-          >
-            {t("project.rotate.description")}
-          </Definition>
+            <Definition
+              icon={<Rotate90DegreesCWIcon ariaLabel="" />}
+              title={t("project.rotate.title")}
+            >
+              {t("project.rotate.description")}
+            </Definition>
 
-          <Definition
-            icon={<RecenterIcon ariaLabel="" />}
-            title={t("project.recenter.title")}
-          >
-            {t("project.recenter.description")}
-          </Definition>
+            <Definition
+              icon={<RecenterIcon ariaLabel="" />}
+              title={t("project.recenter.title")}
+            >
+              {t("project.recenter.description")}
+            </Definition>
 
-          <Definition
-            icon={<UndoIcon ariaLabel="" />}
-            title={t("project.undo.title")}
-          >
-            {t("project.undo.description")}
-          </Definition>
+            <Definition
+              icon={<UndoIcon ariaLabel="" />}
+              title={t("project.undo.title")}
+            >
+              {t("project.undo.description")}
+            </Definition>
 
-          <Definition
-            icon={<ZoomInIcon ariaLabel="" />}
-            title={t("project.magnify.title")}
-          >
-            {t("project.magnify.description")}
-          </Definition>
+            <Definition
+              icon={<ZoomInIcon ariaLabel="" />}
+              title={t("project.magnify.title")}
+            >
+              {t("project.magnify.description")}
+            </Definition>
 
-          <Definition
-            icon={<ZoomOutIcon ariaLabel="" />}
-            title={t("project.zoomOut.title")}
-          >
-            {t("project.zoomOut.description")}
-          </Definition>
+            <Definition
+              icon={<ZoomOutIcon ariaLabel="" />}
+              title={t("project.zoomOut.title")}
+            >
+              {t("project.zoomOut.description")}
+            </Definition>
 
-          <Definition
-            icon={<LockIcon ariaLabel="" />}
-            title={t("project.lock.title")}
-          >
-            {t("project.lock.description")}
-          </Definition>
+            <Definition
+              icon={<LockIcon ariaLabel="" />}
+              title={t("project.lock.title")}
+            >
+              {t("project.lock.description")}
+            </Definition>
 
-          <Definition
-            icon={<KeyboardIcon ariaLabel="" />}
-            title={t("project.controls.title")}
-          >
-            {t("project.controls.description")}
-          </Definition>
+            <Definition
+              icon={<KeyboardIcon ariaLabel="" />}
+              title={t("project.controls.title")}
+            >
+              {t("project.controls.description")}
+            </Definition>
 
-          <Definition
-            icon={<MarkAndMeasureIcon ariaLabel="" />}
-            title={t("project.measure.title")}
-          >
-            {t.rich("project.measure.description", {
-              lineToolLink: (chunk) => <a href="#line-tool">{chunk}</a>,
-            })}
-          </Definition>
+            <Definition
+              icon={<MarkAndMeasureIcon ariaLabel="" />}
+              title={t("project.measure.title")}
+            >
+              {t.rich("project.measure.description", {
+                lineToolLink: (chunk) => <a href="#line-tool">{chunk}</a>,
+              })}
+            </Definition>
 
-          <Definition
-            icon={<CheckIcon ariaLabel="" />}
-            title={t("project.autosave.title")}
-          >
-            {t("project.autosave.description")}
-          </Definition>
+            <Definition
+              icon={<CheckIcon ariaLabel="" />}
+              title={t("project.autosave.title")}
+            >
+              {t("project.autosave.description")}
+            </Definition>
 
-          <Definition
-            icon={<SetSquareIcon ariaLabel="" />}
-            title={t("project.measureTools.title")}
-          >
-            {t.rich("project.measureTools.description", {
-              measureToolsLink: (chunk) => <a href="#measure-tools">{chunk}</a>,
-            })}
-          </Definition>
+            <Definition
+              icon={<SetSquareIcon ariaLabel="" />}
+              title={t("project.measureTools.title")}
+            >
+              {t.rich("project.measureTools.description", {
+                measureToolsLink: (chunk) => (
+                  <a href="#measure-tools">{chunk}</a>
+                ),
+              })}
+            </Definition>
 
-          <Definition
-            icon={<StraightenIcon ariaLabel="" />}
-            title={t("project.calibrationTools.title")}
-          >
-            {t("project.calibrationTools.description")}
-          </Definition>
+            <Definition
+              icon={<StraightenIcon ariaLabel="" />}
+              title={t("project.calibrationTools.title")}
+            >
+              {t("project.calibrationTools.description")}
+            </Definition>
 
-          <Definition
-            icon={<StraightenIcon ariaLabel="" />}
-            title={t("project.units.title")}
-          >
-            {t("project.units.description")}
-          </Definition>
+            <Definition
+              icon={<StraightenIcon ariaLabel="" />}
+              title={t("project.units.title")}
+            >
+              {t("project.units.description")}
+            </Definition>
 
-          <Definition
-            icon={<StraightenIcon ariaLabel="" />}
-            title={t("project.driftCheck.title")}
-          >
-            {t("project.driftCheck.description")}
-          </Definition>
+            <Definition
+              icon={<StraightenIcon ariaLabel="" />}
+              title={t("project.driftCheck.title")}
+            >
+              {t("project.driftCheck.description")}
+            </Definition>
 
-          <Definition
-            icon={<FlexWrapIcon ariaLabel="" />}
-            title={t("project.stitch.title")}
-          >
-            {t("project.stitch.description")}
-          </Definition>
+            <Definition
+              icon={<FlexWrapIcon ariaLabel="" />}
+              title={t("project.stitch.title")}
+            >
+              {t("project.stitch.description")}
+            </Definition>
 
-          <Definition
-            icon={<LayersIcon ariaLabel="" />}
-            title={t("project.layers.title")}
-          >
-            {t("project.layers.description")}
-          </Definition>
+            <Definition
+              icon={<LayersIcon ariaLabel="" />}
+              title={t("project.layers.title")}
+            >
+              {t("project.layers.description")}
+            </Definition>
 
-          <Definition
-            icon={<SizeIsolationIcon ariaLabel="" />}
-            title={t("project.sizes.title")}
-          >
-            {t("project.sizes.description")}
-          </Definition>
+            <Definition
+              icon={<SizeIsolationIcon ariaLabel="" />}
+              title={t("project.sizes.title")}
+            >
+              {t("project.sizes.description")}
+            </Definition>
 
-          <Definition
-            icon={<TuneIcon ariaLabel="" />}
-            title={t("project.scale.title")}
-          >
-            {t("project.scale.description")}
-          </Definition>
+            <Definition
+              icon={<TuneIcon ariaLabel="" />}
+              title={t("project.scale.title")}
+            >
+              {t("project.scale.description")}
+            </Definition>
 
-          <Definition
-            icon={<FabricIcon ariaLabel="" />}
-            title={t("project.fabric.title")}
-          >
-            {t("project.fabric.description")}
-          </Definition>
+            <Definition
+              icon={<FabricIcon ariaLabel="" />}
+              title={t("project.fabric.title")}
+            >
+              {t("project.fabric.description")}
+            </Definition>
 
-          <Definition
-            icon={<StraightenIcon ariaLabel="" />}
-            title={t("project.guides.title")}
-          >
-            {t("project.guides.description")}
-          </Definition>
+            <Definition
+              icon={<StraightenIcon ariaLabel="" />}
+              title={t("project.guides.title")}
+            >
+              {t("project.guides.description")}
+            </Definition>
 
-          <Definition
-            icon={<PiecesIcon ariaLabel="" />}
-            title={t("project.pieces.title")}
-          >
-            {t("project.pieces.description")}
-          </Definition>
+            <Definition
+              icon={<PiecesIcon ariaLabel="" />}
+              title={t("project.pieces.title")}
+            >
+              {t("project.pieces.description")}
+            </Definition>
 
-          <Definition
-            icon={<FabricLayoutIcon ariaLabel="" />}
-            title={t("project.layout.title")}
-          >
-            {t("project.layout.description")}
-          </Definition>
+            <Definition
+              icon={<FabricLayoutIcon ariaLabel="" />}
+              title={t("project.layout.title")}
+            >
+              {t("project.layout.description")}
+            </Definition>
 
-          <Definition
-            icon={<FolderIcon ariaLabel="" />}
-            title={t("project.projects.title")}
-          >
-            {t("project.projects.description")}
-          </Definition>
+            <Definition
+              icon={<FolderIcon ariaLabel="" />}
+              title={t("project.projects.title")}
+            >
+              {t("project.projects.description")}
+            </Definition>
 
-          <Definition
-            icon={<ModesIcon ariaLabel="" />}
-            title={t("project.modes.title")}
-          >
-            {t("project.modes.description")}
-          </Definition>
-        </dl>
+            <Definition
+              icon={<ModesIcon ariaLabel="" />}
+              title={t("project.modes.title")}
+            >
+              {t("project.modes.description")}
+            </Definition>
+          </dl>
 
-        <a href="#overlay-options">
-          <h3 id="overlay-options">{t("overlayOptions.title")} #</h3>
-        </a>
-        <p>{t("overlayOptions.description")}</p>
-        <dl>
-          <Definition
-            icon={<OverlayBorderIcon ariaLabel="" />}
-            title={t("overlayOptions.border.title")}
-          >
-            {t("overlayOptions.border.description")}
-          </Definition>
+          <a href="#overlay-options">
+            <h3 id="overlay-options">{t("overlayOptions.title")} #</h3>
+          </a>
+          <p>{t("overlayOptions.description")}</p>
+          <dl>
+            <Definition
+              icon={<OverlayBorderIcon ariaLabel="" />}
+              title={t("overlayOptions.border.title")}
+            >
+              {t("overlayOptions.border.description")}
+            </Definition>
 
-          <Definition
-            icon={<GridOnIcon ariaLabel="" />}
-            title={t("overlayOptions.grid.title")}
-          >
-            {t("overlayOptions.grid.description")}
-          </Definition>
+            <Definition
+              icon={<GridOnIcon ariaLabel="" />}
+              title={t("overlayOptions.grid.title")}
+            >
+              {t("overlayOptions.grid.description")}
+            </Definition>
 
-          <Definition
-            icon={<OverlayPaperIcon ariaLabel="" />}
-            title={t("overlayOptions.paper.title")}
-          >
-            {t("overlayOptions.paper.description")}
-          </Definition>
+            <Definition
+              icon={<OverlayPaperIcon ariaLabel="" />}
+              title={t("overlayOptions.paper.title")}
+            >
+              {t("overlayOptions.paper.description")}
+            </Definition>
 
-          <Definition
-            icon={<FlipCenterOnIcon ariaLabel="" />}
-            title={t("overlayOptions.flipLines.title")}
-          >
-            {t("overlayOptions.flipLines.description")}
-          </Definition>
+            <Definition
+              icon={<FlipCenterOnIcon ariaLabel="" />}
+              title={t("overlayOptions.flipLines.title")}
+            >
+              {t("overlayOptions.flipLines.description")}
+            </Definition>
 
-          <Definition
-            icon={<FlippedPatternIcon ariaLabel="" />}
-            title={t("overlayOptions.flippedPattern.title")}
-          >
-            {t("overlayOptions.flippedPattern.description")}
-          </Definition>
+            <Definition
+              icon={<FlippedPatternIcon ariaLabel="" />}
+              title={t("overlayOptions.flippedPattern.title")}
+            >
+              {t("overlayOptions.flippedPattern.description")}
+            </Definition>
 
-          <Definition
-            icon={<TestKitIcon ariaLabel="" />}
-            title={t("overlayOptions.testKit.title")}
-          >
-            {t("overlayOptions.testKit.description")}
-          </Definition>
+            <Definition
+              icon={<TestKitIcon ariaLabel="" />}
+              title={t("overlayOptions.testKit.title")}
+            >
+              {t("overlayOptions.testKit.description")}
+            </Definition>
 
-          <Definition
-            icon={<CheckIcon ariaLabel="" />}
-            title={t("overlayOptions.calibrationStatus.title")}
-          >
-            {t("overlayOptions.calibrationStatus.description")}
-          </Definition>
-        </dl>
+            <Definition
+              icon={<CheckIcon ariaLabel="" />}
+              title={t("overlayOptions.calibrationStatus.title")}
+            >
+              {t("overlayOptions.calibrationStatus.description")}
+            </Definition>
+          </dl>
 
-        <a href="#line-tool">
-          <h3 id="line-tool">{t("lineTool.title")} #</h3>
-        </a>
-        <p>{t("lineTool.description")}</p>
-        <dl>
-          <Definition
-            icon={<DeleteIcon ariaLabel="" />}
-            title={t("lineTool.delete.title")}
-          >
-            {t("lineTool.delete.description")}
-          </Definition>
-          <Definition
-            icon={<RotateToHorizontalIcon ariaLabel="" />}
-            title={t("lineTool.rotate.title")}
-          >
-            {t("lineTool.rotate.description")}
-            <p>{t("lineTool.rotate.use")}</p>
-          </Definition>
-          <Definition
-            icon={
-              <>
-                <KeyboardArrowLeftIcon ariaLabel="" />
-                <KeyboardArrowRightIcon ariaLabel="" />
-              </>
-            }
-            title={t("lineTool.previousNext.title")}
-          >
-            {t("lineTool.previousNext.description")}
-            <p>{t("lineTool.previousNext.use")}</p>
-          </Definition>
-          <Definition
-            icon={<FlipHorizontalIcon ariaLabel="" />}
-            title={t("lineTool.flip.title")}
-          >
-            {t("lineTool.flip.description")}
-            <p>{t("lineTool.flip.use")}</p>
-          </Definition>
-          <Definition
-            icon={<ShiftIcon ariaLabel="" />}
-            title={t("lineTool.move.title")}
-          >
-            {t("lineTool.move.description")}
-            <p>{t("lineTool.move.use")}</p>
-          </Definition>
-          <Definition
-            icon={<RotateToAngleIcon ariaLabel="" />}
-            title={t("lineTool.rotateToAngle.title")}
-          >
-            {t("lineTool.rotateToAngle.description")}
-            <p>{t("lineTool.rotateToAngle.use")}</p>
-          </Definition>
-          <Definition
-            icon={<BiasIcon ariaLabel="" />}
-            title={t("lineTool.bias.title")}
-          >
-            {t("lineTool.bias.description")}
-          </Definition>
-        </dl>
+          <a href="#line-tool">
+            <h3 id="line-tool">{t("lineTool.title")} #</h3>
+          </a>
+          <p>{t("lineTool.description")}</p>
+          <dl>
+            <Definition
+              icon={<DeleteIcon ariaLabel="" />}
+              title={t("lineTool.delete.title")}
+            >
+              {t("lineTool.delete.description")}
+            </Definition>
+            <Definition
+              icon={<RotateToHorizontalIcon ariaLabel="" />}
+              title={t("lineTool.rotate.title")}
+            >
+              {t("lineTool.rotate.description")}
+              <p>{t("lineTool.rotate.use")}</p>
+            </Definition>
+            <Definition
+              icon={
+                <>
+                  <KeyboardArrowLeftIcon ariaLabel="" />
+                  <KeyboardArrowRightIcon ariaLabel="" />
+                </>
+              }
+              title={t("lineTool.previousNext.title")}
+            >
+              {t("lineTool.previousNext.description")}
+              <p>{t("lineTool.previousNext.use")}</p>
+            </Definition>
+            <Definition
+              icon={<FlipHorizontalIcon ariaLabel="" />}
+              title={t("lineTool.flip.title")}
+            >
+              {t("lineTool.flip.description")}
+              <p>{t("lineTool.flip.use")}</p>
+            </Definition>
+            <Definition
+              icon={<ShiftIcon ariaLabel="" />}
+              title={t("lineTool.move.title")}
+            >
+              {t("lineTool.move.description")}
+              <p>{t("lineTool.move.use")}</p>
+            </Definition>
+            <Definition
+              icon={<RotateToAngleIcon ariaLabel="" />}
+              title={t("lineTool.rotateToAngle.title")}
+            >
+              {t("lineTool.rotateToAngle.description")}
+              <p>{t("lineTool.rotateToAngle.use")}</p>
+            </Definition>
+            <Definition
+              icon={<BiasIcon ariaLabel="" />}
+              title={t("lineTool.bias.title")}
+            >
+              {t("lineTool.bias.description")}
+            </Definition>
+          </dl>
 
-        <a href="#measure-tools">
-          <h3 id="measure-tools">{t("measureTools.title")} #</h3>
-        </a>
-        <p>{t("measureTools.description")}</p>
-        <ul>
-          <li>{t("measureTools.curve")}</li>
-          <li>{t("measureTools.distance")}</li>
-          <li>{t("measureTools.trace")}</li>
-          <li>{t("measureTools.tally")}</li>
-          <li>{t("measureTools.bias")}</li>
-          <li>{t("measureTools.calculator")}</li>
-          <li>{t("measureTools.keys")}</li>
-          <li>{t("measureTools.units")}</li>
-        </ul>
-        <a href="#accessibility">
-          <h3 id="accessibility">{t("accessibility.title")} #</h3>
-        </a>
-        <p>{t("accessibility.description")}</p>
-        <p>{t("accessibility.keyboard")}</p>
+          <a href="#measure-tools">
+            <h3 id="measure-tools">{t("measureTools.title")} #</h3>
+          </a>
+          <p>{t("measureTools.description")}</p>
+          <ul>
+            <li>{t("measureTools.curve")}</li>
+            <li>{t("measureTools.distance")}</li>
+            <li>{t("measureTools.trace")}</li>
+            <li>{t("measureTools.tally")}</li>
+            <li>{t("measureTools.bias")}</li>
+            <li>{t("measureTools.calculator")}</li>
+            <li>{t("measureTools.keys")}</li>
+            <li>{t("measureTools.units")}</li>
+          </ul>
+          <a href="#accessibility">
+            <h3 id="accessibility">{t("accessibility.title")} #</h3>
+          </a>
+          <p>{t("accessibility.description")}</p>
+          <p>{t("accessibility.keyboard")}</p>
+        </details>
         <a href="#guidance">
           <h2 id="guidance">{t("guidance.title")} #</h2>
         </a>

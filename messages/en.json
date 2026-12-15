@@ -305,7 +305,17 @@
       "description": "Short explanations of sewing and projector terms. Type to search."
     },
     "projects": "Projects",
-    "digitize": "Digitize from photos"
+    "digitize": "Digitize from photos (experimental)",
+    "firstEvening": {
+      "title": "Your first evening",
+      "step1": "Mount the projector straight above your cutting mat, turn off its auto-keystone and eco modes, and set your screens to Extend.",
+      "step2": "Open the app, drag it onto the projector's screen and press full screen.",
+      "step3": "Follow the calibration guide: check the writing isn't mirrored, enter your mat rectangle and drag the grid corners onto it.",
+      "step4": "Measure the projected 4 in (10 cm) test square with a ruler before every cutting session (T shows it).",
+      "step5": "Open your pattern, stitch the pages, pick your size in Layers, invert colours (I), lock (K) and cut.",
+      "more": "The full first-evening guide is in the app: Help (right edge, or ⋮ More tools → Help) → First evening.",
+      "allTools": "All tools (reference)"
+    }
   },
   "InstallButton": {
     "title": "Install App",
@@ -4104,5 +4114,33 @@
   "NotTrueSize": {
     "magnifying": "Not true size – press M to cut",
     "zoomedOut": "Not true size – press Z to cut"
+  },
+  "FirstEvening": {
+    "tab": "First evening",
+    "title": "Your first evening",
+    "needTitle": "What you need besides the projector",
+    "need1": "A sturdy way to hold it above the table, pointing straight down: a ceiling mount, a boom-arm stand or a shelf bracket. Wobbly means patterns drift.",
+    "need2": "A gridded cutting mat (24 × 36 in or bigger), or a folding gridded cardboard cutting board.",
+    "need3": "A long ruler or tape measure, and a 6 × 24 in quilting ruler if you have one.",
+    "need4": "Your laptop, a long enough HDMI cable (plus an adapter if your laptop needs one), an extension lead and a plain wireless mouse.",
+    "need5": "Pattern weights (tins work) and a dim room.",
+    "step1Title": "1. Set up the projector (15 min)",
+    "step1": "Point it straight down at the middle of your mat, as high as the image stays sharp. In the projector's own menu, turn off auto-keystone, eco/auto-brightness and any \"smart\" picture mode. Plug in the laptop and set the screens to Extend (Windows: Win+P → Extend. Mac: System Settings → Displays → turn off mirroring).",
+    "step2Title": "2. Open the app",
+    "step2": "Open Pattern Projector from its icon (or the bookmark). Drag the window onto the projector's screen and press the full screen button (the four corners, top left).",
+    "step3Title": "3. Calibrate (10 min)",
+    "step3": "Follow the on-screen guide; don't skip it. At step 4 (\"Check the image isn't mirrored\") the writing on the table must read normally, not backwards or upside down. If it doesn't, change the projector's mode (Front / Rear / Ceiling) in its own menu. Enter the size of the biggest rectangle on your mat that the light covers, for example 36 × 24 in. Drag each corner of the grid onto that rectangle's corners, watching the table, not the laptop. Arrow keys move a corner a tiny bit. If the guide card covers a grid line, press \"Move card to top\".",
+    "step4Title": "4. Check the size: never skip this",
+    "step4": "The guide's last step projects a 4 in (10 cm) square: measure it with your ruler. Later, while projecting, press T for the test kit and check the square and the long rulers near the far corners too. If anything is off by more than 1/16 in, press Calibrate and drag the corners again. When it's right, click the calibration badge at the top right and press Mark as verified. Until the calibration has been checked, Project asks first (\"Calibrate before you project\").",
+    "step5Title": "5. Project a pattern",
+    "step5": "Press Project and choose the PDF (later, Open loads another one). A print-at-home pattern with many pages? Open the Stitch menu (top button of the left strip) and press Guess grid → Apply, then Auto-detect overlap → Apply. Look at a seam that crosses a page join: the line must be continuous. Measure the pattern's printed test square on the table. In the Layers menu (second button), tick only your size, or use My size (third button). Press I, or the invert button in the header, for bright lines on black. Drag the pattern onto your fabric, then press K (or the padlock) to lock it before you cut.",
+    "offTitle": "If something looks off",
+    "off1": "Lines don't meet at a page join: Stitch menu, Auto-detect overlap again.",
+    "off2": "Anything says \"not true scale\" or the badge turns red: press full screen, or recalibrate. Don't cut until the test square measures right.",
+    "off3": "You pressed something and the pattern looks odd: Ctrl+Z undoes it, C re-centres it. A yellow \"Not true size\" band means magnify (M) or zoom out (Z) is on: press the same key again, and never cut while it shows.",
+    "off4": "Bumped the table or projector: check again with T before cutting.",
+    "moreTitle": "Where everything else is",
+    "more": "Display style, overlays, units, line weight, calibration tools, the line tool, measuring tools, controls and help are under ⋮ More tools (top left). The app starts in Simple mode; \"Show all tools…\" (or Help → Settings) shows the rest, including experimental tools.",
+    "saved": "Your work is saved on this laptop automatically, and the app reopens where you left off. Clearing the browser's data erases it."
   }
 }
