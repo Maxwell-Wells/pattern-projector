@@ -151,5 +151,20 @@ Nothing was dropped feature-wise. Some changes were made to reconcile branches:
 - **Bad commit message.** The merge-2 commit (remove-external-embeds) has stray "# Conflicts" lines in its message. It was already pushed and force-push is not allowed.
 - **Escape outside drawing.** With the presenter preset, Esc still both locks and (via the routed piece cancel) leaves focus mode or deselects when no drawing tool is active. Only drawing tools take precedence.
 - **Auto-detect corners.** Traced outlines keep tiny (≈0.4 pt) stair steps at corners. Per-edge seam lengths can attribute about 0.03 in of a corner to the neighbouring edge; total sizes are right.
-- **Bottom-left toasts overlap.** "Restored previous session" and "Calibration not checked" are both drawn in the bottom-left corner after a reload.
+- **Bottom-left toasts overlap (fixed on claude/gift-ready).** The restore notice is now stacked in the warnings column.
 - **Not covered by tests.** The camera, WebRTC, speech, multi-window sync and a real tiled + warped projection are not covered end to end; the warp composition is unit-tested only. The e2e walk needs Playwright installed outside the project.
+- **No real hardware.** Nothing on claude/gift-ready was tried with a projector. The orientation check, the TOP marker and the "Not true size" band were checked in screenshots only.
+
+## Gift readiness (claude/gift-ready)
+
+Branched from claude/integration (`fa91af1`) to act on the expert review for giving the app as a present. Every change is a separate commit.
+
+- **Deployment (B1).** `vercel.json` (install without the Cypress binary, build with `next build` only), Node 22 in `package.json`, and `docs/deploy.md` with the owner's steps: import on Vercel, production branch `claude/gift-ready`, install in Chrome, open every page once online. The PWA `start_url` and file handler are now `/en/calibrate`. `reloadOnOnline` is off (C2).
+- **Orientation check (B2).** `CALIBRATION_GUIDE_STEPS` in `app/_lib/calibration-guide.ts` adds "orientation" after "focus" (8 steps). It projects `drawOrientationCheck` and has no plain Next (`needsAnswer`). The grid draws `CanvasState.topLabel` ("↑ TOP"). The mount step no longer says "a mirror is fine".
+- **Project blocked until calibrated (B4).** `app/_lib/projection-readiness.ts`: Project stops with "Calibrate before you project" while the points equal `getDefaultPoints()` or the calibration was never verified (`calibrationWizard` = done, `calibrationLastVerified`, the session check or a profile's `lastVerifiedAt`). "Project anyway" is remembered per calibration fingerprint in sessionStorage (`projectAnyway`). "Skip guide" on the first visit asks first.
+- **Not true size (B5).** `NotTrueSizeBanner` while magnified or zoomed out; the guide's Cut step no longer suggests cutting magnified.
+- **Simple mode (B3, B6, D).** `app/_lib/simple-mode.ts` (`toolSettings` in localStorage, on by default) decides each tool's place (`toolPlacement`: header / More tools / hidden), the rail (`isRailItemVisible`), overlay options and camera tools (`cameraToolsVisible`: all tools shown and the camera opt-in ticked). It is switched in Help → Settings → Tools, or with "Show all tools…" in More tools. Invert is in the header in both modes. Experimental tools are labelled "(experimental)". Keyboard shortcuts are unchanged in both modes.
+- **Should-fix items.** Gamepad off until bound, and held inputs are ignored on connect (C1). The restore notice is stacked (C3). The docked card can move to the top (C4). The projected status is in a dimmed corner (C6). The stitch overlap is shown in mm and inches (C7). The home page leads with a first-evening summary (C8). The app link is pinned to `/en` (C9).
+- **Not done.** C5 (grain direction question): pattern pieces are hidden in Simple mode, so it can wait until pieces are offered as a "step 2".
+- **First-evening guide.** `docs/first-evening-guide.md`, and the same text under Help → First evening (`FirstEvening` messages).
+- **e2e.** `e2e/piece-workflow.js` first checks the orientation step, the Project block ("Calibrate now" stays, "Project anyway" projects) and Simple mode, then switches Simple mode off for the piece walk.
