@@ -148,6 +148,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The beginner guide's Cut step no longer suggests cutting while magnified: magnify to look, press M again before you cut
 - Invert colours is back in the header
 - Experimental hardware features (multi-projector, phone remote, voice) are only shown with all tools, labelled "(experimental)". Camera tools are no longer rendered unless all tools are shown and "Camera tools (experimental)" is ticked in Help → Settings, and their button moved to the bottom right, so it no longer covers the Stitch menu button
+- Game controllers are no longer listened to by default. Binding a gamepad button, choosing the gamepad preset or ticking "Use game controllers" in Controls turns them on
 
 ### Fixed
 
@@ -166,6 +167,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Line menu buttons no longer lose keyboard focus after being pressed
 - Keyboard shortcuts no longer fire while typing in a text field
 - The page no longer reloads when the network comes back, which left full screen in the middle of cutting
+- A gamepad axis that rests off-centre when the controller connects (a drifting stick, a USB pedal) no longer nudges the pattern
 
 ### Removed
 

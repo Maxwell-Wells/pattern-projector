@@ -87,9 +87,10 @@ export function useGamepadTokens(
   useEffect(() => {
     if (!enabled || pads.length === 0) return;
     let raf = 0;
-    // Ignore whatever is held when polling starts, except on first connect,
-    // where the press that woke the gamepad up is the user's intent.
-    let previous = new Set<string>();
+    // Ignore whatever is already held when polling starts, including on
+    // first connect: an axis that rests off-centre (a drifting stick, a USB
+    // pedal reporting -1) must never count as a press and creep the pattern.
+    let previous = new Set<string>(readGamepadTokens());
     const held = new Map<string, { since: number; last: number }>();
     const loop = () => {
       const now = performance.now();

@@ -13,6 +13,7 @@ import {
   getDefaultControlsConfig,
   getDefaultControlsSettings,
   getPreset,
+  isGamepadToken,
   isRepeatDue,
   keyTokenFromEvent,
   keyTokensFromEvent,
@@ -24,6 +25,7 @@ import {
   previousIndex,
   removeBinding,
   resolveAction,
+  settingsAfterBinding,
   statusFontPx,
   unlockDecision,
   ControlContext,
@@ -380,5 +382,36 @@ describe("formatToken", () => {
     expect(formatToken("Pad:0")).toBe("Gamepad A");
     expect(formatToken("Pad:20")).toBe("Gamepad 20");
     expect(formatToken("Axis:1-")).toBe("Gamepad axis 1-");
+  });
+});
+
+describe("gamepad is off until asked for (gift safety)", () => {
+  it("is off by default and in parsed configs that don't set it", () => {
+    expect(getDefaultControlsSettings().gamepadEnabled).toBe(false);
+    expect(parseControlsConfig(null).settings.gamepadEnabled).toBe(false);
+    expect(parseControlsConfig("{}").settings.gamepadEnabled).toBe(false);
+    expect(
+      parseControlsConfig('{"settings":{"gamepadEnabled":true}}').settings
+        .gamepadEnabled,
+    ).toBe(true);
+  });
+
+  it("turns on when a gamepad button or axis is bound", () => {
+    const off = getDefaultControlsSettings();
+    expect(isGamepadToken("Pad:0")).toBe(true);
+    expect(isGamepadToken("Axis:1-")).toBe(true);
+    expect(isGamepadToken("KeyB")).toBe(false);
+    expect(settingsAfterBinding(off, "Pad:5").gamepadEnabled).toBe(true);
+    expect(settingsAfterBinding(off, "Axis:0+").gamepadEnabled).toBe(true);
+    expect(settingsAfterBinding(off, "KeyB")).toBe(off);
+  });
+
+  it("never treats an axis resting off-centre as a new press", () => {
+    // Polling starts with whatever is already held as "previous".
+    const resting = gamepadTokens([], [-1, 0.02]);
+    expect(resting).toEqual(["Axis:0-"]);
+    expect(newlyActive(new Set(resting), gamepadTokens([], [-1, 0]))).toEqual(
+      [],
+    );
   });
 });

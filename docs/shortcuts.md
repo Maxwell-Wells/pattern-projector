@@ -11,7 +11,7 @@ Rules that apply to all shortcuts:
 
 ## Table controls (remappable)
 
-Open the controls panel (keyboard button in the header) to choose a preset or remap any of these. The defaults are below. Numpad and gamepad bindings are also on by default; the controls panel lists them.
+Open the controls panel (keyboard button in the header) to choose a preset or remap any of these. The defaults are below. Numpad bindings are also on by default. Gamepads (and USB pedals that appear as gamepads) are ignored until you bind a gamepad button or choose the gamepad preset in the controls panel, or tick "Use game controllers" there; an input that is already held when listening starts is ignored until released.
 
 | Key                 | Action                                                                 |
 | ------------------- | ---------------------------------------------------------------------- |

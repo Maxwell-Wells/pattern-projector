@@ -203,6 +203,24 @@ export function gamepadTokens(
   return tokens;
 }
 
+/** Is this a gamepad button or axis token (as opposed to a key)? */
+export function isGamepadToken(token: string): boolean {
+  return token.startsWith("Pad:") || token.startsWith("Axis:");
+}
+
+/**
+ * Settings after binding `token` in Controls: binding a gamepad input turns
+ * gamepad listening on, since that is the moment the user asks for it.
+ */
+export function settingsAfterBinding(
+  settings: ControlsSettings,
+  token: string,
+): ControlsSettings {
+  return isGamepadToken(token) && !settings.gamepadEnabled
+    ? { ...settings, gamepadEnabled: true }
+    : settings;
+}
+
 /** Tokens active now that weren't active before (edge detection). */
 export function newlyActive(
   previous: ReadonlySet<string>,
@@ -563,7 +581,9 @@ export function getDefaultControlsSettings(): ControlsSettings {
     statusStrip: { enabled: false, edge: "bottom", capHeightMm: 25 },
     showFeedback: true,
     beep: false,
-    gamepadEnabled: true,
+    // Off until a gamepad button is bound in Controls: a controller or USB
+    // pedal whose axis rests off-centre would otherwise creep the pattern.
+    gamepadEnabled: false,
   };
 }
 

@@ -28,6 +28,7 @@ import {
   isNudge,
   keyTokenFromEvent,
   removeBinding,
+  settingsAfterBinding,
 } from "@/_lib/table-controls";
 
 const GROUPS: ControlGroup[] = ["line", "nudge", "view", "display", "lock"];
@@ -56,7 +57,12 @@ export default function ControlsModal({
 
   function bind(action: ControlAction, token: string) {
     const { bindings: next, movedFrom } = addBinding(bindings, action, token);
-    setConfig({ ...config, profile: "custom", bindings: next });
+    setConfig({
+      ...config,
+      profile: "custom",
+      bindings: next,
+      settings: settingsAfterBinding(settings, token),
+    });
     setNotice(
       movedFrom
         ? t("panel.moved", {
@@ -136,6 +142,11 @@ export default function ControlsModal({
                   ...config,
                   profile: preset,
                   bindings: getPreset(preset),
+                  // Choosing the gamepad preset is asking for the gamepad.
+                  settings:
+                    preset === "gamepad"
+                      ? { ...settings, gamepadEnabled: true }
+                      : settings,
                 });
                 setNotice(
                   t("panel.applied", { preset: t(`presets.${preset}` as any) }),
