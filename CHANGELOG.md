@@ -113,6 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Line tracing: adaptive threshold or single-colour filter, centre-line or outline tracing, simplification and smoothing, pick an outline from overlapping lines, straighten, notch marks and a grainline.
 - Save the result as an SVG sized in millimetres with layers "Traced outline", "Notches", "Grainline" and "Reference photo", download it or open it directly in the projector.
 - Multi-projector tiling (CAL-09): cover a long table with several projectors, each in its own browser window. Every window calibrates to a region of a shared table frame, windows sync the pattern (file, position, layers, theme, overlays) over BroadcastChannel, the overlap gets complementary gamma-corrected edge-blend ramps, and a seam-check crosshair grid shows alignment across windows. Opt-in from the new "Multi-projector" header button; single-projector use is unchanged.
+- Deployment settings for Vercel (`vercel.json`) and `docs/deploy.md`: how to host the app, install it in Chrome and make every page work offline
 
 ### Changed
 
@@ -136,6 +137,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One built-in QR encoder (`app/_lib/qr.ts`) now serves both the companion-remote pairing code and the piece-label QR codes; labels cap the code at version 10 as before
 - Disabled side-menu buttons (Layers when a pattern has no layers, Stitch before a PDF is open or for SVG files) stay greyed out but can be focused, and their tooltip, now shown to the right of the rail, explains why they are unavailable
 - The header fits from 1024 px wide: the table actions (undo/redo, flip, rotate, recentre, magnify, zoom out, line tool, measuring tools, lock), the calibration status, Open and Calibrate/Project stay visible; display, units, overlays, line weight, calibration tools, multi-projector, remote, controls, voice, teaching, accessibility and help moved into a labelled "More tools" panel (Escape closes nested popups first, then the panel)
+- The installed app opens `/en/calibrate` (English), and file handling uses the same page
 
 ### Fixed
 
@@ -153,6 +155,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stepper +/- buttons can be used from the keyboard
 - Line menu buttons no longer lose keyboard focus after being pressed
 - Keyboard shortcuts no longer fire while typing in a text field
+- The page no longer reloads when the network comes back, which left full screen in the middle of cutting
 
 ### Removed
 

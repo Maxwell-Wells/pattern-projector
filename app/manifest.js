@@ -2,7 +2,7 @@ export default function manifest() {
   return {
     name: "Pattern Projector",
     short_name: "PatternProjector",
-    start_url: "/calibrate",
+    start_url: "/en/calibrate",
     icons: [
       {
         src: "144.png",
@@ -24,7 +24,7 @@ export default function manifest() {
     theme_color: "#fff",
     file_handlers: [
       {
-        action: "/calibrate",
+        action: "/en/calibrate",
         accept: {
           "application/pdf": [".pdf"],
           "image/svg+xml": [".svg"],

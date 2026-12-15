@@ -5,7 +5,8 @@ const withSerwist = withSerwistInit({
   swSrc: "app/sw.ts",
   swDest: "public/sw.js",
   cacheOnFrontEndNav: true,
-  reloadOnOnline: true,
+  // Never reload on reconnect: a reload mid-cut leaves full screen.
+  reloadOnOnline: false,
   disable: process.env.NODE_ENV === "development",
 });
 

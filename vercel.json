@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "CYPRESS_INSTALL_BINARY=0 yarn install --frozen-lockfile",
+  "buildCommand": "yarn next build"
+}

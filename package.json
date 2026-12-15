@@ -6,6 +6,9 @@
   "repository": "git@github.com:courtneypattison/pattern-projector.git",
   "author": "courtneypattison <courtneyp@ttison.ca>",
   "license": "MIT",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "prettier . --write; next build",
