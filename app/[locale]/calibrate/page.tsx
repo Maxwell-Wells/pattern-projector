@@ -2546,7 +2546,15 @@ export default function Page() {
                                   scale: true,
                                 })
                               }
-                            />
+                            >
+                              {restoreToastOpen && file !== null && (
+                                <RestoreToast
+                                  summary={workspace.state.restored}
+                                  fileName={file.name}
+                                  onDismiss={dismissRestoreToast}
+                                />
+                              )}
+                            </WarningBadges>
                           )}
                           {!isCalibrating && (
                             <div className={visible(!menusHidden)}>
@@ -2985,15 +2993,6 @@ export default function Page() {
                               zoomedOut={zoomedOut}
                             />
                           )}
-                          {!isCalibrating &&
-                            restoreToastOpen &&
-                            file !== null && (
-                              <RestoreToast
-                                summary={workspace.state.restored}
-                                fileName={file.name}
-                                onDismiss={dismissRestoreToast}
-                              />
-                            )}
                           {!isCalibrating &&
                           fileLoadStatus === LoadStatusEnum.LOADING ? (
                             <LoadingSpinner

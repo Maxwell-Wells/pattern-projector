@@ -44,7 +44,7 @@ export default function RestoreToast({
     <div
       role="status"
       aria-live="polite"
-      className="absolute bottom-4 left-4 z-[60] flex items-start gap-2 max-w-sm rounded border border-gray-400 dark:border-gray-600 bg-white dark:bg-black dark:text-white text-sm shadow p-2 pl-3"
+      className="pointer-events-auto flex items-start gap-2 max-w-sm rounded border border-gray-400 dark:border-gray-600 bg-white dark:bg-black dark:text-white text-sm shadow p-2 pl-3"
     >
       <div className="flex flex-col">
         <span className="font-medium">{t("title")}</span>

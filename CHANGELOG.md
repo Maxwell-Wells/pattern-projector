@@ -168,6 +168,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keyboard shortcuts no longer fire while typing in a text field
 - The page no longer reloads when the network comes back, which left full screen in the middle of cutting
 - A gamepad axis that rests off-centre when the controller connects (a drifting stick, a USB pedal) no longer nudges the pattern
+- "Restored previous session" and the bottom-left warnings (such as "Calibration not checked") are stacked instead of drawn on top of each other
 
 ### Removed
 

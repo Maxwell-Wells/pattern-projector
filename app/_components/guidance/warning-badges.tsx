@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { ReactNode, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   useTransformContext,
@@ -37,6 +37,7 @@ export default function WarningBadges({
   resetScale,
   markCalibrationVerified,
   openScaleMenu,
+  children,
 }: {
   isCalibrating: boolean;
   hasFile: boolean;
@@ -53,6 +54,8 @@ export default function WarningBadges({
   resetScale: () => void;
   markCalibrationVerified: () => void;
   openScaleMenu: () => void;
+  /** Other bottom-left notices (the restore notice), stacked above. */
+  children?: ReactNode;
 }) {
   const t = useTranslations("Warnings");
   const transform = useTransformContext();
@@ -116,7 +119,7 @@ export default function WarningBadges({
     }
   }
 
-  if (warnings.length === 0) return null;
+  if (warnings.length === 0 && !children) return null;
 
   return (
     <section
@@ -124,6 +127,7 @@ export default function WarningBadges({
       aria-label={t("region")}
       className="pointer-events-none absolute left-2 bottom-2 z-[60] flex flex-col gap-2 w-72 max-w-[80vw]"
     >
+      {children}
       {warnings.map((w) => {
         const act = action(w);
         const open = expanded === w.instanceKey;
@@ -152,7 +156,9 @@ export default function WarningBadges({
               </button>
             </div>
             {open && (
-              <p className="mt-1 text-xs">{t(`${w.id}.why`, w.values as any)}</p>
+              <p className="mt-1 text-xs">
+                {t(`${w.id}.why`, w.values as any)}
+              </p>
             )}
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
               <button
