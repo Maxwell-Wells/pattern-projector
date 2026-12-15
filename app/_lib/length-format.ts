@@ -119,3 +119,13 @@ export function formatFineLength(px: number, format: LengthFormat): string {
         : formatInchFraction(inches, 64);
   }
 }
+
+/**
+ * A PDF length in points (1/72 in) as millimetres and inches, e.g.
+ * "25.4 mm · 1″", shown next to the stitch overlap fields (C7).
+ */
+export function formatPointsAsLengths(pt: number): string {
+  const inches = pt / 72;
+  const mm = Math.round(inches * 25.4 * 10) / 10;
+  return `${mm} mm · ${formatInchFraction(inches, 16)}`;
+}

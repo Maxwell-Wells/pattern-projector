@@ -441,7 +441,8 @@
     "horizontal": "Horizontal Overlap (pt)",
     "vertical": "Vertical Overlap (pt)",
     "zeros": "Add 0s for blank pages, e.g. 1-3,0,0,4",
-    "lineDirection": "Arrange pages in"
+    "lineDirection": "Arrange pages in",
+    "overlapEquals": "= {length} (1 pt = 1/72 in)"
   },
   "SaveMenu": {
     "save": "Export PDF",

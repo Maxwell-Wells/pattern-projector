@@ -8,6 +8,7 @@ import {
 import { StitchSettingsAction } from "@/_reducers/stitchSettingsReducer";
 import removeNonDigits, { allowInteger } from "@/_lib/remove-non-digits";
 import { round } from "@/_lib/tile-layout";
+import { formatPointsAsLengths } from "@/_lib/length-format";
 import TileAssemblyPanel from "./tile-assembly-panel";
 import SaveButton from "@/_components/save-button";
 import { Layers } from "@/_lib/layers";
@@ -140,6 +141,15 @@ export default function StitchMenu({
             })
           }
         />
+        {stitchSettings.edgeInsets.horizontal > 0 && (
+          <p className="text-xs text-gray-700 dark:text-gray-300 -mt-1 mb-1">
+            {t("overlapEquals", {
+              length: formatPointsAsLengths(
+                stitchSettings.edgeInsets.horizontal,
+              ),
+            })}
+          </p>
+        )}
 
         <StepperInput
           inputClassName="w-12"
@@ -155,6 +165,13 @@ export default function StitchMenu({
             dispatchStitchSettings({ type: "step-vertical", step: increment })
           }
         />
+        {stitchSettings.edgeInsets.vertical > 0 && (
+          <p className="text-xs text-gray-700 dark:text-gray-300 -mt-1 mb-1">
+            {t("overlapEquals", {
+              length: formatPointsAsLengths(stitchSettings.edgeInsets.vertical),
+            })}
+          </p>
+        )}
         <TileAssemblyPanel
           stitchSettings={stitchSettings}
           dispatchStitchSettings={dispatchStitchSettings}

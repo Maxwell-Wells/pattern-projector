@@ -3,6 +3,7 @@ import {
   LengthFormat,
   formatFineLength,
   formatInchFraction,
+  formatPointsAsLengths,
   formatLength,
   mmToPx,
   parseLength,
@@ -60,5 +61,14 @@ describe("formatFineLength", () => {
     );
     expect(formatFineLength(96 / 32, LengthFormat.InchFraction)).toBe("1/32″");
     expect(formatFineLength(mmToPx(0.34), LengthFormat.CM)).toBe("0.3 mm");
+  });
+});
+
+describe("formatPointsAsLengths", () => {
+  it("shows a stitch overlap in mm and inches", () => {
+    expect(formatPointsAsLengths(72)).toBe("25.4 mm · 1″");
+    expect(formatPointsAsLengths(36)).toBe("12.7 mm · 1/2″");
+    expect(formatPointsAsLengths(70.87)).toBe("25 mm · 1″");
+    expect(formatPointsAsLengths(0)).toBe("0 mm · 0″");
   });
 });

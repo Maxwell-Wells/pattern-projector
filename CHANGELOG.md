@@ -120,6 +120,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While magnified or zoomed out, a large "Not true size – press M to cut" (or Z) band is projected across the top of the table
 - Simple mode, on by default (Help → Settings → Tools, or "Show all tools…" in More tools): the header keeps undo/redo, flip, rotate, centre, magnify, invert, lock, the calibration badge, Open and Calibrate; the side rail keeps Stitch, Layers, My size and Scale; More tools keeps display style, units, overlay options, line weight, calibration tools, the line tool, measuring tools, controls and help. Pattern pieces, fabric layout, projects, export, modes, fabric and guides menus, the minimap and guides overlays, teaching, accessibility, mail, zoom out (Z still works) and the experimental tools are hidden until "Simple mode" is unticked. Nothing is removed
 - The calibration guide card (and the verification and drift-check cards) has a "Move card to top" / "Move card to bottom" link, so it doesn't cover the bottom grid line you are lining up. The choice is remembered
+- The stitch overlap fields show their value in millimetres and inches too, for example "= 25.4 mm · 1″"
 
 ### Changed
 
