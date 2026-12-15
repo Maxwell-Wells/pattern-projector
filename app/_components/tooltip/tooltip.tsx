@@ -7,6 +7,7 @@ export default function Tooltip({
   visible = false,
   disabled = false,
   top = false,
+  right = false,
 }: {
   children: ReactElement;
   className?: string | undefined;
@@ -14,13 +15,26 @@ export default function Tooltip({
   visible?: boolean;
   disabled?: boolean;
   top?: boolean;
+  /** Show to the right of the element (for the side-menu rail). */
+  right?: boolean;
 }) {
   return (
     <div
       className={`${className ?? ""} relative flex flex-col items-center group `}
     >
       {children}
-      {!disabled && (
+      {!disabled && right && (
+        <div
+          aria-hidden="true"
+          className={`absolute z-20 left-full top-1/2 -translate-y-1/2 ml-3 items-center group-hover:flex group-[:has(:focus-visible)]:flex ${visible ? "flex" : "hidden"}`}
+        >
+          <div className="w-3 h-3 -mr-2 rotate-45 bg-gray-800"></div>
+          <span className="relative p-2 text-xs leading-4 text-white bg-gray-800 rounded w-max max-w-[16rem]">
+            {description}
+          </span>
+        </div>
+      )}
+      {!disabled && !right && (
         <div
           aria-hidden="true"
           className={`absolute z-20 top-7 flex-col items-center mt-6 group-hover:flex group-[:has(:focus-visible)]:flex ${visible ? "flex" : "hidden"}`}

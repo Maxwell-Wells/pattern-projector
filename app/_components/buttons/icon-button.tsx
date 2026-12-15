@@ -22,6 +22,7 @@ export function IconButton({
   ariaLabel,
   ariaPressed,
   id,
+  focusableWhenDisabled = false,
   ...aria
 }: {
   children: any;
@@ -41,6 +42,11 @@ export function IconButton({
   /** Set for on/off toggle buttons. */
   ariaPressed?: boolean;
   id?: string;
+  /**
+   * Keep a disabled button focusable (aria-disabled instead of disabled), so
+   * keyboard and screen-reader users can reach its tooltip explaining why.
+   */
+  focusableWhenDisabled?: boolean;
 } & AriaAttributes) {
   // Placeholder for multiple color options in the future
   // Add other options to IconButtonColor in theme/styles.ts and
@@ -76,8 +82,9 @@ export function IconButton({
       name={name}
       id={id}
       className={`${defaultClasses} ${colorClasses} ${className || ""} ${border && borderClasses}`}
-      onClick={onClick}
-      disabled={disabled}
+      onClick={disabled && focusableWhenDisabled ? undefined : onClick}
+      disabled={disabled && !focusableWhenDisabled}
+      aria-disabled={disabled && focusableWhenDisabled ? true : undefined}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}

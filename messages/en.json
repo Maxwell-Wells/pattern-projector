@@ -390,7 +390,7 @@
     "lineWeight": "Line weight",
     "stitchMenuShow": "Show stitch menu",
     "stitchMenuHide": "Hide stitch menu",
-    "stitchMenuDisabled": "Open PDF to use stitch menu",
+    "stitchMenuDisabled": "Stitch pages: open a PDF first (not available for SVG files)",
     "measure": "Line tool (L)",
     "showMovement": "Show move tool",
     "hideMovement": "Hide move tool",
@@ -452,7 +452,7 @@
     "hideAll": "Hide all",
     "layersOn": "Show layer menu",
     "layersOff": "Hide layer menu",
-    "noLayers": "No layers in pattern"
+    "noLayers": "Layers: this pattern has no layers to show or hide"
   },
   "MovementPad": {
     "up": "Up",

@@ -172,11 +172,13 @@ export default function SideMenu({
             // to make button underneath clickable
             className="pointer-events-none"
             description={item.label}
+            right
           >
             <IconButton
               className="pointer-events-auto"
               active={menuStates[item.menu]}
               disabled={item.disabled}
+              focusableWhenDisabled
               ariaLabel={item.label}
               aria-expanded={menuStates[item.menu]}
               onClick={() =>
