@@ -19,10 +19,14 @@
 
 import {
   ACTION_META,
+  Bindings,
   CONTROL_ACTIONS,
   ControlAction,
+  PresetId,
   getDefaultBindings,
+  getPreset,
 } from "@/_lib/table-controls";
+import { DRAWING_KEYS } from "@/_lib/drawing-claim";
 
 export type ShortcutMode =
   /** Anywhere on the calibrate page. */
@@ -43,6 +47,17 @@ export type ShortcutMode =
   | "nicheTool"
   /** The layout planner dialog is open (captures its keys first). */
   | "layoutPlanner";
+
+/**
+ * Modes in which a drawing interaction is in progress. The drawing tool owns
+ * Escape/Enter/Backspace/Delete then, and the remappable table controls
+ * yield those keys (see `drawing-claim.ts`).
+ */
+export const DRAWING_MODES: ShortcutMode[] = [
+  "pieceCreate",
+  "markingTool",
+  "nicheTool",
+];
 
 /**
  * Sets of modes that can be active at the same time. A key may appear only
@@ -341,8 +356,9 @@ export const ROUTING: Partial<Record<ControlAction, string>> = {
 };
 
 /** Default table-control bindings, as registry entries. */
-export function tableControlShortcuts(): Shortcut[] {
-  const bindings = getDefaultBindings();
+export function tableControlShortcuts(
+  bindings: Bindings = getDefaultBindings(),
+): Shortcut[] {
   return CONTROL_ACTIONS.filter((a) => bindings[a].length > 0).map((a) => ({
     id: `controls.${a}`,
     keys: bindings[a],
@@ -359,6 +375,11 @@ export function allShortcuts(): Shortcut[] {
   return [...FIXED_SHORTCUTS, ...tableControlShortcuts()];
 }
 
+/** The registry with a table-control preset's bindings instead of the defaults. */
+export function presetShortcuts(id: PresetId): Shortcut[] {
+  return [...FIXED_SHORTCUTS, ...tableControlShortcuts(getPreset(id))];
+}
+
 /** Keys shared by shortcuts whose modes can be active together. */
 export function findConflicts(
   shortcuts: Shortcut[] = allShortcuts(),
@@ -367,10 +388,13 @@ export function findConflicts(
   const seen = new Set<string>();
   for (const modes of CONCURRENT_MODES) {
     const byKey = new Map<string, string[]>();
+    const drawing = modes.some((m) => DRAWING_MODES.includes(m));
     for (const s of shortcuts) {
       if (s.routed) continue;
       if (!s.modes.some((m) => modes.includes(m))) continue;
       for (const k of s.keys) {
+        // Table controls yield the drawing keys to an active drawing tool.
+        if (drawing && s.remappable && DRAWING_KEYS.includes(k)) continue;
         byKey.set(k, [...(byKey.get(k) ?? []), s.id]);
       }
     }

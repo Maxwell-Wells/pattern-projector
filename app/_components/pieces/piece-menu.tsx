@@ -32,6 +32,7 @@ import { grainDeviation, materialKey, cutCount, progress } from "@/_lib/pieces";
 import { materialName, pieceTitle, usePiecesT } from "./piece-text";
 import { closeDraftPolygon } from "./pieces-interaction";
 import { shortcutKeys } from "@/_lib/shortcuts";
+import { useDrawingClaim } from "@/_hooks/use-drawing-claim";
 
 export default function PieceMenu({
   menusHidden,
@@ -106,6 +107,7 @@ export default function PieceMenu({
   // Enter closes the polygon, Backspace removes its last point (only while a
   // creation tool is active, so Enter keeps working on focused buttons).
   const creating = pieces.tool !== "select";
+  useDrawingClaim(creating);
   useEffect(() => {
     if (!creating) return;
     function onKey(e: KeyboardEvent) {

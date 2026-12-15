@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { useMarking } from "@/_hooks/use-marking";
 import { usePieces } from "@/_hooks/use-pieces";
 import { useKeyDown } from "@/_hooks/use-key-down";
+import { useDrawingClaim } from "@/_hooks/use-drawing-claim";
 import { shortcutKeys } from "@/_lib/shortcuts";
 import { IconButton } from "@/_components/buttons/icon-button";
 import Tooltip from "@/_components/tooltip/tooltip";
@@ -26,6 +27,7 @@ import { pieceTitle, usePiecesT } from "./piece-text";
 export default function MarkingBar({ menusHidden }: { menusHidden: boolean }) {
   const pieces = usePieces();
   const m = useMarking();
+  useDrawingClaim(Boolean(m.tool));
   const t = useMarkingT();
   const pt = usePiecesT();
   const { selected } = pieces;

@@ -137,6 +137,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- With the presenter or 3-pedal control preset, Esc and Enter no longer lock the pattern or mark a cut while you draw a piece outline, a marking or a niche-mode shape: an active drawing tool now owns Escape, Enter, Backspace and Delete. The shortcut registry test now checks every preset
 - Multi-projector tiling with refined (multi-point) calibration: the window's table offset is now removed before the warp is applied (screen = H(W(t − offset))), for the pattern, overlays and line tool alike. Before, the warp was applied to table coordinates and then shifted, so a tiled window with a refined calibration drew in the wrong place
 - Line tool lines are saved per file and restored when the file is reopened (they were lost on reload)
 - The pattern's position and pattern scale are restored when a file is reopened

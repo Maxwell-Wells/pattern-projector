@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { yieldToDrawing } from "@/_lib/drawing-claim";
 import {
   Bindings,
   ControlAction,
@@ -142,9 +143,10 @@ export function useTableControls({
     if (!enabled) return;
     function onKeyDown(e: KeyboardEvent) {
       if (isEditableTarget(e.target)) return;
+      // An active drawing tool owns Escape/Enter/Backspace/Delete.
       const resolved = resolveAction(
         bindingsRef.current,
-        keyTokensFromEvent(e),
+        yieldToDrawing(keyTokensFromEvent(e)),
       );
       if (!resolved) return;
       const { action } = resolved;

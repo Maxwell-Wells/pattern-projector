@@ -47,6 +47,8 @@ Pieces only take over while piece interaction is enabled. For example, the line 
 
 The **presenter** preset also uses ←/→ for previous/next and Esc for lock. The **pedal** presets use ←/→ and Page Up/Down, and the 3-pedal preset adds ↓, Enter or B for mark cut. With these presets, nudging moves to Shift+arrows.
 
+**Drawing tools come first.** While a drawing interaction is in progress (a piece outline or lasso, a marking tool, a niche-mode tool), it owns Escape, Enter, Backspace and Delete, and the table controls ignore those keys. So the presenter's Esc cancels the outline instead of locking, and the 3-pedal Enter closes the outline instead of marking a cut. The other preset keys (↓ or B for mark cut, F5 for lock) keep working. The registry test checks every preset, including this rule (`app/_lib/drawing-claim.ts`).
+
 ## Pattern pieces
 
 | Key               | Action                                                  |

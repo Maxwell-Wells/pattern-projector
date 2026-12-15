@@ -7,6 +7,7 @@
  * these tools is active, so everything else keeps working unchanged. Taps
  * are converted to table px.
  */
+import { useDrawingClaim } from "@/_hooks/use-drawing-claim";
 import { useCallback, useEffect } from "react";
 import Matrix, { inverse } from "ml-matrix";
 import { transformPoint } from "@/_lib/geometry";
@@ -24,6 +25,7 @@ export function useNicheCapture(
   const niche = useOptionalNiche();
   const tool = niche?.tool ?? "none";
   const active = tool !== "none" && !interactionDisabled;
+  useDrawingClaim(active);
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent): boolean => {

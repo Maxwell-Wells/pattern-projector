@@ -2,10 +2,18 @@ import {
   CONCURRENT_MODES,
   FIXED_SHORTCUTS,
   allShortcuts,
+  DRAWING_MODES,
   findConflicts,
+  presetShortcuts,
   shortcutKeys,
 } from "./shortcuts";
-import { keyTokensFromEvent } from "./table-controls";
+import {
+  PRESET_IDS,
+  getPreset,
+  keyTokensFromEvent,
+  resolveAction,
+} from "./table-controls";
+import { DRAWING_KEYS, setDrawingClaim, yieldToDrawing } from "./drawing-claim";
 
 describe("shortcut registry", () => {
   it("has no duplicate bindings within modes that are active together", () => {
@@ -69,5 +77,56 @@ describe("shortcut registry", () => {
         ]);
       }
     }
+  });
+
+  describe.each(PRESET_IDS)("preset %s", (id) => {
+    it("has no duplicate bindings within modes that are active together", () => {
+      expect(findConflicts(presetShortcuts(id))).toEqual([]);
+    });
+
+    it("leaves every drawing-tool key to the drawing tool while it is active", () => {
+      const bindings = getPreset(id);
+      // Every fixed shortcut of a drawing mode, routed ones included.
+      const drawingKeys = FIXED_SHORTCUTS.filter((s) =>
+        s.modes.some((m) => DRAWING_MODES.includes(m)),
+      ).flatMap((s) => s.keys);
+      for (const key of drawingKeys) {
+        const tokens = keyTokensFromEvent({ key: key.slice(4) });
+        expect(resolveAction(bindings, yieldToDrawing(tokens, true))).toBe(
+          null,
+        );
+      }
+    });
+  });
+
+  it("presenter Esc locks, and pedal-3 Enter marks cut, only when not drawing", () => {
+    const esc = keyTokensFromEvent({ key: "Escape" });
+    const enter = keyTokensFromEvent({ key: "Enter" });
+    const presenter = getPreset("presenter");
+    const pedal3 = getPreset("pedal3");
+    expect(resolveAction(presenter, yieldToDrawing(esc, false))?.action).toBe(
+      "lock.toggle",
+    );
+    expect(resolveAction(pedal3, yieldToDrawing(enter, false))?.action).toBe(
+      "line.markCut",
+    );
+    expect(resolveAction(presenter, yieldToDrawing(esc, true))).toBeNull();
+    expect(resolveAction(pedal3, yieldToDrawing(enter, true))).toBeNull();
+    // Other pedal keys keep working while drawing.
+    const down = keyTokensFromEvent({ key: "ArrowDown" });
+    expect(resolveAction(pedal3, yieldToDrawing(down, true))?.action).toBe(
+      "line.markCut",
+    );
+  });
+
+  it("tracks drawing claims per owner", () => {
+    const esc = keyTokensFromEvent({ key: "Escape" });
+    setDrawingClaim("a", true);
+    setDrawingClaim("b", true);
+    setDrawingClaim("a", false);
+    expect(yieldToDrawing(esc)).toEqual([]);
+    setDrawingClaim("b", false);
+    expect(yieldToDrawing(esc)).toEqual(esc);
+    expect(DRAWING_KEYS).toContain("Key:Enter");
   });
 });
