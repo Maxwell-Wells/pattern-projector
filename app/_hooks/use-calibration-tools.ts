@@ -230,13 +230,23 @@ export default function useCalibrationTools({
     ],
   );
 
+  // Stable defaults: a new object each render would change the calibration
+  // transform callback every render and loop (Maximum update depth).
+  const activeThickness = active?.thickness;
+  const thickness = useMemo(
+    () => activeThickness ?? getDefaultThicknessSettings(unitOfMeasure),
+    [activeThickness, unitOfMeasure],
+  );
+  const activeMarks = active?.referenceMarks;
+  const referenceMarks = useMemo(() => activeMarks ?? [], [activeMarks]);
+
   return {
     store,
     active,
     panel,
     verifyReason,
-    thickness: active?.thickness ?? getDefaultThicknessSettings(unitOfMeasure),
-    referenceMarks: active?.referenceMarks ?? [],
+    thickness,
+    referenceMarks,
     switchProfile,
     ...actions,
   };
