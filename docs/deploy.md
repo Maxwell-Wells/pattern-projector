@@ -1,5 +1,7 @@
 # Deploying the gift version
 
+> **Hosting is optional now.** The simplest gift setup runs the app on her laptop only, from a desktop icon, with no hosting, account or internet needed afterwards: see [run-locally.md](run-locally.md). Use this page only if you'd rather host it on Vercel, for example to use it from several devices or to pair a phone as a remote.
+
 The app needs a small Node server, because `middleware.ts` picks the language and redirects `/` to `/en`. Static hosting won't work. Vercel's free Hobby plan runs it as is. The service worker, "Install App" and full-screen handling also need HTTPS, which Vercel provides.
 
 `vercel.json` holds the build settings, so nothing needs to be typed into Vercel:
@@ -26,22 +28,24 @@ Later pushes to `claude/gift-ready` deploy automatically. If you'd rather freeze
 1. Open `https://<address>/en`. Use the `/en/...` address, so the app stays in English even if the browser is set to another language: other translations are incomplete.
 2. Press **Install App** at the top of the page, or the install icon at the right of the address bar. Confirm. The app opens in its own window and gets a desktop / Start menu / Dock icon called "Pattern Projector".
 3. While still online, open each page once in that window. Each page is stored for offline use the first time it is opened:
+
    - `https://<address>/en` (home)
    - `https://<address>/en/calibrate` (the app itself; the installed icon opens this page)
    - `https://<address>/en/projects`
    - `https://<address>/en/projects/instructions`
    - `https://<address>/en/digitize`
    - `https://<address>/en/remote`
-   
+
    On `/en/calibrate`, wait until the grid is drawn, then open a PDF once (any pattern), press **Project** → **Project anyway**, and let the pattern appear. This loads the PDF reader code into the offline store too. Then go back with **Calibrate**.
+
 4. Test offline: turn off Wi-Fi, close the app window, and open "Pattern Projector" from its icon. The calibration page should open. Turn Wi-Fi back on.
 5. Pin the app to the taskbar / Dock, and add a bookmark to `https://<address>/en/calibrate` in Chrome as a fallback.
 
 Don't clear the browser's site data for this address: calibrations, settings and the last pattern are stored there.
 
-## Fallback: run it on the laptop without hosting
+## Run it on the laptop without hosting
 
-This needs Node 22 and a terminal, so it is a fallback rather than the gift setup:
+[run-locally.md](run-locally.md) has setup scripts that do this and create a desktop icon. By hand, it needs Node 22 and a terminal:
 
 ```sh
 git clone https://github.com/Maxwell-Wells/pattern-projector.git
@@ -52,4 +56,4 @@ yarn next build
 yarn start   # then open http://localhost:3000/en/calibrate
 ```
 
-`localhost` counts as a secure origin, so installing and offline use work there too. The server must be running whenever the app is used.
+`localhost` counts as a secure origin, so installing and offline use work there too. The server must be running whenever the app is used. Note that `yarn start` listens on port 3000 on every network interface, while the setup scripts use `localhost:3737` only. The browser keeps calibrations per address, so pick one and stick to it.

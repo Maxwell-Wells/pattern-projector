@@ -122,6 +122,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The calibration guide card (and the verification and drift-check cards) has a "Move card to top" / "Move card to bottom" link, so it doesn't cover the bottom grid line you are lining up. The choice is remembered
 - The stitch overlap fields show their value in millimetres and inches too, for example "= 25.4 mm · 1″"
 - A printable first-evening guide (`docs/first-evening-guide.md`), also in the app under Help → First evening
+- Run locally from a desktop icon, without hosting (`docs/run-locally.md`): one-time setup scripts for Windows, macOS and Linux (`local/setup-*`) install and build the app and create a "Pattern Projector" desktop icon. The icon starts the production server in the background on `localhost:3737` (bound to 127.0.0.1 only) if it isn't running, waits for it, and opens the calibration page in a Chrome or Edge app window (or the default browser). Logs go to `local/logs/`; `node local/launch.js --stop` stops the server
 
 ### Changed
 

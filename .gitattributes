@@ -1,0 +1,4 @@
+# Launcher scripts: Windows batch files need CRLF (stored as-is), shell scripts LF.
+local/*.bat -text
+*.sh text eol=lf
+*.command text eol=lf

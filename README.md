@@ -4,6 +4,8 @@ It's in a private repo for now while I have fun rebuilding things and adding in 
 
 # Welcome to Pattern Projector!
 
+> **Run it on your own computer, from a desktop icon:** see [docs/run-locally.md](docs/run-locally.md). A one-time setup script for Windows, macOS or Linux installs it and puts a "Pattern Projector" icon on the desktop; after that it works offline, with no hosting.
+
 Pattern projector is a free and open source web app that helps users quickly calibrate projectors for sewing patterns. This project is currently in beta, so expect large changes and new features to be added as we iterate.
 
 ## What You’ll Need

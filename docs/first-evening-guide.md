@@ -16,7 +16,7 @@ Point it straight down at the middle of your mat, as high as the image stays sha
 
 ## 2. Open the app
 
-Open **Pattern Projector** from its icon on the desktop / taskbar / Dock, or the Chrome bookmark (_gift-giver: write the address here: **************\_\_************** _). Drag the window onto the projector's screen and press the **full screen** button (the four corners, top left).
+Double-click **Pattern Projector** on the desktop (or its icon on the taskbar / Dock). It opens in its own window after a few seconds, also without internet. (_Gift-giver: if you set it up with [run-locally.md](run-locally.md), the address is `http://localhost:3737/en/calibrate`. If you hosted it instead, write its address here by hand._). Drag the window onto the projector's screen and press the **full screen** button (the four corners, top left).
 
 ## 3. Calibrate (10 min)
 
