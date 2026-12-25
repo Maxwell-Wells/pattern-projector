@@ -84,6 +84,20 @@
   footer .fine { font-size: 8.1pt; color: var(--soft); margin: 0 auto 2pt; max-width: 4.6in; text-wrap: balance; }
   footer .sign { font-size: 14pt; font-weight: 700; color: var(--red); line-height: 1.1; }
   footer .sign i { font-style: normal; color: var(--pine); }
+
+  .simple { font-size: 13.5pt; line-height: 1.4; margin: 8pt 0.45in 6pt; position: relative; z-index: 1; }
+  .simple li { break-inside: avoid; margin: 5pt 0; padding-left: 15pt; }
+  .simple li::before { font-size: 15pt; top: 0; }
+  .tag-in ol li { font-size: 12.5pt; line-height: 1.5; }
+  .tag-title { font-size: 17pt !important; display: block; margin-bottom: 3pt; }
+  .note { font-size: 11.5pt !important; padding: 7pt 11pt !important; margin: 12pt 0.3in 0 !important; line-height: 1.35; }
+  .sec { margin-top: 18pt !important; }
+  .tagwrap { margin-top: 10pt !important; }
+  .ribbon { font-size: 16pt !important; }
+  .sub { font-size: 12pt !important; }
+  h1 { font-size: 36pt !important; }
+  footer .fine { font-size: 10pt !important; }
+  footer .sign { font-size: 17pt !important; }
 </style>
 </head>
 <body>
@@ -184,75 +198,34 @@
     <svg class="twine" width="30" height="62" viewBox="0 0 30 62" aria-hidden="true"><path d="M27 37 C16 34 10 26 6 14 C4 8 6 3 10 2" fill="none" stroke="#b3202c" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.6 1.6"/><path d="M27 37 C17 42 9 48 5 58" fill="none" stroke="#b3202c" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.6 1.6"/></svg>
     <span class="eyelet"></span>
     <div class="tag"><div class="tag-in">
-      <span class="tag-title display">Getting started</span> Double-click the <b>Pattern Projector</b> icon on the desktop. It runs entirely on this computer; nothing is sent anywhere.
+      <span class="tag-title display">Getting started</span>
       <ol>
-        <li>Press <b>Calibrate</b> and follow the guide: it checks the image isn't mirrored, then you drag the grid's corners onto your mat.</li>
-        <li>Check the test square with a ruler (<kbd>T</kbd>). If 1 inch measures 1 inch, you're ready.</li>
-        <li>Press <b>Open</b>, choose a PDF pattern, then <b>Project</b>. Lock it (<kbd>K</kbd>) before you cut.</li>
+        <li>Double-click the <b>Pattern Projector</b> icon.</li>
+        <li>Press <b>Calibrate</b> and follow the steps.</li>
+        <li>Check the test square with a ruler.</li>
+        <li>Press <b>Open</b>, pick a pattern, and cut!</li>
       </ol>
     </div></div>
   </div>
 
-  <div class="sec"><span class="ribbon red display">Tried and true</span><small>in Pattern Projector before we started; used by many sewists</small></div>
-  <div class="cols">
-   <div class="col">
-    <div><h3><svg class="ic" width="13" height="13"><use href="#flake"/></svg>Calibrating</h3><ul>
-      <li>Calibrate any projector to your mat: enter the mat size, drag four corners until the projected grid matches the mat. Lines are true size everywhere on the table.</li>
-      <li>Warns you if the window or screen changes after calibrating, with troubleshooting help.</li>
-    </ul></div>
-    <div><h3><svg class="ic" width="12" height="16"><use href="#pin"/></svg>Opening patterns</h3><ul>
-      <li>Opens PDF patterns (copy-shop/A0 and print-at-home) and SVG files.</li>
-      <li><b>Stitch</b> print-at-home pages back together: page range, rows or columns, overlap, blank spaces, and export the stitched PDF.</li>
-      <li><b>Layers</b>: show only the sizes you want.</li>
-      <li><b>Scale</b> menu for patterns made at a different size.</li>
-    </ul></div>
-   </div>
-   <div class="col">
-    <div><h3><svg class="ic" width="20" height="13"><use href="#scissors"/></svg>At the table</h3><ul>
-      <li>Drag to move; rotate 90° (<kbd>R</kbd>); flip (<kbd>H</kbd> / <kbd>V</kbd>); centre and reset (<kbd>C</kbd>).</li>
-      <li><b>Invert colours</b>: bright lines on black, much easier to see on fabric.</li>
-      <li><b>Line weight</b> to thicken faint lines; overlays for grid, border, paper sheet and flip lines.</li>
-      <li><b>Magnify</b> (<kbd>M</kbd>) to read small print; zoom out (<kbd>Z</kbd>) to see the whole pattern.</li>
-      <li><b>Line tool</b>: draw a line to align the grainline, flip along it to unfold a "cut on fold" piece, or move the pattern by exactly its length.</li>
-    </ul></div>
-    <div><h3><svg class="ic" width="10" height="13"><use href="#spoolg"/></svg>Everywhere</h3><ul>
-      <li>Works offline; many languages.</li>
-    </ul></div>
-   </div>
-  </div>
+  <div class="sec"><span class="ribbon red display">Tried and true</span></div>
+  <ul class="simple">
+    <li>Projects your pattern at <b>true size</b> on your mat</li>
+    <li><b>Stitches</b> print-at-home pages together</li>
+    <li>Shows just <b>your size</b> with layers</li>
+    <li>Move, rotate and flip the pattern</li>
+    <li><b>Invert colours</b> for bright lines on dark</li>
+    <li><b>Magnify</b> to read the small print</li>
+  </ul>
 
-  <div class="sec"><span class="ribbon green display">New and experimental</span><small>added this month; <b>not yet tested on a real projector</b></small></div>
-  <p class="note">The app starts in <b>Simple mode</b>, which shows only the first group below. To see everything else, choose <b>More tools → Show all tools…</b> (or Help → Settings → Tools).</p>
-  <div class="cols exp">
-   <div class="col">
-    <div><h3><svg class="ic" width="13" height="13"><use href="#gift"/></svg>Shown in Simple mode</h3><ul>
-      <li><b>Guided calibration</b> with a mirror check (big "↑ TOP" writing), and a <b>test kit</b> of true-size squares and rulers (<kbd>T</kbd>).</li>
-      <li>A <b>verified</b> badge, a warning card if you try to project before calibrating, and a yellow <b>"Not true size"</b> band while magnified.</li>
-      <li><b>Lock</b> (<kbd>K</kbd>): stops bumps and stray touches from moving the pattern.</li>
-      <li><b>Undo / redo</b>, and <b>autosave</b>: your pattern and position come back after closing.</li>
-      <li><b>My size</b>: your size bold, the others faded.</li>
-      <li>Smarter stitching: guesses the page grid, detects overlap, aligns registration marks.</li>
-      <li><b>Display styles</b> and colour choices for different fabrics; inch fractions or mm.</li>
-      <li><b>Measuring tools</b>: curve lengths, bias lines, distances on the table.</li>
-      <li><b>Controls</b>: use a presenter clicker or foot pedal for next, previous and mark cut.</li>
-      <li>Saved calibration setups, finer multi-point calibration, and a drift check (<kbd>D</kbd>) for a bumped table.</li>
-      <li>A beginner guide, a glossary and Help → <b>First evening</b>.</li>
-    </ul></div>
-   </div>
-   <div class="col">
-    <div><h3><svg class="ic" width="16" height="12"><use href="#bow"/></svg>Hidden until "Show all tools"</h3><ul>
-      <li><b>Pattern pieces</b>: name each piece, cut quantity, grainline, on-fold, and tick pieces off as you cut.</li>
-      <li><b>Seam allowances</b> added per edge; lining, facing and interfacing pieces made from them.</li>
-      <li><b>Alterations and sizing</b>: lengthen/shorten, FBA, swayback and more; measurements and size suggestions.</li>
-      <li><b>Fabric layout</b>: lay pieces on virtual fabric, yardage estimates, plaid and nap matching, then project section by section.</li>
-      <li><b>Marking mode</b> for notches, darts and buttonholes; printable piece labels; <b>Projects</b> page.</li>
-      <li><b>Export</b> to PDF, tiled PDF, SVG, DXF or PNG; open industry DXF and plotter files.</li>
-      <li><b>Specialty modes</b>: leather, quilting, cosplay, costume shop.</li>
-      <li><b>Digitize</b> a paper pattern from a photo.</li>
-      <li><b>Hardware extras</b> (most experimental): phone remote, voice commands, webcam tools, game controller, several projectors on one table.</li>
-    </ul></div>
-   </div>
-  </div>
+  <div class="sec"><span class="ribbon green display">New &amp; experimental</span></div>
+  <ul class="simple exp">
+    <li>Step-by-step <b>setup guide</b></li>
+    <li><b>Lock</b> so bumps can't move the pattern</li>
+    <li><b>Undo</b>, and it remembers where you left off</li>
+    <li>Works with a <b>clicker or foot pedal</b></li>
+  </ul>
+  <p class="note">Lots more hides behind <b>More tools &rarr; Show all tools</b>: pattern pieces, seam allowances, fabric layout and more. These are brand new, so try them gently!</p>
 
   <svg class="orn" style="left:14pt;bottom:12pt;transform:rotate(-8deg)" width="54" height="36"><use href="#scissors"/></svg>
   <svg class="orn" style="left:66pt;bottom:16pt" width="46" height="23"><use href="#needle"/></svg>
@@ -261,7 +234,7 @@
   <svg class="orn" style="right:70pt;bottom:12pt;transform:rotate(15deg)" width="11" height="22"><use href="#pin"/></svg>
 
   <footer>
-    <p class="fine">If anything looks off, recalibrate and check the test square before cutting. Everything you do is saved only on this computer.</p>
+    <p class="fine">If something looks off, recalibrate and check the test square before you cut.</p>
     <div class="sign display">Merry Christmas <i>&amp;</i> happy sewing!</div>
   </footer>
 </div>
